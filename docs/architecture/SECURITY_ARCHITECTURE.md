@@ -195,7 +195,7 @@ Assumption: an attacker controls repository text (comments, strings, README) and
 - Data at rest: no encryption by the app (local machine). Users rely on OS disk encryption (noted on the Privacy page).
 
 ## 13. API validation & robustness
-- Bean Validation on every request DTO. Unknown properties rejected. Strict enum parsing. Size limits (API_SPECIFICATION §4).
+- Bean Validation on every request DTO. Unknown properties rejected. Strict enum parsing. Size limits (API_CONTRACTS §2.5).
 - Multipart limits configured (`spring.servlet.multipart.max-file-size`, `max-request-size`). JSON body limit 256 KB via a filter.
 - Error responses never include stack traces or internal paths (FR-154).
 - Concurrency limits instead of rate limits: generation gate, single pipeline executor, max 3 concurrent SSE generation streams per client.

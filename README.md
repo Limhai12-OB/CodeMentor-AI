@@ -6,7 +6,7 @@ CodeMentor AI is a local-first learning platform. You import a software project 
 
 ## Status
 
-🚧 **PRD, technical architecture, UI/UX design and AI engine specifications defined; implementation not started.** See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md).
+🚧 **Specifications complete (PRD, architecture, UI/UX, AI engine, database, API); implementation not started.** See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md).
 
 ## Planned stack
 
@@ -26,6 +26,8 @@ CodeMentor AI is a local-first learning platform. You import a software project 
 | [Roadmap](docs/ROADMAP.md) | Milestones, acceptance criteria, risks, dependencies |
 | [Design system](docs/design/DESIGN_SYSTEM.md) · [UX](docs/design/UX_SPECIFICATION.md) · [Screens](docs/design/SCREEN_SPECIFICATION.md) · [Interactions](docs/design/INTERACTION_SPECIFICATION.md) | Visual language, navigation, screen-by-screen specs, interaction rules, screen inventory and UI checklist |
 | [AI engine](docs/ai/AI_PIPELINE.md) · [Model routing](docs/ai/MODEL_ROUTING.md) · [RAG](docs/ai/RAG_SPECIFICATION.md) · [Prompts](docs/ai/PROMPT_DESIGN.md) · [Lessons](docs/ai/LESSON_GENERATION.md) · [Assessment](docs/ai/ASSESSMENT_ENGINE.md) · [AI evaluation](docs/ai/AI_EVALUATION.md) | Local AI and learning engine: Ollama integration, routing on a 16 GB Mac, retrieval, prompts, lesson/quiz generation, grading, evaluation |
+| [Database design](docs/database/DATABASE_DESIGN.md) · [ER diagrams](docs/database/ENTITY_RELATIONSHIPS.md) · [Indexing](docs/database/INDEXING_STRATEGY.md) | PostgreSQL + pgvector schema, relationships, lifecycles, indexes, retrieval queries, Flyway conventions |
+| [API contracts](docs/api/API_CONTRACTS.md) | REST/SSE endpoints, DTOs, errors, pagination, idempotency, async jobs |
 | [Testing strategy](docs/architecture/TESTING_STRATEGY.md) | Test layers, fixtures, AI evaluation, security tests, CI, definition of done |
 | [Status](docs/IMPLEMENTATION_STATUS.md) | What works today |
 | [Project instructions](docs/PROJECT_INSTRUCTIONS.md) | Master build instructions |

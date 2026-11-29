@@ -105,7 +105,7 @@ All keys above are documented Ollama request fields or options [Doc: `options.nu
 
 ```mermaid
 flowchart TD
-    A[route taskType, request size] --> B[read routing entry + options from ai_setting cache]
+    A[route taskType, request size] --> B[read routing entry + options from model_route cache]
     B --> C{Ollama reachable?<br/>last status ≤ 10 s}
     C -- no --> X1[AI_UNAVAILABLE]
     C -- yes --> D{primary model in /api/tags?}
@@ -149,7 +149,7 @@ After a load, if `/api/ps` reports `size_vram < size`, the UI flags "Model parti
 ## 7. Ollama integration specification
 
 ### 7.1 Connection management
-- **Base URL:** `ai_setting.ollama.baseUrl`, default `http://localhost:11434` (Ollama's default host is `127.0.0.1:11434` [Doc]). Validated per SECURITY_ARCHITECTURE §11.
+- **Base URL:** `ai_runtime_config.ollama_base_url`, default `http://localhost:11434` (Ollama's default host is `127.0.0.1:11434` [Doc]). Validated per SECURITY_ARCHITECTURE §11.
 - **HTTP client:** JDK `HttpClient` (HTTP/1.1, keep-alive pool) wrapped by `OllamaClient`. Connect timeout 2 s.
 - **Status probe:** `GET /api/version` → `{"version": "…"}` [Doc]. Every 30 s while a UI client is connected (SSE heartbeat presence), otherwise on demand.
 - **Circuit breaker:** after 3 consecutive connection failures, state → `UNAVAILABLE`. Probes back off 5 s → 10 s → 30 s. Interactive requests fail fast with `AI_UNAVAILABLE` until a probe succeeds.
@@ -230,7 +230,7 @@ Response: `{"model": "...", "embeddings": [[...], [...]], "total_duration": n, "
 - **Contingency** if Ollama keeps generating after disconnect: the next request to the *same* model queues behind it. CodeMentor would then (a) keep the gate locked until the abandoned request's expected end (bounded by `num_predict`), and/or (b) in BALANCED mode issue an unload (`keep_alive: 0`) for that model, which forces the runner to stop. The choice is made from the M2 measurement.
 
 ### 7.9 Model configuration storage
-`ai_setting` rows (JSON): `ollama.baseUrl`, `routing.<TASK>` (model + options), `fallback.<TASK>`, `resources.memoryMode`, `resources.keepAlive`, `resources.memoryCeilingBytes`, `resources.maxConcurrentGenerations` (default 1), `resources.thinkingAllowance`, `ui.showThinking`, `calibration.<model>` (chars-per-token ratio, observed resident sizes). Schema-validated on write (`PUT /ai/settings`). Defaults ship in `application.yml`, so a reset restores them (FR-142).
+Normalised tables (DATABASE_DESIGN §9): `ai_runtime_config` (singleton: base URL, memory mode, keep-alive, memory ceiling, concurrency, thinking allowance, UI toggles), `model_route` (one row per task: model, fallback, temperature, num_ctx, num_predict, seed, think, embedding_dim), and `model_profile` (discovered models + calibration: chars-per-token, observed resident sizes, verified embedding dimension). Validated on write (`PUT /ai/connection`, `/ai/routing`, `/ai/runtime`, API_CONTRACTS §10). Defaults ship as migration seeds, so a reset restores them (FR-142).
 
 ## 8. Concurrency
 - **Generation gate:** 1 permit by default (FR-137), with a two-level priority queue: interactive (chat, explanations, lessons) before background (path/quiz generation, grading jobs).

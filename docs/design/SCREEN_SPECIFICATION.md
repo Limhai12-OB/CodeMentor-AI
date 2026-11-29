@@ -1,6 +1,6 @@
 # CodeMentor AI — Screen Specification
 
-Version 1.0 (for owner review) · 2026-11-29 · Companions: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [UX_SPECIFICATION.md](UX_SPECIFICATION.md) · [INTERACTION_SPECIFICATION.md](INTERACTION_SPECIFICATION.md) · APIs per [API_SPECIFICATION.md](../architecture/API_SPECIFICATION.md)
+Version 1.0 (for owner review) · 2026-11-29 · Companions: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [UX_SPECIFICATION.md](UX_SPECIFICATION.md) · [INTERACTION_SPECIFICATION.md](INTERACTION_SPECIFICATION.md) · APIs per [API_CONTRACTS.md](../api/API_CONTRACTS.md)
 
 Wireframes are low-fidelity ASCII at the **1280×720 design target** with the sidebar expanded. Component names refer to DESIGN_SYSTEM §3. **[Proposal]** marks elements awaiting owner approval (DESIGN_SYSTEM §5).
 
@@ -181,7 +181,7 @@ You can leave this page. Processing continues in the background.
 | Architecture | Toggle **Graph** (React Flow module graph: nodes sized by files, edges weighted, click node → files drawer) / **Layers** (detected layer columns with modules) | `GET /projects/{id}/modules` |
 | Where to start | Entry points, routes count (expand), key components by fan-in | entry-points, routes |
 | Project structure | Top-level dirs with role, counts, languages | structure |
-| Analysis status | Analysis/index state, counts with drill-down links (open filtered explorer), embedding model, last indexed, Re-index | index-status |
+| Analysis status | Analysis/index state, counts with drill-down links (open filtered explorer), embedding model, last indexed, Re-index | `GET /projects/{id}/analysis/status` |
 | AI summary | Streamed narrative with citations, Regenerate, sources | narrative endpoints |
 | Complexity (S) | Collapsible panel below: largest files, longest methods, highest fan-in, labelled "Indicators, not quality scores" | complexity |
 

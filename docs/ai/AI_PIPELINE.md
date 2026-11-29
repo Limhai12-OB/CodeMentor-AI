@@ -109,7 +109,7 @@ stateDiagram-v2
 | Invalid output | "Couldn't produce a reliable result" + retry / choose another model | Previous artefact kept |
 | Low evidence | Answer with "Limited evidence" banner | Normal |
 | Memory pressure | Warning + unload suggestion. Generation proceeds | None |
-Error codes and HTTP mapping: MODEL_ROUTING §7.7, API_SPECIFICATION §15.
+Error codes and HTTP mapping: MODEL_ROUTING §7.7, API_CONTRACTS §11.3.
 
 ## 8. Prompt-injection protection (layers)
 1. Untrusted content only inside tagged, escaped blocks in the user message. Never in the system message (PROMPT_DESIGN §2–3).

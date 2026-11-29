@@ -103,7 +103,7 @@ Shown in the `?` sheet and in tooltips. Never override browser/OS-critical short
 | **Skip** (details panel menu) | Status → Skipped. Excluded from progress percentages | Toast with Undo |
 | Reset status (menu) | → Not started | Toast with Undo |
 
-**Undo** restores the previous status by calling `PUT /topics/{id}/status` with the old value. Undo is offered only for status changes, never for deletes (those use confirmation instead).
+**Undo** restores the previous status by calling `PUT /topics/{id}/progress` with the old value. Undo is offered only for status changes, never for deletes (those use confirmation instead).
 
 ## 6. Quiz submission
 ```mermaid

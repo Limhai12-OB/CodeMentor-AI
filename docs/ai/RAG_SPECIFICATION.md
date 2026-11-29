@@ -7,7 +7,7 @@ Retrieval supplies **evidence**. Deterministic analysis supplies **facts**. The 
 
 ## 2. Retrieval data model
 
-All tables are project-scoped (`project_id`), owned as in BACKEND_ARCHITECTURE §4.2.
+All tables are project-scoped (`project_id`), owned as in DATABASE_DESIGN.md.
 
 | Layer | Table(s) | Fields used by retrieval |
 |---|---|---|

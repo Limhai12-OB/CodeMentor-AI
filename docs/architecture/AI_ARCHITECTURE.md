@@ -41,7 +41,7 @@ flowchart TB
         HC[HealthService]
         OC[OllamaClient]
         GL[(ai_generation_log)]
-        ST[(ai_setting)]
+        ST[(ai_runtime_config / model_route)]
     end
     OL[(Ollama :11434)]
 
@@ -84,12 +84,12 @@ Model download (`/api/pull`) is **not** used in the MVP (FR-139). The UI shows t
 ### 3.2 Client
 - Thin client in `ai.internal.ollama` (ADR-5): Spring `RestClient` for non-streaming calls, and `WebClient` (or the JDK `HttpClient` with a line reader) for NDJSON streaming. Requests and responses are Java records mirroring the Ollama JSON.
 - **Timeouts** (configurable): connect 2 s. Status calls 3 s. Embedding batch 120 s. Generation: first byte 120 s (covers cold model load), idle between chunks 60 s, total per task (explanation 180 s, path 300 s, quiz 240 s, grading 90 s).
-- **Base URL** from `ai_setting.ollama.baseUrl` (FR-131). Validated on save (SECURITY §11).
+- **Base URL** from `ai_runtime_config.ollama_base_url` (FR-131). Validated on save (SECURITY §11).
 - Every call records `ai_generation_log` metadata, using Ollama's `load_duration`, `prompt_eval_count`, `eval_count`, `eval_duration` for tokens/s and load time.
 
 ## 4. Model configuration
 
-### 4.1 Settings model (`ai_setting`, JSON values)
+### 4.1 Settings model (shown as JSON; stored in `ai_runtime_config` + `model_route`, DATABASE_DESIGN §9)
 ```json
 {
   "ollama": { "baseUrl": "http://localhost:11434" },
@@ -220,7 +220,7 @@ Every piece of project content in a prompt is an **evidence block** with a short
 ### 8.3 Token budgeting
 - `contextBudget = numCtx − reservedOutput − systemPromptTokens − safetyMargin(10%)`. Reserved output: explanation 1 200, lesson 2 000, path 2 500, quiz 2 500, grading 400.
 - Allocation (explanation): target 35%, facts 10%, relations 20%, retrieved 30%, conversation 5%. Unused share flows to retrieved chunks.
-- Token estimate: `chars / ratio`, where `ratio` starts at 3.2 for code and 4.0 for prose, and is **calibrated per model** with an exponential moving average of `chars / prompt_eval_count` from real responses (stored in `ai_setting.calibration`).
+- Token estimate: `chars / ratio`, where `ratio` starts at 3.2 for code and 4.0 for prose, and is **calibrated per model** with an exponential moving average of `chars / prompt_eval_count` from real responses (stored in `model_profile` calibration columns).
 - If the target alone exceeds its budget, it's truncated at statement/line boundaries with an explicit `… (lines 120-310 omitted)` marker, and the response is flagged "partial view".
 
 ### 8.4 Low-evidence detection (FR-081)

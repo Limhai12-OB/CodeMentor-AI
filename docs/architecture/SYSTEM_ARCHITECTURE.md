@@ -15,7 +15,8 @@
 | [REPOSITORY_PROCESSING.md](REPOSITORY_PROCESSING.md) | Import → index pipeline, code intelligence per language, incremental re-indexing, recovery |
 | [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md) | Ollama integration, model router, retrieval, prompts, structured output, grounding, streaming |
 | [FRONTEND_ARCHITECTURE.md](FRONTEND_ARCHITECTURE.md) | Routing, layouts, workspace, components, state, API integration, UI states |
-| [API_SPECIFICATION.md](API_SPECIFICATION.md) | REST/SSE endpoints, DTOs, errors, pagination, status handling |
+| [API_CONTRACTS.md](../api/API_CONTRACTS.md) (supersedes `API_SPECIFICATION.md`) | REST/SSE endpoints, DTOs, errors, pagination, idempotency, async status |
+| [DATABASE_DESIGN.md](../database/DATABASE_DESIGN.md) · [ENTITY_RELATIONSHIPS.md](../database/ENTITY_RELATIONSHIPS.md) · [INDEXING_STRATEGY.md](../database/INDEXING_STRATEGY.md) | Schema, ER diagrams, indexes, vector search |
 | [SECURITY_ARCHITECTURE.md](SECURITY_ARCHITECTURE.md) | Threat model and controls |
 | [TESTING_STRATEGY.md](TESTING_STRATEGY.md) | Test architecture across all layers |
 
@@ -147,7 +148,7 @@ Spring `application.yml` with environment overrides (`CODEMENTOR_*`). Key settin
 | `codementor.import.max-upload-bytes` / `max-uncompressed-bytes` / `max-entries` / `max-ratio` / `max-file-bytes` | 200 MB / 1 GB / 50 000 / 100 / 1 MB | FR-002, FR-005, FR-012 |
 | `codementor.jobs.pipeline-concurrency` | 1 | Concurrent import/index pipelines |
 | `codementor.analysis.threads` | cores / 2 | NFR-072 |
-| `codementor.ai.*` | see AI_ARCHITECTURE §3 | Defaults. Runtime values live in the `ai_setting` table and are editable in the UI |
+| `codementor.ai.*` | see AI_ARCHITECTURE §3 | Defaults. Runtime values live in `ai_runtime_config` / `model_route` and are editable in the UI |
 | `spring.datasource.*` | from `.env` | DB credentials, never committed |
 
 ### 5.4 Resource budget (reference machine, 16 GB)
@@ -169,11 +170,11 @@ These are design estimates. M2 and M10 measure the real numbers and record them 
 | Module boundaries | Spring Modulith `ApplicationModules.verify()` in the test suite | BACKEND §2 |
 | Long-running work | DB-backed job registry, bounded executors, SSE progress, cancel/resume | BACKEND §6, REPOSITORY_PROCESSING §8 |
 | Inter-module communication | Synchronous calls via module APIs for queries. Spring application events (transactional, with the Modulith event publication registry) for reactions | BACKEND §5 |
-| Error model | RFC 9457 Problem Details + stable `code` + `correlationId` | API_SPECIFICATION §3 |
-| Validation | Bean Validation on DTOs + domain invariants in services | API_SPECIFICATION §4 |
+| Error model | RFC 9457 Problem Details + stable `code` + `correlationId` | API_CONTRACTS §2.4 |
+| Validation | Bean Validation on DTOs + domain invariants in services | API_CONTRACTS §2.5 |
 | Security | Loopback binding, Host allow-list, CORS, custom-header CSRF defence, PathGuard, secret masking, sanitised rendering | SECURITY_ARCHITECTURE |
 | AI grounding | Evidence blocks, citation validation, verbatim excerpt insertion | AI_ARCHITECTURE §8 |
-| Configuration | Spring properties for boot-time defaults. `ai_setting` table for user-editable runtime settings | §5.3 |
+| Configuration | Spring properties for boot-time defaults. `ai_runtime_config` / `model_route` tables for user-editable runtime settings | §5.3 |
 | Time & IDs | UUIDv7 primary keys (time-ordered). All timestamps `timestamptz` in UTC | BACKEND §4 |
 | Internationalisation | English only in the MVP. Prompts take a `language` parameter for later (PRD Q2) | — |
 

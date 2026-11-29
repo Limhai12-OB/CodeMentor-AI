@@ -1,0 +1,83 @@
+# CodeMentor AI local stack (SYSTEM_ARCHITECTURE.md §5).
+#
+#   Database only (development):   docker compose up -d db
+#   Full stack (db + app):         docker compose --profile app up -d --build
+#
+# Ollama runs natively on the host (GPU/Metal access, ADR-4); it is not part of this file.
+# All published ports are bound to 127.0.0.1 so nothing is reachable from the network (SECURITY §8).
+# Secrets come from .env (create it with ./scripts/setup-env.sh; never commit it).
+
+name: codementor
+
+services:
+  db:
+    # pgvector/pgvector:pg17 pinned by digest (PostgreSQL 17.12, pgvector 0.8.7). Keep in sync with
+    # backend/src/test/java/com/codementor/support/AbstractIntegrationTest.java.
+    image: pgvector/pgvector@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?Run ./scripts/setup-env.sh to create .env}
+      POSTGRES_DB: postgres
+      CODEMENTOR_DB_NAME: codementor
+      CODEMENTOR_DB_USER: codementor_app
+      CODEMENTOR_DB_PASSWORD: ${CODEMENTOR_DB_PASSWORD:?Run ./scripts/setup-env.sh to create .env}
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=50"]
+    ports:
+      - "127.0.0.1:${CODEMENTOR_DB_PORT:-5432}:5432"
+    volumes:
+      - codementor-db:/var/lib/postgresql/data
+      - ./infra/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d codementor"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    profiles: ["app"]
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CODEMENTOR_DB_URL: jdbc:postgresql://db:5432/codementor
+      CODEMENTOR_DB_USER: codementor_app
+      CODEMENTOR_DB_PASSWORD: ${CODEMENTOR_DB_PASSWORD:?Run ./scripts/setup-env.sh to create .env}
+      CODEMENTOR_DATA_DIR: /data
+      # Inside the container the server must listen on all interfaces; the published port below is
+      # bound to 127.0.0.1 on the host, and the Host allow-list still applies.
+      SERVER_ADDRESS: 0.0.0.0
+      CODEMENTOR_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      JAVA_TOOL_OPTIONS: -Xmx1g -XX:+UseG1GC
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - codementor-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+
+  frontend:
+    profiles: ["app"]
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_ORIGIN: http://localhost:8080
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  codementor-db:
+  codementor-data:

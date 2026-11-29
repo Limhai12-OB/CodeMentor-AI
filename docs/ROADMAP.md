@@ -23,12 +23,12 @@ Each milestone ends with: all checks green, docs updated, commit + push, a miles
 | M10 | Hardening, polish, E2E, model evaluation, release | 18 + all | M9 |
 
 ### M0 — Planning & specifications ✅ (this milestone)
-Deliverables: `product/PRD.md`, `product/USER_PERSONAS.md`, `product/USER_STORIES.md`, `product/MVP_SCOPE.md`, `architecture/*.md` (8 documents), `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `CLAUDE.md`, README.
+Deliverables: `product/PRD.md`, `product/USER_PERSONAS.md`, `product/USER_STORIES.md`, `product/MVP_SCOPE.md`, `architecture/*.md` (8 documents), `design/*.md` (4 documents), `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `CLAUDE.md`, README.
 
 ### M1 — Foundation
 - Monorepo layout. `backend/`: Spring Boot, Java 21, Maven wrapper, Spring Modulith, Flyway, springdoc-openapi, Actuator, problem-details error handling, CORS/security baseline (loopback bind).
 - `docker-compose.yml` with pinned `pgvector/pgvector` image. `vector` extension enabled by the first migration.
-- `frontend/`: Next.js (App Router), TypeScript strict, Tailwind, shadcn/ui, TanStack Query, app shell (sidebar, header, theme toggle, status area), ESLint, Vitest.
+- `frontend/`: Next.js (App Router), TypeScript strict, Tailwind, shadcn/ui, TanStack Query, ESLint, Vitest. **Visual foundation** per `design/SCREEN_SPECIFICATION.md` §2.1: design tokens (dark default + light) with an automated contrast test, themed primitives, app shell (global sidebar with expanded/rail/drawer, top bar, theme toggle, AI/jobs indicator slots), common state components, dev-only component gallery.
 - API type generation pipeline (OpenAPI → TS).
 - `Makefile` (or `scripts/`) for `dev`, `check`, `test`. GitHub Actions workflow running backend + frontend checks.
 - **Accept when**: `./mvnw verify` passes (incl. Testcontainers DB test and Modulith verification); `pnpm lint typecheck test build` passes; the app shell loads and shows backend health from a real endpoint; CI is green.

@@ -340,6 +340,8 @@ interface ChatMessage { id: string; role: "USER" | "ASSISTANT"; markdown: string
 | `POST /topics/{topicId}/lesson` (`Accept: text/event-stream`) | Generate/regenerate lesson (old one kept until success) | stream |
 | `POST /topics/{topicId}/lesson/complete` | Mark lesson complete | `TopicProgressView` |
 | `POST /topics/{topicId}/lesson/viewed` | Record lesson opened (→ IN_PROGRESS) | 204 |
+| `GET /projects/{id}/lessons?status=` | Lessons list for the project (topic, lesson status, last opened). **[Proposal FR-157]** | `LessonListItem[]` |
+| `GET /lessons/recent?limit=` | Recently opened lessons across projects (Lessons index). **[Proposal FR-157]** | `LessonListItem[]` |
 
 ```ts
 type Level = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
@@ -376,6 +378,7 @@ interface LessonView extends GeneratedText { topicId: string; version: number }
 | `POST /quizzes/{quizId}/attempts` | Start an attempt | 201 `AttemptView` |
 | `POST /attempts/{attemptId}/submit` | Submit answers. Objective questions graded synchronously. Free-text grading runs as a job | 200 `AttemptResult` (all objective) · 202 `AttemptResult` + `gradingJob` |
 | `GET /attempts/{attemptId}` | Attempt with results (answers, correct answers, rubric, feedback) | `AttemptResult` |
+| `POST /attempts/{attemptId}/questions/{questionId}/hint` | Reveal the question's hint and record hint use. **[Proposal FR-102]** | `{ hint: string }` |
 | `POST /attempts/{attemptId}/answers/{answerId}/dispute` | Dispute a grade (FR-097) | `AnswerResult` |
 | `POST /attempts/{attemptId}/grade-pending` | Grade PENDING answers now that AI is available (FR-100) | 202 `JobRef` |
 | `GET /projects/{id}/attempts?page=&size=` | Assessment history (FR-113) | `Page<AttemptSummary>` |
@@ -388,7 +391,8 @@ interface QuizView { id: string; topicId: string | null; kind: "TOPIC" | "WEAK_A
 interface QuestionView { id: string; position: number; type: "MCQ" | "TRUE_FALSE" | "CODE_READING" | "EXPLANATION";
   prompt: string;                                       // Markdown, sanitised client-side
   excerpt: { path: string; startLine: number; endLine: number; code: string; language: string } | null;  // verbatim
-  options: string[] | null }                            // no correct answer before submission
+  options: string[] | null;                             // no correct answer before submission
+  hasHint: boolean }                                    // [Proposal FR-102]; hint text via POST /attempts/{id}/questions/{qid}/hint
 interface AttemptView { id: string; quizId: string; status: "IN_PROGRESS"|"GRADING"|"GRADED"|"PARTIALLY_PENDING"; startedAt: string }
 interface SubmitAttemptRequest { answers: { questionId: string; selectedIndex?: number; booleanAnswer?: boolean; text?: string }[] }
 interface AnswerResult { answerId: string; questionId: string; status: "GRADED" | "PENDING";

@@ -10,24 +10,27 @@ Version 1.0 · 2026-11-29 · Part of the [architecture set](SYSTEM_ARCHITECTURE.
 
 ## 2. Routing
 
+The route map is defined in [`design/UX_SPECIFICATION.md`](../design/UX_SPECIFICATION.md) §2.2 (updated 2026-11-29 for the global sidebar). Summary:
+
 | Route | Screen | Primary PRD |
 |---|---|---|
-| `/` | **Home**: projects list + cross-project dashboard (recent activity, top recommendation per project) | FR-019, FR-117 |
-| `/import` | **Import**: tabs "Upload ZIP" / "GitHub URL", duplicate warning, then redirect to the project with live job progress | FR-001–009, FR-020 |
+| `/` | **Dashboard** | FR-116, FR-117 |
+| `/projects` | **My Projects** list | FR-019 |
+| `/projects/import` | **Import**: tabs "Upload ZIP" / "GitHub URL", duplicate warning, processing view | FR-001–009, FR-020 |
 | `/projects/[projectId]` | Redirect to `overview` | — |
-| `/projects/[projectId]/overview` | **Overview**: technologies, structure, modules + graph, layers, entry points, complexity, indexing status, AI narrative | FR-041–048 |
-| `/projects/[projectId]/code` | **Code workspace**: file tree · Monaco viewer · Deep Dive panel. URL params: `path`, `line`, `end`, `symbol`, `panel` | FR-071–083 |
-| `/projects/[projectId]/search` | **Search**: query, mode, filters, results. Params: `q`, `mode`, `lang`, `path`, `role`, `kind` | FR-035–037 |
-| `/projects/[projectId]/learn` | **Learning path**: onboarding (if no profile/path) or path overview (modules → topics with status) | FR-051–058, FR-061 |
-| `/projects/[projectId]/learn/topics/[topicId]` | **Lesson reader** with anchors, actions (regenerate, complete, ask tutor, start quiz) | FR-059, FR-060 |
-| `/projects/[projectId]/practice` | **Practice Lab**: quizzes per topic, weak-area practice, attempt history | FR-091, FR-098, FR-099 |
-| `/projects/[projectId]/practice/quizzes/[quizId]` | **Quiz taking** (attempt in progress) | FR-092–095 |
-| `/projects/[projectId]/practice/attempts/[attemptId]` | **Attempt results**: per-question feedback, rubric, disputes, pending evaluations | FR-096, FR-097, FR-100 |
-| `/projects/[projectId]/progress` | **Progress**: module/overall progress, history, concept mastery (strengths/weak), recommendations, reset | FR-111–118 |
-| `/projects/[projectId]/tutor` | **Tutor chat** (full page). Also available as the Deep Dive panel's "Chat" tab | FR-080 |
-| `/settings/ai` | **AI settings**: Ollama URL, models, routing, resources, health check, loaded models | FR-131–139, FR-142 |
-| `/settings/privacy` | **Privacy & data** | FR-140 |
-| `/settings/about` | Version, data directory, "About analysis" (supported constructs and limitations) | — |
+| `/projects/[projectId]/overview` | **Overview** | FR-041–048 |
+| `/projects/[projectId]/code` | **Code Deep Dive**: tree · Monaco · Deep Dive panel. URL params: `path`, `line`, `end`, `symbol`, `panel` | FR-071–083 |
+| `/projects/[projectId]/search` | **Search**. Params: `q`, `mode`, `lang`, `path`, `role`, `kind` | FR-035–037 |
+| `/projects/[projectId]/tutor` | **Tutor chat** (also the Deep Dive "Chat" tab) | FR-080 |
+| `/learning-paths` | **Learning Paths index** (all projects) | FR-157 [Proposal] |
+| `/projects/[projectId]/learn` | **Learning Map** / onboarding | FR-051–058, FR-061 |
+| `/projects/[projectId]/learn/topics/[topicId]` | **Lesson** | FR-059, FR-060 |
+| `/lessons`, `/projects/[projectId]/lessons` | **Lessons index** (continue reading) / project lessons | FR-157 [Proposal] |
+| `/practice`, `/projects/[projectId]/practice` | **Practice Lab** index / project practice | FR-091, FR-098, FR-099 |
+| `/projects/[projectId]/practice/quizzes/[quizId]` | **Quiz runner** | FR-092–095 |
+| `/projects/[projectId]/practice/attempts/[attemptId]` | **Attempt results** | FR-096, FR-097, FR-100 |
+| `/progress`, `/projects/[projectId]/progress` | **Progress** index / project progress | FR-111–118 |
+| `/settings/ai`, `/settings/privacy`, `/settings/appearance`, `/settings/about` | **Settings** | FR-131–142, FR-156 |
 
 **Route conventions:** `loading.tsx` per segment shows skeletons. `error.tsx` per segment is an error boundary with retry. `not-found.tsx` for unknown project/topic IDs. Project-scoped routes share `projects/[projectId]/layout.tsx`, which loads the project once and handles `404 PROJECT_NOT_FOUND`.
 
@@ -210,7 +213,7 @@ Typography and density are tuned for developer use (compact but ≥ 14 px body, 
 - Automated axe checks in component tests and Playwright (TESTING_STRATEGY §9).
 
 ## 12. Theming & design system
-- Tailwind with CSS variables (shadcn theme tokens). Light and dark themes, defaulting to the OS preference (FR-156).
+- Tailwind with CSS variables (shadcn theme tokens). Dark (default) and light themes, plus a System option (FR-156). Design tokens in [`design/DESIGN_SYSTEM.md`](../design/DESIGN_SYSTEM.md).
 - Monaco themes synced with the app theme (`vs` / `vs-dark` customised to the tokens).
 - Iconography: lucide-react. Code font: JetBrains Mono or system monospace fallback, self-hosted (no external font CDN calls, NFR-031).
 - **No external network requests from the frontend** (fonts, analytics, CDNs). Everything is bundled.

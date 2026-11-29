@@ -58,6 +58,8 @@ IDE extension (VS Code/JetBrains) that opens CodeMentor at the current file · s
 | Date | Change | Reason | Approved by |
 |---|---|---|---|
 | 2026-11-29 | Initial MVP scope defined | PRD v1.0 | Pending owner review |
+| 2026-11-29 | **Proposed:** quiz hints (FR-102, S), lesson analogy + common-mistakes sections (FR-059 amendment), global learning navigation sections (FR-157) | Requested in the UI/UX design brief. Low cost, no new infrastructure | **Pending owner approval** |
+| 2026-11-29 | Dark theme is the default (FR-156 wording) | UI/UX design brief | Owner (design brief) |
 
 ## 7. Guardrails against feature expansion
 

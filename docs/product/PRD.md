@@ -267,7 +267,7 @@ Priority: **M** = Must (MVP), **S** = Should (MVP if time allows, otherwise firs
 | FR-056 | Prerequisites shall form an acyclic graph, and topic order shall respect it. Cycles or forward references are repaired deterministically (cycle edges removed, order topologically sorted) and logged. | M |
 | FR-057 | Personalisation: topics whose primary technology the user rated "comfortable" are marked optional. Beginner level adds foundational topics for detected languages/frameworks. A focus area prioritises topics anchored there. | M |
 | FR-058 | Each topic shall have a status: not started, in progress, completed, skipped. Status changes automatically (opening a lesson → in progress; passing the topic quiz ≥ 70% or "mark complete" → completed) and manually. | M |
-| FR-059 | Lessons shall be generated on demand per topic and cached, with the structure: concept explanation → walkthrough of the project's own code (code excerpts inserted verbatim from the anchored lines, not generated) → key takeaways → 2–3 check-your-understanding prompts. Citations are validated (FR-077 rules). | M |
+| FR-059 | Lessons shall be generated on demand per topic and cached, with the structure: concept explanation → walkthrough of the project's own code (code excerpts inserted verbatim from the anchored lines, not generated) → key takeaways → 2–3 check-your-understanding prompts. Citations are validated (FR-077 rules). **[Proposed amendment, pending owner approval]:** add a short *real-world analogy* after the concept explanation and a *common mistakes* section after the walkthrough (DESIGN_SYSTEM §5). | M |
 | FR-060 | Lesson actions: regenerate (the existing lesson stays until the new one succeeds), mark complete, ask the tutor about this lesson, open any anchor in Code Deep Dive, start the topic quiz. | M |
 | FR-061 | A project has one active learning path. Generating a new path requires confirmation. The previous path is archived (read-only), with its progress and quiz history kept. | M |
 | FR-062 | Path and lesson generation shall show progress (stage + elapsed time), be cancellable, and on failure show the reason with a retry action. A partially generated path is never shown as complete. | M |
@@ -306,6 +306,7 @@ Priority: **M** = Must (MVP), **S** = Should (MVP if time allows, otherwise firs
 | FR-099 | The system shall offer "Practice weak areas": a quiz built from concepts the user is weak in (FR-115), across topics. | S |
 | FR-100 | If the evaluation model is unavailable, objective questions are graded immediately. Explanation-based answers are saved as "pending evaluation" and graded when AI becomes available, on the user's request. | M |
 | FR-101 | Coding exercises (write or modify code, with tests run in a sandbox) are **out of MVP scope** (Phase 2). No UI element shall suggest they exist. | — |
+| FR-102 | **[Proposed, pending owner approval]** Each generated quiz question may include one optional hint, generated together with the question. The hint is revealed only on request. Hint use is stored with the answer and shown in feedback. Hints don't change grading. | S |
 
 ### 7.7 Module 7: Learning Progress
 
@@ -347,7 +348,8 @@ Priority: **M** = Must (MVP), **S** = Should (MVP if time allows, otherwise firs
 | FR-153 | Every destructive action (delete project, regenerate path, reset progress, reset settings) shall require explicit confirmation stating what will be lost. | M |
 | FR-154 | API errors shall be returned in a consistent structured format (problem details) with a user-safe message. Stack traces are never shown in the UI. | M |
 | FR-155 | The data directory location shall be configurable (default `~/.codementor/data`). | M |
-| FR-156 | The UI shall offer light and dark themes, defaulting to the OS preference. | S |
+| FR-156 | The UI shall offer light and dark themes. **Dark is the default** (design direction, 2026-11-29). The user can choose Dark, Light, or System. | S |
+| FR-157 | **[Proposed, pending owner approval]** The primary navigation shall include global sections Dashboard, My Projects, Learning Paths, Lessons, Practice Lab, Progress, and Settings. The learning sections are cross-project indexes that open the corresponding page of the selected project (UX_SPECIFICATION §2). | M |
 
 ---
 

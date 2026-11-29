@@ -454,6 +454,23 @@ export interface paths {
         patch: operations["updateProject"];
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/definition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where the identifier at a position is declared (resolved relations only) */
+        get: operations["getDefinition"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/files/content": {
         parameters: {
             query?: never;
@@ -505,6 +522,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/files/outline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Symbols of a file as a tree */
+        get: operations["getFileOutline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/files/tree": {
         parameters: {
             query?: never;
@@ -533,6 +567,57 @@ export interface paths {
         put?: never;
         /** Record that the project was opened */
         post: operations["markProjectOpened"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/symbols": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find symbols by name, kind, role or path */
+        get: operations["searchSymbols"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/symbols/{symbolId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Symbol details: annotations, doc, parent, routes, relation counts */
+        get: operations["getSymbol"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/symbols/{symbolId}/relations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Relationships with confidence (EXACT / NAME_MATCH / AMBIGUOUS / UNRESOLVED) */
+        get: operations["getSymbolRelations"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -814,6 +899,17 @@ export interface components {
             /** Format: int64 */
             sizeVramBytes: number;
         };
+        Location: {
+            /** Format: int32 */
+            endLine: number;
+            /** Format: uuid */
+            fileId: string;
+            path: string;
+            /** Format: int32 */
+            startLine: number;
+            /** Format: uuid */
+            symbolId: string | null;
+        };
         MaskedRangeView: {
             /** Format: int32 */
             endCol: number;
@@ -892,6 +988,17 @@ export interface components {
         };
         PageProjectSummary: {
             items: components["schemas"]["ProjectSummary"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageSymbolSummary: {
+            items: components["schemas"]["SymbolSummary"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -988,6 +1095,22 @@ export interface components {
             /** @enum {string} */
             status: "IMPORTING" | "ANALYZING" | "INDEXING" | "READY" | "PARTIAL" | "FAILED";
         };
+        Relation: {
+            confidence: string;
+            direction: string;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            /** Format: int32 */
+            sourceLine: number | null;
+            target: components["schemas"]["RelationTarget"];
+        };
+        RelationTarget: {
+            candidates: components["schemas"]["SymbolSummary"][] | null;
+            external: string | null;
+            symbol: components["schemas"]["SymbolSummary"] | null;
+            unresolved: string | null;
+        };
         ResetInput: {
             confirm: boolean;
         };
@@ -999,6 +1122,13 @@ export interface components {
         RouteUpdate: {
             route: components["schemas"]["ModelRoute"];
             warnings: components["schemas"]["SettingsWarning"][];
+        };
+        RouteView: {
+            framework: string;
+            httpMethod: string | null;
+            /** Format: int32 */
+            line: number | null;
+            path: string;
         };
         RoutingInput: {
             routes: components["schemas"]["ModelRouteInput"][];
@@ -1047,6 +1177,78 @@ export interface components {
         SseEmitter: {
             /** Format: int64 */
             timeout?: number;
+        };
+        SymbolAnnotation: {
+            /** Format: int32 */
+            line: number;
+            name: string;
+            values: {
+                [key: string]: unknown;
+            };
+        };
+        SymbolDetail: {
+            annotations: components["schemas"]["SymbolAnnotation"][];
+            /** Format: int32 */
+            complexity: number | null;
+            doc: string | null;
+            /** Format: int32 */
+            endLine: number;
+            /** Format: uuid */
+            fileId: string;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            /** Format: int32 */
+            loc: number | null;
+            modifiers: string[];
+            name: string;
+            parent: components["schemas"]["SymbolSummary"] | null;
+            path: string;
+            qualifiedName: string;
+            relationCounts: {
+                [key: string]: number;
+            };
+            roles: string[];
+            routes: components["schemas"]["RouteView"][];
+            signature: string | null;
+            /** Format: int32 */
+            startLine: number;
+            synthetic: boolean;
+        };
+        SymbolNode: {
+            children: components["schemas"]["SymbolNode"][];
+            /** Format: int32 */
+            endLine: number;
+            /** Format: uuid */
+            fileId: string;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            name: string;
+            path: string;
+            qualifiedName: string;
+            roles: string[];
+            signature: string | null;
+            /** Format: int32 */
+            startLine: number;
+            synthetic: boolean;
+        };
+        SymbolSummary: {
+            /** Format: int32 */
+            endLine: number;
+            /** Format: uuid */
+            fileId: string;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            name: string;
+            path: string;
+            qualifiedName: string;
+            roles: string[];
+            signature: string | null;
+            /** Format: int32 */
+            startLine: number;
+            synthetic: boolean;
         };
         SystemInfo: {
             dataDir: string;
@@ -1813,6 +2015,32 @@ export interface operations {
             };
         };
     };
+    getDefinition: {
+        parameters: {
+            query: {
+                path: string;
+                line: number;
+                column?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Location"];
+                };
+            };
+        };
+    };
     getFileContent: {
         parameters: {
             query: {
@@ -1885,6 +2113,30 @@ export interface operations {
             };
         };
     };
+    getFileOutline: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SymbolNode"][];
+                };
+            };
+        };
+    };
     getFileTree: {
         parameters: {
             query?: {
@@ -1928,6 +2180,85 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    searchSymbols: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                kind?: string | null;
+                role?: string | null;
+                path?: string | null;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageSymbolSummary"];
+                };
+            };
+        };
+    };
+    getSymbol: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                symbolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SymbolDetail"];
+                };
+            };
+        };
+    };
+    getSymbolRelations: {
+        parameters: {
+            query?: {
+                direction?: string;
+                kind?: string[] | null;
+                minConfidence?: string;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+                symbolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Relation"][];
+                };
             };
         };
     };

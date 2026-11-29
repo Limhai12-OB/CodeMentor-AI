@@ -675,6 +675,31 @@
         "required" : [ "contextLength", "expiresAt", "name", "sizeBytes", "sizeVramBytes" ],
         "type" : "object"
       },
+      "Location" : {
+        "properties" : {
+          "endLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "startLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "symbolId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "endLine", "fileId", "path", "startLine", "symbolId" ],
+        "type" : "object"
+      },
       "MaskedRangeView" : {
         "properties" : {
           "endCol" : {
@@ -883,6 +908,34 @@
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/ProjectSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
+        "type" : "object"
+      },
+      "PageSymbolSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SymbolSummary"
             },
             "type" : "array"
           },
@@ -1149,6 +1202,57 @@
         "required" : [ "activeJob", "createdAt", "diskUsageBytes", "id", "lastOpenedAt", "learning", "name", "primaryLanguages", "sizeBytes", "sourceType", "status" ],
         "type" : "object"
       },
+      "Relation" : {
+        "properties" : {
+          "confidence" : {
+            "type" : "string"
+          },
+          "direction" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "sourceLine" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "target" : {
+            "$ref" : "#/components/schemas/RelationTarget"
+          }
+        },
+        "required" : [ "confidence", "direction", "id", "kind", "sourceLine", "target" ],
+        "type" : "object"
+      },
+      "RelationTarget" : {
+        "properties" : {
+          "candidates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SymbolSummary"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "external" : {
+            "type" : [ "string", "null" ]
+          },
+          "symbol" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SymbolSummary"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "unresolved" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "candidates", "external", "symbol", "unresolved" ],
+        "type" : "object"
+      },
       "ResetInput" : {
         "properties" : {
           "confirm" : {
@@ -1184,6 +1288,25 @@
           }
         },
         "required" : [ "route", "warnings" ],
+        "type" : "object"
+      },
+      "RouteView" : {
+        "properties" : {
+          "framework" : {
+            "type" : "string"
+          },
+          "httpMethod" : {
+            "type" : [ "string", "null" ]
+          },
+          "line" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "path" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "framework", "httpMethod", "line", "path" ],
         "type" : "object"
       },
       "RoutingInput" : {
@@ -1320,6 +1443,210 @@
             "type" : "integer"
           }
         },
+        "type" : "object"
+      },
+      "SymbolAnnotation" : {
+        "properties" : {
+          "line" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "values" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          }
+        },
+        "required" : [ "line", "name", "values" ],
+        "type" : "object"
+      },
+      "SymbolDetail" : {
+        "properties" : {
+          "annotations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SymbolAnnotation"
+            },
+            "type" : "array"
+          },
+          "complexity" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "doc" : {
+            "type" : [ "string", "null" ]
+          },
+          "endLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "loc" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "modifiers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "parent" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SymbolSummary"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "qualifiedName" : {
+            "type" : "string"
+          },
+          "relationCounts" : {
+            "additionalProperties" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "object"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "routes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RouteView"
+            },
+            "type" : "array"
+          },
+          "signature" : {
+            "type" : [ "string", "null" ]
+          },
+          "startLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "synthetic" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "annotations", "complexity", "doc", "endLine", "fileId", "id", "kind", "loc", "modifiers", "name", "parent", "path", "qualifiedName", "relationCounts", "roles", "routes", "signature", "startLine", "synthetic" ],
+        "type" : "object"
+      },
+      "SymbolNode" : {
+        "properties" : {
+          "children" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SymbolNode"
+            },
+            "type" : "array"
+          },
+          "endLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "qualifiedName" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "signature" : {
+            "type" : [ "string", "null" ]
+          },
+          "startLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "synthetic" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "children", "endLine", "fileId", "id", "kind", "name", "path", "qualifiedName", "roles", "signature", "startLine", "synthetic" ],
+        "type" : "object"
+      },
+      "SymbolSummary" : {
+        "properties" : {
+          "endLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "qualifiedName" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "signature" : {
+            "type" : [ "string", "null" ]
+          },
+          "startLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "synthetic" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "endLine", "fileId", "id", "kind", "name", "path", "qualifiedName", "roles", "signature", "startLine", "synthetic" ],
         "type" : "object"
       },
       "SystemInfo" : {
@@ -2407,6 +2734,60 @@
         "tags" : [ "Projects" ]
       }
     },
+    "/api/v1/projects/{projectId}/definition" : {
+      "get" : {
+        "operationId" : "getDefinition",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "line",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "column",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Location"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Where the identifier at a position is declared (resolved relations only)",
+        "tags" : [ "Code intelligence" ]
+      }
+    },
     "/api/v1/projects/{projectId}/files/content" : {
       "get" : {
         "operationId" : "getFileContent",
@@ -2512,6 +2893,44 @@
         "tags" : [ "Files" ]
       }
     },
+    "/api/v1/projects/{projectId}/files/outline" : {
+      "get" : {
+        "operationId" : "getFileOutline",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SymbolNode"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Symbols of a file as a tree",
+        "tags" : [ "Code intelligence" ]
+      }
+    },
     "/api/v1/projects/{projectId}/files/tree" : {
       "get" : {
         "operationId" : "getFileTree",
@@ -2591,6 +3010,185 @@
         },
         "summary" : "Record that the project was opened",
         "tags" : [ "Projects" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/symbols" : {
+      "get" : {
+        "operationId" : "searchSymbols",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "kind",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "role",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "path",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "maximum" : 200,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageSymbolSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Find symbols by name, kind, role or path",
+        "tags" : [ "Code intelligence" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/symbols/{symbolId}" : {
+      "get" : {
+        "operationId" : "getSymbol",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "symbolId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SymbolDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Symbol details: annotations, doc, parent, routes, relation counts",
+        "tags" : [ "Code intelligence" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/symbols/{symbolId}/relations" : {
+      "get" : {
+        "operationId" : "getSymbolRelations",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "symbolId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "direction",
+          "required" : false,
+          "schema" : {
+            "default" : "BOTH",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "kind",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "minConfidence",
+          "required" : false,
+          "schema" : {
+            "default" : "UNRESOLVED",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Relation"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Relationships with confidence (EXACT / NAME_MATCH / AMBIGUOUS / UNRESOLVED)",
+        "tags" : [ "Code intelligence" ]
       }
     },
     "/api/v1/system/errors" : {

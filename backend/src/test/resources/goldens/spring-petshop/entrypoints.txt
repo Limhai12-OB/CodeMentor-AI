@@ -1,0 +1,2 @@
+MAIN_METHOD spring-petshop/src/main/java/com/acme/petshop/PetshopApplication.java com.acme.petshop.PetshopApplication#main(String[])
+SPRING_BOOT_APP spring-petshop/src/main/java/com/acme/petshop/PetshopApplication.java com.acme.petshop.PetshopApplication

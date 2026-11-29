@@ -1,0 +1,7 @@
+GET /api/owners -> com.acme.petshop.web.OwnerController#list(String)
+GET /api/owners/{id} -> com.acme.petshop.web.OwnerController#get(Long)
+GET /api/owners/{ownerId}/pets -> com.acme.petshop.web.PetController#list(Long)
+GET /api/pets/{petId}/visits -> com.acme.petshop.web.VisitController#history(Long)
+POST /api/owners -> com.acme.petshop.web.OwnerController#create(Owner)
+POST /api/owners/{ownerId}/pets -> com.acme.petshop.web.PetController#add(Long,PetForm)
+POST /api/pets/{petId}/visits -> com.acme.petshop.web.VisitController#book(Long,String)

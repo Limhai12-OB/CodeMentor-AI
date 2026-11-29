@@ -37,6 +37,20 @@ public interface Projects {
   /** Deletes all rows of the project (cascade) and publishes {@link ProjectDeleted}. */
   void delete(UUID projectId);
 
+  /** All FILE rows of the inventory, ordered by path. */
+  List<InventoryFile> inventory(UUID projectId);
+
+  /** Sets parse status + analyzer version per file id (analysis stage). */
+  void setParseStatus(
+      UUID projectId, java.util.Map<UUID, String> statusByFile, String analyzerVersion);
+
+  /** Replaces the diagnostics of one stage (file-level ones reference files by path). */
+  void replaceStageDiagnostics(
+      UUID projectId, UUID jobId, String stage, List<DiagnosticRecord> diagnostics);
+
+  /** Records that analysis finished and recomputes counters. */
+  void markAnalyzed(UUID projectId, String analysisVersion);
+
   List<ProjectSummary> duplicatesByArchive(String archiveSha256);
 
   List<ProjectSummary> duplicatesByGithub(String sourceUrl, String commitSha);

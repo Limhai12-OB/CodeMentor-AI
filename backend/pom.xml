@@ -30,6 +30,8 @@
     <skipITs>false</skipITs>
     <!-- Live tests against a real local Ollama (*LiveAiIT): ./mvnw verify -Plive-ai -->
     <live-ai>false</live-ai>
+    <!-- Rewrite golden files: ./mvnw verify -Dgolden.update=true (review the diff!) -->
+    <golden.update>false</golden.update>
   </properties>
 
   <dependencies>
@@ -84,6 +86,12 @@
     </dependency>
 
     <!-- AI: prompt templates (logic-less) and JSON Schema validation of structured LLM output -->
+    <dependency>
+      <!-- Java source parsing (codeintel). Parses only; never compiles or runs code (SEC §7) -->
+      <groupId>com.github.javaparser</groupId>
+      <artifactId>javaparser-core</artifactId>
+      <version>3.28.2</version>
+    </dependency>
     <dependency>
       <!-- ZIP reading with unix mode bits (symlink detection) for SafeZipExtractor (SEC §3) -->
       <groupId>org.apache.commons</groupId>
@@ -218,6 +226,7 @@
           <skipITs>${skipITs}</skipITs>
           <systemPropertyVariables>
             <live-ai>${live-ai}</live-ai>
+            <golden.update>${golden.update}</golden.update>
           </systemPropertyVariables>
         </configuration>
         <executions>

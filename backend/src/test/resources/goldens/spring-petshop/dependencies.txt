@@ -1,0 +1,99 @@
+spring-petshop/src/main/java/com/acme/petshop/PetshopApplication.java IMPORT EXTERNAL org.springframework.boot.SpringApplication
+spring-petshop/src/main/java/com/acme/petshop/PetshopApplication.java IMPORT EXTERNAL org.springframework.boot.autoconfigure.SpringBootApplication
+spring-petshop/src/main/java/com/acme/petshop/config/ClockConfig.java IMPORT EXTERNAL java.time.Clock
+spring-petshop/src/main/java/com/acme/petshop/config/ClockConfig.java IMPORT EXTERNAL org.springframework.context.annotation.Bean
+spring-petshop/src/main/java/com/acme/petshop/config/ClockConfig.java IMPORT EXTERNAL org.springframework.context.annotation.Configuration
+spring-petshop/src/main/java/com/acme/petshop/model/BaseEntity.java IMPORT EXTERNAL jakarta.persistence.GeneratedValue
+spring-petshop/src/main/java/com/acme/petshop/model/BaseEntity.java IMPORT EXTERNAL jakarta.persistence.Id
+spring-petshop/src/main/java/com/acme/petshop/model/BaseEntity.java IMPORT EXTERNAL jakarta.persistence.MappedSuperclass
+spring-petshop/src/main/java/com/acme/petshop/model/Owner.java IMPORT EXTERNAL jakarta.persistence.CascadeType
+spring-petshop/src/main/java/com/acme/petshop/model/Owner.java IMPORT EXTERNAL jakarta.persistence.Entity
+spring-petshop/src/main/java/com/acme/petshop/model/Owner.java IMPORT EXTERNAL jakarta.persistence.OneToMany
+spring-petshop/src/main/java/com/acme/petshop/model/Owner.java IMPORT EXTERNAL java.util.ArrayList
+spring-petshop/src/main/java/com/acme/petshop/model/Owner.java IMPORT EXTERNAL java.util.List
+spring-petshop/src/main/java/com/acme/petshop/model/Pet.java IMPORT EXTERNAL jakarta.persistence.Entity
+spring-petshop/src/main/java/com/acme/petshop/model/Pet.java IMPORT EXTERNAL jakarta.persistence.EnumType
+spring-petshop/src/main/java/com/acme/petshop/model/Pet.java IMPORT EXTERNAL jakarta.persistence.Enumerated
+spring-petshop/src/main/java/com/acme/petshop/model/Pet.java IMPORT EXTERNAL jakarta.persistence.ManyToOne
+spring-petshop/src/main/java/com/acme/petshop/model/Pet.java IMPORT EXTERNAL jakarta.persistence.OneToMany
+spring-petshop/src/main/java/com/acme/petshop/model/Pet.java IMPORT EXTERNAL java.time.LocalDate
+spring-petshop/src/main/java/com/acme/petshop/model/Pet.java IMPORT EXTERNAL java.util.ArrayList
+spring-petshop/src/main/java/com/acme/petshop/model/Pet.java IMPORT EXTERNAL java.util.List
+spring-petshop/src/main/java/com/acme/petshop/model/Visit.java IMPORT EXTERNAL jakarta.persistence.Entity
+spring-petshop/src/main/java/com/acme/petshop/model/Visit.java IMPORT EXTERNAL jakarta.persistence.ManyToOne
+spring-petshop/src/main/java/com/acme/petshop/model/Visit.java IMPORT EXTERNAL java.time.LocalDate
+spring-petshop/src/main/java/com/acme/petshop/repository/OwnerRepository.java IMPORT EXTERNAL java.util.List
+spring-petshop/src/main/java/com/acme/petshop/repository/OwnerRepository.java IMPORT EXTERNAL org.springframework.data.jpa.repository.JpaRepository
+spring-petshop/src/main/java/com/acme/petshop/repository/OwnerRepository.java IMPORT RESOLVED com.acme.petshop.model.Owner -> spring-petshop/src/main/java/com/acme/petshop/model/Owner.java
+spring-petshop/src/main/java/com/acme/petshop/repository/PetRepository.java IMPORT EXTERNAL java.util.List
+spring-petshop/src/main/java/com/acme/petshop/repository/PetRepository.java IMPORT EXTERNAL org.springframework.data.jpa.repository.JpaRepository
+spring-petshop/src/main/java/com/acme/petshop/repository/PetRepository.java IMPORT RESOLVED com.acme.petshop.model.Pet -> spring-petshop/src/main/java/com/acme/petshop/model/Pet.java
+spring-petshop/src/main/java/com/acme/petshop/repository/VisitRepository.java IMPORT EXTERNAL java.util.List
+spring-petshop/src/main/java/com/acme/petshop/repository/VisitRepository.java IMPORT EXTERNAL org.springframework.data.jpa.repository.JpaRepository
+spring-petshop/src/main/java/com/acme/petshop/repository/VisitRepository.java IMPORT RESOLVED com.acme.petshop.model.Visit -> spring-petshop/src/main/java/com/acme/petshop/model/Visit.java
+spring-petshop/src/main/java/com/acme/petshop/service/OwnerService.java IMPORT EXTERNAL java.util.List
+spring-petshop/src/main/java/com/acme/petshop/service/OwnerService.java IMPORT EXTERNAL org.springframework.stereotype.Service
+spring-petshop/src/main/java/com/acme/petshop/service/OwnerService.java IMPORT RESOLVED com.acme.petshop.model.Owner -> spring-petshop/src/main/java/com/acme/petshop/model/Owner.java
+spring-petshop/src/main/java/com/acme/petshop/service/OwnerService.java IMPORT RESOLVED com.acme.petshop.repository.OwnerRepository -> spring-petshop/src/main/java/com/acme/petshop/repository/OwnerRepository.java
+spring-petshop/src/main/java/com/acme/petshop/service/PetService.java IMPORT EXTERNAL java.util.List
+spring-petshop/src/main/java/com/acme/petshop/service/PetService.java IMPORT EXTERNAL org.springframework.stereotype.Service
+spring-petshop/src/main/java/com/acme/petshop/service/PetService.java IMPORT EXTERNAL org.springframework.transaction.annotation.Transactional
+spring-petshop/src/main/java/com/acme/petshop/service/PetService.java IMPORT RESOLVED com.acme.petshop.model.Owner -> spring-petshop/src/main/java/com/acme/petshop/model/Owner.java
+spring-petshop/src/main/java/com/acme/petshop/service/PetService.java IMPORT RESOLVED com.acme.petshop.model.Pet -> spring-petshop/src/main/java/com/acme/petshop/model/Pet.java
+spring-petshop/src/main/java/com/acme/petshop/service/PetService.java IMPORT RESOLVED com.acme.petshop.repository.PetRepository -> spring-petshop/src/main/java/com/acme/petshop/repository/PetRepository.java
+spring-petshop/src/main/java/com/acme/petshop/service/VisitService.java IMPORT EXTERNAL java.time.Clock
+spring-petshop/src/main/java/com/acme/petshop/service/VisitService.java IMPORT EXTERNAL java.time.LocalDate
+spring-petshop/src/main/java/com/acme/petshop/service/VisitService.java IMPORT EXTERNAL java.util.List
+spring-petshop/src/main/java/com/acme/petshop/service/VisitService.java IMPORT EXTERNAL org.springframework.stereotype.Service
+spring-petshop/src/main/java/com/acme/petshop/service/VisitService.java IMPORT RESOLVED com.acme.petshop.model.Pet -> spring-petshop/src/main/java/com/acme/petshop/model/Pet.java
+spring-petshop/src/main/java/com/acme/petshop/service/VisitService.java IMPORT RESOLVED com.acme.petshop.model.Visit -> spring-petshop/src/main/java/com/acme/petshop/model/Visit.java
+spring-petshop/src/main/java/com/acme/petshop/service/VisitService.java IMPORT RESOLVED com.acme.petshop.repository.PetRepository -> spring-petshop/src/main/java/com/acme/petshop/repository/PetRepository.java
+spring-petshop/src/main/java/com/acme/petshop/service/VisitService.java IMPORT RESOLVED com.acme.petshop.repository.VisitRepository -> spring-petshop/src/main/java/com/acme/petshop/repository/VisitRepository.java
+spring-petshop/src/main/java/com/acme/petshop/web/ApiExceptionHandler.java IMPORT EXTERNAL org.springframework.http.HttpStatus
+spring-petshop/src/main/java/com/acme/petshop/web/ApiExceptionHandler.java IMPORT EXTERNAL org.springframework.web.bind.annotation.ExceptionHandler
+spring-petshop/src/main/java/com/acme/petshop/web/ApiExceptionHandler.java IMPORT EXTERNAL org.springframework.web.bind.annotation.ResponseStatus
+spring-petshop/src/main/java/com/acme/petshop/web/ApiExceptionHandler.java IMPORT EXTERNAL org.springframework.web.bind.annotation.RestControllerAdvice
+spring-petshop/src/main/java/com/acme/petshop/web/ApiExceptionHandler.java IMPORT RESOLVED com.acme.petshop.service.NotFoundException -> spring-petshop/src/main/java/com/acme/petshop/service/NotFoundException.java
+spring-petshop/src/main/java/com/acme/petshop/web/OwnerController.java IMPORT EXTERNAL java.util.List
+spring-petshop/src/main/java/com/acme/petshop/web/OwnerController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.GetMapping
+spring-petshop/src/main/java/com/acme/petshop/web/OwnerController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.PathVariable
+spring-petshop/src/main/java/com/acme/petshop/web/OwnerController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.PostMapping
+spring-petshop/src/main/java/com/acme/petshop/web/OwnerController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.RequestBody
+spring-petshop/src/main/java/com/acme/petshop/web/OwnerController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.RequestMapping
+spring-petshop/src/main/java/com/acme/petshop/web/OwnerController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.RequestParam
+spring-petshop/src/main/java/com/acme/petshop/web/OwnerController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.RestController
+spring-petshop/src/main/java/com/acme/petshop/web/OwnerController.java IMPORT RESOLVED com.acme.petshop.model.Owner -> spring-petshop/src/main/java/com/acme/petshop/model/Owner.java
+spring-petshop/src/main/java/com/acme/petshop/web/OwnerController.java IMPORT RESOLVED com.acme.petshop.service.OwnerService -> spring-petshop/src/main/java/com/acme/petshop/service/OwnerService.java
+spring-petshop/src/main/java/com/acme/petshop/web/OwnerController.java IMPORT RESOLVED com.acme.petshop.web.dto.OwnerDto -> spring-petshop/src/main/java/com/acme/petshop/web/dto/OwnerDto.java
+spring-petshop/src/main/java/com/acme/petshop/web/PetController.java IMPORT EXTERNAL jakarta.validation.Valid
+spring-petshop/src/main/java/com/acme/petshop/web/PetController.java IMPORT EXTERNAL java.util.List
+spring-petshop/src/main/java/com/acme/petshop/web/PetController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.GetMapping
+spring-petshop/src/main/java/com/acme/petshop/web/PetController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.PathVariable
+spring-petshop/src/main/java/com/acme/petshop/web/PetController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.PostMapping
+spring-petshop/src/main/java/com/acme/petshop/web/PetController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.RequestBody
+spring-petshop/src/main/java/com/acme/petshop/web/PetController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.RequestMapping
+spring-petshop/src/main/java/com/acme/petshop/web/PetController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.RestController
+spring-petshop/src/main/java/com/acme/petshop/web/PetController.java IMPORT RESOLVED com.acme.petshop.model.Pet -> spring-petshop/src/main/java/com/acme/petshop/model/Pet.java
+spring-petshop/src/main/java/com/acme/petshop/web/PetController.java IMPORT RESOLVED com.acme.petshop.service.PetService -> spring-petshop/src/main/java/com/acme/petshop/service/PetService.java
+spring-petshop/src/main/java/com/acme/petshop/web/PetController.java IMPORT RESOLVED com.acme.petshop.web.dto.PetForm -> spring-petshop/src/main/java/com/acme/petshop/web/dto/PetForm.java
+spring-petshop/src/main/java/com/acme/petshop/web/VisitController.java IMPORT EXTERNAL java.util.List
+spring-petshop/src/main/java/com/acme/petshop/web/VisitController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.GetMapping
+spring-petshop/src/main/java/com/acme/petshop/web/VisitController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.PathVariable
+spring-petshop/src/main/java/com/acme/petshop/web/VisitController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.PostMapping
+spring-petshop/src/main/java/com/acme/petshop/web/VisitController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.RequestBody
+spring-petshop/src/main/java/com/acme/petshop/web/VisitController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.RestController
+spring-petshop/src/main/java/com/acme/petshop/web/VisitController.java IMPORT RESOLVED com.acme.petshop.model.Visit -> spring-petshop/src/main/java/com/acme/petshop/model/Visit.java
+spring-petshop/src/main/java/com/acme/petshop/web/VisitController.java IMPORT RESOLVED com.acme.petshop.service.VisitService -> spring-petshop/src/main/java/com/acme/petshop/service/VisitService.java
+spring-petshop/src/main/java/com/acme/petshop/web/dto/OwnerDto.java IMPORT RESOLVED com.acme.petshop.model.Owner -> spring-petshop/src/main/java/com/acme/petshop/model/Owner.java
+spring-petshop/src/main/java/com/acme/petshop/web/dto/PetForm.java IMPORT EXTERNAL jakarta.validation.constraints.NotBlank
+spring-petshop/src/main/java/com/acme/petshop/web/dto/PetForm.java IMPORT EXTERNAL jakarta.validation.constraints.NotNull
+spring-petshop/src/main/java/com/acme/petshop/web/dto/PetForm.java IMPORT EXTERNAL java.time.LocalDate
+spring-petshop/src/main/java/com/acme/petshop/web/dto/PetForm.java IMPORT RESOLVED com.acme.petshop.model.Pet -> spring-petshop/src/main/java/com/acme/petshop/model/Pet.java
+spring-petshop/src/main/java/com/acme/petshop/web/dto/PetForm.java IMPORT RESOLVED com.acme.petshop.model.PetType -> spring-petshop/src/main/java/com/acme/petshop/model/PetType.java
+spring-petshop/src/test/java/com/acme/petshop/service/PetServiceTest.java IMPORT EXTERNAL org.junit.jupiter.api.Test
+spring-petshop/src/test/java/com/acme/petshop/service/PetServiceTest.java IMPORT RESOLVED com.acme.petshop.model.Owner -> spring-petshop/src/main/java/com/acme/petshop/model/Owner.java
+spring-petshop/src/test/java/com/acme/petshop/service/PetServiceTest.java IMPORT RESOLVED com.acme.petshop.model.Pet -> spring-petshop/src/main/java/com/acme/petshop/model/Pet.java
+spring-petshop/src/test/java/com/acme/petshop/service/PetServiceTest.java IMPORT RESOLVED com.acme.petshop.repository.PetRepository -> spring-petshop/src/main/java/com/acme/petshop/repository/PetRepository.java
+spring-petshop/src/test/java/com/acme/petshop/service/PetServiceTest.java STATIC_IMPORT EXTERNAL org.assertj.core.api.Assertions.assertThat
+spring-petshop/src/test/java/com/acme/petshop/service/PetServiceTest.java STATIC_IMPORT EXTERNAL org.mockito.Mockito.mock
+spring-petshop/src/test/java/com/acme/petshop/service/PetServiceTest.java STATIC_IMPORT EXTERNAL org.mockito.Mockito.when

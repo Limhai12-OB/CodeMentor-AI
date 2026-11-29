@@ -1,0 +1,8 @@
+Bean Validation FRAMEWORK null HIGH evidence=spring-petshop/pom.xml:26
+H2 Database DATA null HIGH evidence=spring-petshop/pom.xml:30
+JUnit TESTING null HIGH evidence=spring-petshop/pom.xml:35
+Java LANGUAGE 21 HIGH evidence=spring-petshop/pom.xml:13
+Maven BUILD null HIGH evidence=spring-petshop/pom.xml:1
+Spring Boot FRAMEWORK 3.4.1 HIGH evidence=spring-petshop/pom.xml:6
+Spring Data JPA DATA null HIGH evidence=spring-petshop/pom.xml:22
+Spring Web MVC FRAMEWORK null HIGH evidence=spring-petshop/pom.xml:18

@@ -1,0 +1,163 @@
+com.acme.petshop.PetshopApplication#main(String[]) CALLS UNRESOLVED -> external org.springframework.boot.SpringApplication#run :11
+com.acme.petshop.config.ClockConfig#clock() CALLS UNRESOLVED -> external java.time.Clock#systemDefaultZone :13
+com.acme.petshop.config.ClockConfig#clock() PROVIDES_BEAN UNRESOLVED -> external java.time.Clock :11
+com.acme.petshop.config.ClockConfig#clock() RETURNS UNRESOLVED -> external java.time.Clock :12
+com.acme.petshop.model.BaseEntity#getId() RETURNS UNRESOLVED -> external java.lang.Long :13
+com.acme.petshop.model.BaseEntity#id HAS_FIELD_OF_TYPE UNRESOLVED -> external java.lang.Long :11
+com.acme.petshop.model.Owner EXTENDS EXACT -> com.acme.petshop.model.BaseEntity :11
+com.acme.petshop.model.Owner#addPet(Pet) CALLS NAME_MATCH -> com.acme.petshop.model.Pet#setOwner(Owner) :50
+com.acme.petshop.model.Owner#addPet(Pet) CALLS UNRESOLVED -> external java.util.List#add :51
+com.acme.petshop.model.Owner#city HAS_FIELD_OF_TYPE UNRESOLVED -> external java.lang.String :15
+com.acme.petshop.model.Owner#firstName HAS_FIELD_OF_TYPE UNRESOLVED -> external java.lang.String :13
+com.acme.petshop.model.Owner#getCity() RETURNS UNRESOLVED -> external java.lang.String :36
+com.acme.petshop.model.Owner#getFirstName() RETURNS UNRESOLVED -> external java.lang.String :20
+com.acme.petshop.model.Owner#getLastName() RETURNS UNRESOLVED -> external java.lang.String :28
+com.acme.petshop.model.Owner#getPets() RETURNS EXACT -> com.acme.petshop.model.Pet :44
+com.acme.petshop.model.Owner#getPets() RETURNS UNRESOLVED -> external java.util.List :44
+com.acme.petshop.model.Owner#lastName HAS_FIELD_OF_TYPE UNRESOLVED -> external java.lang.String :14
+com.acme.petshop.model.Owner#pets HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.model.Pet :18
+com.acme.petshop.model.Owner#pets HAS_FIELD_OF_TYPE UNRESOLVED -> external java.util.List :18
+com.acme.petshop.model.Owner#pets INSTANTIATES UNRESOLVED -> external java.util.ArrayList :18
+com.acme.petshop.model.Owner#pets MAPS_ENTITY EXACT -> com.acme.petshop.model.Pet :18
+com.acme.petshop.model.Pet EXTENDS EXACT -> com.acme.petshop.model.BaseEntity :14
+com.acme.petshop.model.Pet#birthDate HAS_FIELD_OF_TYPE UNRESOLVED -> external java.time.LocalDate :17
+com.acme.petshop.model.Pet#getBirthDate() RETURNS UNRESOLVED -> external java.time.LocalDate :35
+com.acme.petshop.model.Pet#getName() RETURNS UNRESOLVED -> external java.lang.String :27
+com.acme.petshop.model.Pet#getOwner() RETURNS EXACT -> com.acme.petshop.model.Owner :51
+com.acme.petshop.model.Pet#getType() RETURNS EXACT -> com.acme.petshop.model.PetType :43
+com.acme.petshop.model.Pet#getVisits() RETURNS EXACT -> com.acme.petshop.model.Visit :59
+com.acme.petshop.model.Pet#getVisits() RETURNS UNRESOLVED -> external java.util.List :59
+com.acme.petshop.model.Pet#name HAS_FIELD_OF_TYPE UNRESOLVED -> external java.lang.String :16
+com.acme.petshop.model.Pet#owner HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.model.Owner :22
+com.acme.petshop.model.Pet#owner MAPS_ENTITY EXACT -> com.acme.petshop.model.Owner :22
+com.acme.petshop.model.Pet#type HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.model.PetType :20
+com.acme.petshop.model.Pet#visits HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.model.Visit :25
+com.acme.petshop.model.Pet#visits HAS_FIELD_OF_TYPE UNRESOLVED -> external java.util.List :25
+com.acme.petshop.model.Pet#visits INSTANTIATES UNRESOLVED -> external java.util.ArrayList :25
+com.acme.petshop.model.Pet#visits MAPS_ENTITY EXACT -> com.acme.petshop.model.Visit :25
+com.acme.petshop.model.Visit EXTENDS EXACT -> com.acme.petshop.model.BaseEntity :9
+com.acme.petshop.model.Visit#date HAS_FIELD_OF_TYPE UNRESOLVED -> external java.time.LocalDate :11
+com.acme.petshop.model.Visit#description HAS_FIELD_OF_TYPE UNRESOLVED -> external java.lang.String :12
+com.acme.petshop.model.Visit#getDate() RETURNS UNRESOLVED -> external java.time.LocalDate :24
+com.acme.petshop.model.Visit#getDescription() RETURNS UNRESOLVED -> external java.lang.String :28
+com.acme.petshop.model.Visit#getPet() RETURNS EXACT -> com.acme.petshop.model.Pet :32
+com.acme.petshop.model.Visit#pet HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.model.Pet :14
+com.acme.petshop.model.Visit#pet MAPS_ENTITY EXACT -> com.acme.petshop.model.Pet :14
+com.acme.petshop.repository.OwnerRepository EXTENDS UNRESOLVED -> external org.springframework.data.jpa.repository.JpaRepository :8
+com.acme.petshop.repository.OwnerRepository REPOSITORY_FOR EXACT -> com.acme.petshop.model.Owner :8
+com.acme.petshop.repository.OwnerRepository#findByLastNameContainingIgnoreCase(String) RETURNS EXACT -> com.acme.petshop.model.Owner :10
+com.acme.petshop.repository.OwnerRepository#findByLastNameContainingIgnoreCase(String) RETURNS UNRESOLVED -> external java.util.List :10
+com.acme.petshop.repository.PetRepository EXTENDS UNRESOLVED -> external org.springframework.data.jpa.repository.JpaRepository :8
+com.acme.petshop.repository.PetRepository REPOSITORY_FOR EXACT -> com.acme.petshop.model.Pet :8
+com.acme.petshop.repository.PetRepository#findByOwnerId(Long) RETURNS EXACT -> com.acme.petshop.model.Pet :10
+com.acme.petshop.repository.PetRepository#findByOwnerId(Long) RETURNS UNRESOLVED -> external java.util.List :10
+com.acme.petshop.repository.VisitRepository EXTENDS UNRESOLVED -> external org.springframework.data.jpa.repository.JpaRepository :8
+com.acme.petshop.repository.VisitRepository REPOSITORY_FOR EXACT -> com.acme.petshop.model.Visit :8
+com.acme.petshop.repository.VisitRepository#findByPetIdOrderByDateDesc(Long) RETURNS EXACT -> com.acme.petshop.model.Visit :10
+com.acme.petshop.repository.VisitRepository#findByPetIdOrderByDateDesc(Long) RETURNS UNRESOLVED -> external java.util.List :10
+com.acme.petshop.service.NotFoundException EXTENDS UNRESOLVED -> external java.lang.RuntimeException :4
+com.acme.petshop.service.OwnerService#OwnerService(OwnerRepository) INJECTS EXACT -> com.acme.petshop.repository.OwnerRepository :14
+com.acme.petshop.service.OwnerService#find(Long) CALLS UNRESOLVED -> external com.acme.petshop.repository.OwnerRepository#findById :26
+com.acme.petshop.service.OwnerService#find(Long) CALLS UNRESOLVED -> external owners.findById(id).orElseThrow :26
+com.acme.petshop.service.OwnerService#find(Long) INSTANTIATES EXACT -> com.acme.petshop.service.NotFoundException :26
+com.acme.petshop.service.OwnerService#find(Long) RETURNS EXACT -> com.acme.petshop.model.Owner :25
+com.acme.petshop.service.OwnerService#owners HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.repository.OwnerRepository :12
+com.acme.petshop.service.OwnerService#save(Owner) CALLS UNRESOLVED -> external com.acme.petshop.repository.OwnerRepository#save :30
+com.acme.petshop.service.OwnerService#save(Owner) RETURNS EXACT -> com.acme.petshop.model.Owner :29
+com.acme.petshop.service.OwnerService#search(String) CALLS NAME_MATCH -> com.acme.petshop.repository.OwnerRepository#findByLastNameContainingIgnoreCase(String) :22
+com.acme.petshop.service.OwnerService#search(String) CALLS UNRESOLVED -> external com.acme.petshop.repository.OwnerRepository#findAll :20
+com.acme.petshop.service.OwnerService#search(String) CALLS UNRESOLVED -> external java.lang.String#isBlank :19
+com.acme.petshop.service.OwnerService#search(String) RETURNS EXACT -> com.acme.petshop.model.Owner :18
+com.acme.petshop.service.OwnerService#search(String) RETURNS UNRESOLVED -> external java.util.List :18
+com.acme.petshop.service.PetService#PetService(PetRepository,OwnerService) INJECTS EXACT -> com.acme.petshop.repository.PetRepository :17
+com.acme.petshop.service.PetService#PetService(PetRepository,OwnerService) INJECTS EXACT -> com.acme.petshop.service.OwnerService :17
+com.acme.petshop.service.PetService#addPet(Long,Pet) CALLS NAME_MATCH -> com.acme.petshop.model.Owner#addPet(Pet) :26
+com.acme.petshop.service.PetService#addPet(Long,Pet) CALLS NAME_MATCH -> com.acme.petshop.service.OwnerService#find(Long) :25
+com.acme.petshop.service.PetService#addPet(Long,Pet) CALLS UNRESOLVED -> external com.acme.petshop.repository.PetRepository#save :27
+com.acme.petshop.service.PetService#addPet(Long,Pet) RETURNS EXACT -> com.acme.petshop.model.Pet :24
+com.acme.petshop.service.PetService#owners HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.service.OwnerService :15
+com.acme.petshop.service.PetService#pets HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.repository.PetRepository :14
+com.acme.petshop.service.PetService#petsOf(Long) CALLS NAME_MATCH -> com.acme.petshop.repository.PetRepository#findByOwnerId(Long) :32
+com.acme.petshop.service.PetService#petsOf(Long) CALLS NAME_MATCH -> com.acme.petshop.service.OwnerService#find(Long) :31
+com.acme.petshop.service.PetService#petsOf(Long) RETURNS EXACT -> com.acme.petshop.model.Pet :30
+com.acme.petshop.service.PetService#petsOf(Long) RETURNS UNRESOLVED -> external java.util.List :30
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() CALLS NAME_MATCH -> com.acme.petshop.service.OwnerService#find(Long) :19
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() CALLS NAME_MATCH -> com.acme.petshop.service.PetService#addPet(Long,Pet) :23
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() CALLS UNRESOLVED -> external assertThat(service.addPet(1L, pet).getOwner()).isSameAs :23
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() CALLS UNRESOLVED -> external com.acme.petshop.repository.PetRepository#save :21
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() CALLS UNRESOLVED -> external org.assertj.core.api.Assertions.assertThat :23
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() CALLS UNRESOLVED -> external org.mockito.Mockito.mock :16
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() CALLS UNRESOLVED -> external org.mockito.Mockito.mock :17
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() CALLS UNRESOLVED -> external org.mockito.Mockito.when :19
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() CALLS UNRESOLVED -> external org.mockito.Mockito.when :21
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() CALLS UNRESOLVED -> external service.addPet(1L, pet).getOwner :23
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() CALLS UNRESOLVED -> external when(owners.find(1L)).thenReturn :19
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() CALLS UNRESOLVED -> external when(repo.save(pet)).thenReturn :21
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() INSTANTIATES EXACT -> com.acme.petshop.model.Owner :18
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() INSTANTIATES EXACT -> com.acme.petshop.model.Pet :20
+com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() INSTANTIATES EXACT -> com.acme.petshop.service.PetService :22
+com.acme.petshop.service.VisitService#VisitService(VisitRepository,PetRepository,Clock) INJECTS EXACT -> com.acme.petshop.repository.PetRepository :20
+com.acme.petshop.service.VisitService#VisitService(VisitRepository,PetRepository,Clock) INJECTS EXACT -> com.acme.petshop.repository.VisitRepository :20
+com.acme.petshop.service.VisitService#VisitService(VisitRepository,PetRepository,Clock) INJECTS UNRESOLVED -> external java.time.Clock :20
+com.acme.petshop.service.VisitService#book(Long,String) CALLS UNRESOLVED -> external com.acme.petshop.repository.PetRepository#findById :27
+com.acme.petshop.service.VisitService#book(Long,String) CALLS UNRESOLVED -> external com.acme.petshop.repository.VisitRepository#save :29
+com.acme.petshop.service.VisitService#book(Long,String) CALLS UNRESOLVED -> external java.time.LocalDate#now :28
+com.acme.petshop.service.VisitService#book(Long,String) CALLS UNRESOLVED -> external pets.findById(petId).orElseThrow :27
+com.acme.petshop.service.VisitService#book(Long,String) INSTANTIATES EXACT -> com.acme.petshop.model.Visit :28
+com.acme.petshop.service.VisitService#book(Long,String) INSTANTIATES EXACT -> com.acme.petshop.service.NotFoundException :27
+com.acme.petshop.service.VisitService#book(Long,String) RETURNS EXACT -> com.acme.petshop.model.Visit :26
+com.acme.petshop.service.VisitService#clock HAS_FIELD_OF_TYPE UNRESOLVED -> external java.time.Clock :18
+com.acme.petshop.service.VisitService#history(Long) CALLS NAME_MATCH -> com.acme.petshop.repository.VisitRepository#findByPetIdOrderByDateDesc(Long) :33
+com.acme.petshop.service.VisitService#history(Long) RETURNS EXACT -> com.acme.petshop.model.Visit :32
+com.acme.petshop.service.VisitService#history(Long) RETURNS UNRESOLVED -> external java.util.List :32
+com.acme.petshop.service.VisitService#pets HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.repository.PetRepository :17
+com.acme.petshop.service.VisitService#visits HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.repository.VisitRepository :16
+com.acme.petshop.web.ApiExceptionHandler#notFound(NotFoundException) CALLS UNRESOLVED -> external com.acme.petshop.service.NotFoundException#getMessage :16
+com.acme.petshop.web.ApiExceptionHandler#notFound(NotFoundException) RETURNS UNRESOLVED -> external java.lang.String :15
+com.acme.petshop.web.OwnerController#OwnerController(OwnerService) INJECTS EXACT -> com.acme.petshop.service.OwnerService :22
+com.acme.petshop.web.OwnerController#create(Owner) CALLS EXACT -> com.acme.petshop.web.dto.OwnerDto#from(Owner) :38
+com.acme.petshop.web.OwnerController#create(Owner) CALLS NAME_MATCH -> com.acme.petshop.service.OwnerService#save(Owner) :38
+com.acme.petshop.web.OwnerController#create(Owner) RETURNS EXACT -> com.acme.petshop.web.dto.OwnerDto :37
+com.acme.petshop.web.OwnerController#get(Long) CALLS EXACT -> com.acme.petshop.web.dto.OwnerDto#from(Owner) :33
+com.acme.petshop.web.OwnerController#get(Long) CALLS NAME_MATCH -> com.acme.petshop.service.OwnerService#find(Long) :33
+com.acme.petshop.web.OwnerController#get(Long) RETURNS EXACT -> com.acme.petshop.web.dto.OwnerDto :32
+com.acme.petshop.web.OwnerController#list(String) CALLS NAME_MATCH -> com.acme.petshop.service.OwnerService#search(String) :28
+com.acme.petshop.web.OwnerController#list(String) CALLS UNRESOLVED -> external owners.search(lastName).stream :28
+com.acme.petshop.web.OwnerController#list(String) CALLS UNRESOLVED -> external owners.search(lastName).stream().map :28
+com.acme.petshop.web.OwnerController#list(String) CALLS UNRESOLVED -> external owners.search(lastName).stream().map(OwnerDto::from).toList :28
+com.acme.petshop.web.OwnerController#list(String) RETURNS EXACT -> com.acme.petshop.web.dto.OwnerDto :27
+com.acme.petshop.web.OwnerController#list(String) RETURNS UNRESOLVED -> external java.util.List :27
+com.acme.petshop.web.OwnerController#owners HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.service.OwnerService :20
+com.acme.petshop.web.PetController#PetController(PetService) INJECTS EXACT -> com.acme.petshop.service.PetService :22
+com.acme.petshop.web.PetController#add(Long,PetForm) CALLS NAME_MATCH -> com.acme.petshop.service.PetService#addPet(Long,Pet) :33
+com.acme.petshop.web.PetController#add(Long,PetForm) CALLS NAME_MATCH -> com.acme.petshop.web.dto.PetForm#toPet() :33
+com.acme.petshop.web.PetController#add(Long,PetForm) RETURNS EXACT -> com.acme.petshop.model.Pet :32
+com.acme.petshop.web.PetController#list(Long) CALLS NAME_MATCH -> com.acme.petshop.service.PetService#petsOf(Long) :28
+com.acme.petshop.web.PetController#list(Long) RETURNS EXACT -> com.acme.petshop.model.Pet :27
+com.acme.petshop.web.PetController#list(Long) RETURNS UNRESOLVED -> external java.util.List :27
+com.acme.petshop.web.PetController#pets HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.service.PetService :20
+com.acme.petshop.web.VisitController#VisitController(VisitService) INJECTS EXACT -> com.acme.petshop.service.VisitService :18
+com.acme.petshop.web.VisitController#book(Long,String) CALLS NAME_MATCH -> com.acme.petshop.service.VisitService#book(Long,String) :29
+com.acme.petshop.web.VisitController#book(Long,String) RETURNS EXACT -> com.acme.petshop.model.Visit :28
+com.acme.petshop.web.VisitController#history(Long) CALLS NAME_MATCH -> com.acme.petshop.service.VisitService#history(Long) :24
+com.acme.petshop.web.VisitController#history(Long) RETURNS EXACT -> com.acme.petshop.model.Visit :23
+com.acme.petshop.web.VisitController#history(Long) RETURNS UNRESOLVED -> external java.util.List :23
+com.acme.petshop.web.VisitController#visits HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.service.VisitService :16
+com.acme.petshop.web.dto.OwnerDto#city HAS_FIELD_OF_TYPE UNRESOLVED -> external java.lang.String :6
+com.acme.petshop.web.dto.OwnerDto#firstName HAS_FIELD_OF_TYPE UNRESOLVED -> external java.lang.String :6
+com.acme.petshop.web.dto.OwnerDto#from(Owner) CALLS NAME_MATCH -> com.acme.petshop.model.BaseEntity#getId() :9
+com.acme.petshop.web.dto.OwnerDto#from(Owner) CALLS NAME_MATCH -> com.acme.petshop.model.Owner#getCity() :9
+com.acme.petshop.web.dto.OwnerDto#from(Owner) CALLS NAME_MATCH -> com.acme.petshop.model.Owner#getFirstName() :9
+com.acme.petshop.web.dto.OwnerDto#from(Owner) CALLS NAME_MATCH -> com.acme.petshop.model.Owner#getLastName() :9
+com.acme.petshop.web.dto.OwnerDto#from(Owner) INSTANTIATES EXACT -> com.acme.petshop.web.dto.OwnerDto :9
+com.acme.petshop.web.dto.OwnerDto#from(Owner) RETURNS EXACT -> com.acme.petshop.web.dto.OwnerDto :8
+com.acme.petshop.web.dto.OwnerDto#id HAS_FIELD_OF_TYPE UNRESOLVED -> external java.lang.Long :6
+com.acme.petshop.web.dto.OwnerDto#lastName HAS_FIELD_OF_TYPE UNRESOLVED -> external java.lang.String :6
+com.acme.petshop.web.dto.PetForm#birthDate HAS_FIELD_OF_TYPE UNRESOLVED -> external java.time.LocalDate :10
+com.acme.petshop.web.dto.PetForm#name HAS_FIELD_OF_TYPE UNRESOLVED -> external java.lang.String :10
+com.acme.petshop.web.dto.PetForm#toPet() CALLS NAME_MATCH -> com.acme.petshop.model.Pet#setBirthDate(LocalDate) :16
+com.acme.petshop.web.dto.PetForm#toPet() CALLS NAME_MATCH -> com.acme.petshop.model.Pet#setName(String) :14
+com.acme.petshop.web.dto.PetForm#toPet() CALLS NAME_MATCH -> com.acme.petshop.model.Pet#setType(PetType) :15
+com.acme.petshop.web.dto.PetForm#toPet() INSTANTIATES EXACT -> com.acme.petshop.model.Pet :13
+com.acme.petshop.web.dto.PetForm#toPet() RETURNS EXACT -> com.acme.petshop.model.Pet :12
+com.acme.petshop.web.dto.PetForm#type HAS_FIELD_OF_TYPE EXACT -> com.acme.petshop.model.PetType :10

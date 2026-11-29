@@ -356,6 +356,68 @@ class ProjectRepository {
         .update();
   }
 
+  // ------------------------------------------------------------------ analysis support
+
+  private static final tools.jackson.core.type.TypeReference<
+          List<com.codementor.security.MaskedRange>>
+      RANGES = new tools.jackson.core.type.TypeReference<>() {};
+
+  List<com.codementor.project.InventoryFile> inventory(UUID projectId) {
+    return jdbc.sql(
+            """
+            SELECT id, path, language, role, size_bytes, loc, sha256, encoding, is_binary, ignore_reason, sensitive_reason,
+                   masked_ranges::text AS masked
+            FROM project_file WHERE project_id = :p AND kind = 'FILE' ORDER BY path
+            """)
+        .param("p", projectId)
+        .query((rs, n) ->
+            new com.codementor.project.InventoryFile(
+                rs.getObject("id", UUID.class),
+                rs.getString("path"),
+                rs.getString("language"),
+                rs.getString("role"),
+                rs.getLong("size_bytes"),
+                (Integer) rs.getObject("loc"),
+                rs.getString("sha256"),
+                rs.getString("encoding"),
+                rs.getBoolean("is_binary"),
+                rs.getString("ignore_reason"),
+                rs.getString("sensitive_reason"),
+                json.readValue(rs.getString("masked"), RANGES)))
+        .list();
+  }
+
+  void setParseStatus(Map<UUID, String> statusByFile, String analyzerVersion) {
+    List<MapSqlParameterSource> batch = new ArrayList<>();
+    statusByFile.forEach((id, status) ->
+        batch.add(
+            new MapSqlParameterSource()
+                .addValue("id", id)
+                .addValue("s", status)
+                .addValue("v", analyzerVersion)));
+    if (!batch.isEmpty()) {
+      named.batchUpdate(
+          "UPDATE project_file SET parse_status = :s, analyzer_version = :v, updated_at = now() WHERE id = :id",
+          batch.toArray(MapSqlParameterSource[]::new));
+    }
+  }
+
+  void markAnalyzed(UUID projectId, String analysisVersion, long diskUsage) {
+    jdbc.sql(
+            "UPDATE project SET analyzed_at = now(), analysis_version = :v, disk_usage_bytes = :d, updated_at = now() WHERE id = :id")
+        .param("v", analysisVersion)
+        .param("d", diskUsage)
+        .param("id", projectId)
+        .update();
+    jdbc.sql(
+            """
+            UPDATE project p SET diagnostic_file_count = (SELECT count(DISTINCT d.file_id) FROM processing_diagnostic d
+              WHERE d.project_id = p.id AND d.file_id IS NOT NULL AND d.severity <> 'INFO') WHERE id = :id
+            """)
+        .param("id", projectId)
+        .update();
+  }
+
   // ------------------------------------------------------------------ files
 
   private static final String FILE_COLUMNS =

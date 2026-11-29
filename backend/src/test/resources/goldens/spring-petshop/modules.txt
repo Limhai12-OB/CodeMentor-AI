@@ -1,0 +1,15 @@
+edge com.acme.petshop.repository -> com.acme.petshop.model x6
+edge com.acme.petshop.service -> com.acme.petshop.model x9
+edge com.acme.petshop.service -> com.acme.petshop.repository x11
+edge com.acme.petshop.web -> com.acme.petshop.model x4
+edge com.acme.petshop.web -> com.acme.petshop.service x13
+edge com.acme.petshop.web -> com.acme.petshop.web.dto x6
+edge com.acme.petshop.web.dto -> com.acme.petshop.model x10
+node com.acme.petshop (petshop) CONFIG files=1 in=0 out=0
+node com.acme.petshop.config (config) CONFIG files=1 in=0 out=0
+node com.acme.petshop.legacy (legacy) OTHER files=1 in=0 out=0
+node com.acme.petshop.model (model) ENTITY files=5 in=4 out=0
+node com.acme.petshop.repository (repository) REPOSITORY files=3 in=1 out=1
+node com.acme.petshop.service (service) SERVICE files=4 in=1 out=2
+node com.acme.petshop.web (web) CONTROLLER files=4 in=0 out=3
+node com.acme.petshop.web.dto (web.dto) OTHER files=2 in=1 out=1

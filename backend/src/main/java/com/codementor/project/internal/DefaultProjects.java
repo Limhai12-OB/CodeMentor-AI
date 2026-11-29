@@ -94,6 +94,31 @@ class DefaultProjects implements Projects {
   }
 
   @Override
+  public List<com.codementor.project.InventoryFile> inventory(UUID projectId) {
+    return repository.inventory(projectId);
+  }
+
+  @Override
+  @Transactional
+  public void setParseStatus(
+      UUID projectId, java.util.Map<UUID, String> statusByFile, String analyzerVersion) {
+    repository.setParseStatus(statusByFile, analyzerVersion);
+  }
+
+  @Override
+  @Transactional
+  public void replaceStageDiagnostics(
+      UUID projectId, UUID jobId, String stage, List<DiagnosticRecord> diagnostics) {
+    repository.replaceDiagnostics(projectId, jobId, stage, diagnostics, true);
+  }
+
+  @Override
+  @Transactional
+  public void markAnalyzed(UUID projectId, String analysisVersion) {
+    repository.markAnalyzed(projectId, analysisVersion, workspace.diskUsage(projectId));
+  }
+
+  @Override
   public List<ProjectSummary> duplicatesByArchive(String archiveSha256) {
     return repository.byArchive(archiveSha256).stream().map(repository::summary).toList();
   }

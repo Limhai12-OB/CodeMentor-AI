@@ -1,0 +1,108 @@
+CLASS com.acme.petshop.PetshopApplication @7-13 [SPRING_BOOT_APP]
+CLASS com.acme.petshop.config.ClockConfig @8-15 [SPRING_CONFIGURATION]
+CLASS com.acme.petshop.model.BaseEntity @8-20
+CLASS com.acme.petshop.model.Owner @10-53 [ENTITY]
+CLASS com.acme.petshop.model.Pet @13-62 [ENTITY]
+CLASS com.acme.petshop.model.Visit @8-35 [ENTITY]
+CLASS com.acme.petshop.service.NotFoundException @4-9
+CLASS com.acme.petshop.service.OwnerService @9-32 [SPRING_SERVICE]
+CLASS com.acme.petshop.service.PetService @11-34 [SPRING_SERVICE]
+CLASS com.acme.petshop.service.PetServiceTest @12-25
+CLASS com.acme.petshop.service.VisitService @13-35 [SPRING_SERVICE]
+CLASS com.acme.petshop.web.ApiExceptionHandler @10-18 [CONTROLLER_ADVICE]
+CLASS com.acme.petshop.web.OwnerController @16-40 [REST_CONTROLLER]
+CLASS com.acme.petshop.web.PetController @16-35 [REST_CONTROLLER]
+CLASS com.acme.petshop.web.VisitController @13-31 [REST_CONTROLLER]
+CONSTRUCTOR com.acme.petshop.model.Visit#Visit() @16-16
+CONSTRUCTOR com.acme.petshop.model.Visit#Visit(Pet,LocalDate,String) @18-22
+CONSTRUCTOR com.acme.petshop.service.NotFoundException#NotFoundException(String) @6-8
+CONSTRUCTOR com.acme.petshop.service.OwnerService#OwnerService(OwnerRepository) @14-16
+CONSTRUCTOR com.acme.petshop.service.PetService#PetService(PetRepository,OwnerService) @17-20
+CONSTRUCTOR com.acme.petshop.service.VisitService#VisitService(VisitRepository,PetRepository,Clock) @20-24
+CONSTRUCTOR com.acme.petshop.web.OwnerController#OwnerController(OwnerService) @22-24
+CONSTRUCTOR com.acme.petshop.web.PetController#PetController(PetService) @22-24
+CONSTRUCTOR com.acme.petshop.web.VisitController#VisitController(VisitService) @18-20
+ENUM com.acme.petshop.model.PetType @4-9
+ENUM_CONSTANT com.acme.petshop.model.PetType#BIRD @7-7
+ENUM_CONSTANT com.acme.petshop.model.PetType#CAT @6-6
+ENUM_CONSTANT com.acme.petshop.model.PetType#DOG @5-5
+ENUM_CONSTANT com.acme.petshop.model.PetType#RABBIT @8-8
+FIELD com.acme.petshop.model.BaseEntity#id @11-11
+FIELD com.acme.petshop.model.Owner#city @15-15
+FIELD com.acme.petshop.model.Owner#firstName @13-13
+FIELD com.acme.petshop.model.Owner#lastName @14-14
+FIELD com.acme.petshop.model.Owner#pets @17-18
+FIELD com.acme.petshop.model.Pet#birthDate @17-17
+FIELD com.acme.petshop.model.Pet#name @16-16
+FIELD com.acme.petshop.model.Pet#owner @22-22
+FIELD com.acme.petshop.model.Pet#type @19-20
+FIELD com.acme.petshop.model.Pet#visits @24-25
+FIELD com.acme.petshop.model.Visit#date @11-11
+FIELD com.acme.petshop.model.Visit#description @12-12
+FIELD com.acme.petshop.model.Visit#pet @14-14
+FIELD com.acme.petshop.service.OwnerService#owners @12-12
+FIELD com.acme.petshop.service.PetService#owners @15-15
+FIELD com.acme.petshop.service.PetService#pets @14-14
+FIELD com.acme.petshop.service.VisitService#clock @18-18
+FIELD com.acme.petshop.service.VisitService#pets @17-17
+FIELD com.acme.petshop.service.VisitService#visits @16-16
+FIELD com.acme.petshop.web.OwnerController#owners @20-20
+FIELD com.acme.petshop.web.PetController#pets @20-20
+FIELD com.acme.petshop.web.VisitController#visits @16-16
+FIELD com.acme.petshop.web.dto.OwnerDto#city @6-6
+FIELD com.acme.petshop.web.dto.OwnerDto#firstName @6-6
+FIELD com.acme.petshop.web.dto.OwnerDto#id @6-6
+FIELD com.acme.petshop.web.dto.OwnerDto#lastName @6-6
+FIELD com.acme.petshop.web.dto.PetForm#birthDate @10-10
+FIELD com.acme.petshop.web.dto.PetForm#name @10-10
+FIELD com.acme.petshop.web.dto.PetForm#type @10-10
+INTERFACE com.acme.petshop.repository.OwnerRepository @8-11 [SPRING_DATA_REPOSITORY]
+INTERFACE com.acme.petshop.repository.PetRepository @8-11 [SPRING_DATA_REPOSITORY]
+INTERFACE com.acme.petshop.repository.VisitRepository @8-11 [SPRING_DATA_REPOSITORY]
+METHOD com.acme.petshop.PetshopApplication#main(String[]) @10-12 [MAIN_METHOD]
+METHOD com.acme.petshop.config.ClockConfig#clock() @11-14 [BEAN]
+METHOD com.acme.petshop.model.BaseEntity#getId() @13-15
+METHOD com.acme.petshop.model.BaseEntity#isNew() @17-19
+METHOD com.acme.petshop.model.Owner#addPet(Pet) @49-52
+METHOD com.acme.petshop.model.Owner#getCity() @36-38
+METHOD com.acme.petshop.model.Owner#getFirstName() @20-22
+METHOD com.acme.petshop.model.Owner#getLastName() @28-30
+METHOD com.acme.petshop.model.Owner#getPets() @44-46
+METHOD com.acme.petshop.model.Owner#setCity(String) @40-42
+METHOD com.acme.petshop.model.Owner#setFirstName(String) @24-26
+METHOD com.acme.petshop.model.Owner#setLastName(String) @32-34
+METHOD com.acme.petshop.model.Pet#getBirthDate() @35-37
+METHOD com.acme.petshop.model.Pet#getName() @27-29
+METHOD com.acme.petshop.model.Pet#getOwner() @51-53
+METHOD com.acme.petshop.model.Pet#getType() @43-45
+METHOD com.acme.petshop.model.Pet#getVisits() @59-61
+METHOD com.acme.petshop.model.Pet#setBirthDate(LocalDate) @39-41
+METHOD com.acme.petshop.model.Pet#setName(String) @31-33
+METHOD com.acme.petshop.model.Pet#setOwner(Owner) @55-57
+METHOD com.acme.petshop.model.Pet#setType(PetType) @47-49
+METHOD com.acme.petshop.model.Visit#getDate() @24-26
+METHOD com.acme.petshop.model.Visit#getDescription() @28-30
+METHOD com.acme.petshop.model.Visit#getPet() @32-34
+METHOD com.acme.petshop.repository.OwnerRepository#findByLastNameContainingIgnoreCase(String) @10-10
+METHOD com.acme.petshop.repository.PetRepository#findByOwnerId(Long) @10-10
+METHOD com.acme.petshop.repository.VisitRepository#findByPetIdOrderByDateDesc(Long) @10-10
+METHOD com.acme.petshop.service.OwnerService#find(Long) @25-27
+METHOD com.acme.petshop.service.OwnerService#save(Owner) @29-31
+METHOD com.acme.petshop.service.OwnerService#search(String) @18-23
+METHOD com.acme.petshop.service.PetService#addPet(Long,Pet) @23-28 [TRANSACTIONAL]
+METHOD com.acme.petshop.service.PetService#petsOf(Long) @30-33
+METHOD com.acme.petshop.service.PetServiceTest#addPetLinksTheOwnerAndSaves() @14-24 [TEST]
+METHOD com.acme.petshop.service.VisitService#book(Long,String) @26-30
+METHOD com.acme.petshop.service.VisitService#history(Long) @32-34
+METHOD com.acme.petshop.web.ApiExceptionHandler#notFound(NotFoundException) @13-17
+METHOD com.acme.petshop.web.OwnerController#create(Owner) @36-39 [REQUEST_HANDLER]
+METHOD com.acme.petshop.web.OwnerController#get(Long) @31-34 [REQUEST_HANDLER]
+METHOD com.acme.petshop.web.OwnerController#list(String) @26-29 [REQUEST_HANDLER]
+METHOD com.acme.petshop.web.PetController#add(Long,PetForm) @31-34 [REQUEST_HANDLER]
+METHOD com.acme.petshop.web.PetController#list(Long) @26-29 [REQUEST_HANDLER]
+METHOD com.acme.petshop.web.VisitController#book(Long,String) @27-30 [REQUEST_HANDLER]
+METHOD com.acme.petshop.web.VisitController#history(Long) @22-25 [REQUEST_HANDLER]
+METHOD com.acme.petshop.web.dto.OwnerDto#from(Owner) @8-10
+METHOD com.acme.petshop.web.dto.PetForm#toPet() @12-18
+RECORD com.acme.petshop.web.dto.OwnerDto @6-11
+RECORD com.acme.petshop.web.dto.PetForm @10-19

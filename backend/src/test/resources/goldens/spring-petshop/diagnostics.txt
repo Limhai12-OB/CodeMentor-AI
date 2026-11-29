@@ -1,0 +1,1 @@
+ANALYZING WARNING PARSE_ERROR spring-petshop/src/main/java/com/acme/petshop/legacy/Broken.java:5

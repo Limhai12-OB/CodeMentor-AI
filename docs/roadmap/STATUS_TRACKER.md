@@ -1,6 +1,6 @@
 # CodeMentor AI — Development Status Tracker
 
-Last updated: 2026-11-29 (Phase 3 complete, awaiting G3; G2/G2a still open) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
+Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
 
 **Update rule:** every task commit updates its row here (status, date, commit, notes). Gates are recorded only with the owner's explicit approval.
 
@@ -13,8 +13,8 @@ Last updated: 2026-11-29 (Phase 3 complete, awaiting G3; G2/G2a still open) · S
 | P0 | Project preparation | 6 | 6 | ✅ Done | G0 | ✅ 2026-11-29 (owner approved roadmap and asked to start Phase 1) |
 | P1 | Application foundation | 22 | 22 | ✅ Done | G1 | ✅ 2026-11-29 (owner asked to implement the next milestone) |
 | P2 | Ollama integration | 16 | 16 | ✅ Implemented, awaiting review | G2a, G2 | Pending (owner proceeded to P3 without a recorded G2 decision) |
-| P3 | Project import | 18 | 18 | ✅ Implemented, awaiting review | G3 | Pending |
-| P4 | Repository intelligence | 34 | 0 | ⬜ Not started | G4a, G4 | — |
+| P3 | Project import | 18 | 18 | ✅ Done | G3 | ✅ 2026-11-29 (owner: "approved, proceed to Phase 4") |
+| P4 | Repository intelligence | 34 | 13 | 🔵 In progress (4a done) | G4a, G4 | — |
 | P5 | Learning path | 14 | 0 | ⬜ Not started | G5 | — |
 | P6 | Code Deep Dive | 18 | 0 | ⬜ Not started | G6 (v0.1.0-alpha) | — |
 | P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
@@ -22,7 +22,7 @@ Last updated: 2026-11-29 (Phase 3 complete, awaiting G3; G2/G2a still open) · S
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 62 / 183 tasks done.
+**Overall:** 75 / 183 tasks done.
 
 ## 2. Pending owner decisions
 
@@ -31,7 +31,7 @@ Last updated: 2026-11-29 (Phase 3 complete, awaiting G3; G2/G2a still open) · S
 | D1 | Approve roadmap + Phase 0 (gate G0) | Start of P1 | ✅ Approved 2026-11-29 |
 | D7 | Gate G1: review Phase 1 (look & feel, CI, foundation) | Start of P2 | ✅ Treated as approved 2026-11-29 (owner: "implement the next approved milestone") |
 | D8 | Gate G2: review Phase 2 (AI module, settings UI) | Start of P3 | Open (owner requested Phase 3 directly on 2026-11-29) |
-| D9 | Gate G3: review Phase 3 (import, security report) | Start of P4 | Open |
+| D9 | Gate G3: review Phase 3 (import, security report) | Start of P4 | ✅ Approved 2026-11-29 |
 | D2 | FR-157 global learning navigation (sidebar Learning Paths / Lessons / Practice / Progress indexes) | P5-10 | Open |
 | D3 | PRD open questions Q1–Q8 (pilot participants, UI language, Windows support, pass mark, pre/post test authoring, Phase 2 language, weak-area practice priority, progress export) | Before P8 (pilot) | Open |
 | D4 | 8 GB laptop support (currently Phase 2) | P10 | Open |
@@ -126,19 +126,19 @@ Last updated: 2026-11-29 (Phase 3 complete, awaiting G3; G2/G2a still open) · S
 
 | ID | Task | Size | Status | Date | Commit | Notes |
 |---|---|---|---|---|---|---|
-| P4-01 | Flyway `V030`: analysis tables (technology*, external_dependency, symbol, symbol_rela… | M | ⬜ | | | |
-| P4-02 | `codeintel`: `LanguageAnalyzer` SPI, `FileAnalysis` model, registry, per-file timeout… | S | ⬜ | | | |
-| P4-03 | Java analyzer (JavaParser): types, members, imports, annotations, modifiers, Javadoc,… | L | ⬜ | | | |
-| P4-04 | Java framework extractors: stereotypes, routes, injection, beans, JPA, Spring Data, L… | L | ⬜ | | | |
-| P4-05 | Java references: calls (scope text, arity), instantiations, type uses | M | ⬜ | | | |
-| P4-06 | ANALYZING stage: parallel parse, `file_analysis_cache`, batch persist, parse_status,… | L | ⬜ | | | |
-| P4-07 | Java import + inheritance resolution | M | ⬜ | | | |
-| P4-08 | Java call resolution with confidence (EXACT / NAME_MATCH / AMBIGUOUS / UNRESOLVED) | L | ⬜ | | | |
-| P4-09 | Technology detection (Maven/Gradle/package.json/config) + external dependencies + evi… | M | ⬜ | | | |
-| P4-10 | Entry points + routes persistence. File roles finalised | S | ⬜ | | | |
-| P4-11 | Module graph, metrics (fan-in/out, centrality), layers, complexity indicators | M | ⬜ | | | |
-| P4-12 | Fixture `spring-petshop` + golden files + determinism test | M | ⬜ | | | |
-| P4-13 | Code-intelligence APIs: outline, symbols, symbol detail, relations, definition | M | ⬜ | | | |
+| P4-01 | Flyway `V030`: analysis tables (technology*, external_dependency, symbol, symbol_rela… | M | ✅ | 2026-11-29 | phase-4a commit | V030 analysis tables (+ symbol.declared_type, param_count; project_file.module_node_id) |
+| P4-02 | `codeintel`: `LanguageAnalyzer` SPI, `FileAnalysis` model, registry, per-file timeout… | S | ✅ | 2026-11-29 | phase-4a commit | codeintel: LanguageAnalyzer SPI, FileAnalysis model, Analyzers registry (5 s timeout, size cap, cores/2 pool) → diagnostic, never exception |
+| P4-03 | Java analyzer (JavaParser): types, members, imports, annotations, modifiers, Javadoc,… | L | ✅ | 2026-11-29 | phase-4a commit | JavaAnalyzer (JavaParser 3.28.2): types incl. records/nested/generics/enums, members, imports, annotations, Javadoc, lines |
+| P4-04 | Java framework extractors: stereotypes, routes, injection, beans, JPA, Spring Data, L… | L | ✅ | 2026-11-29 | phase-4a commit | Stereotypes, routes (same-file constants, else <dynamic>), injection, @Bean, JPA relations, Spring Data, Lombok synthetics |
+| P4-05 | Java references: calls (scope text, arity), instantiations, type uses | M | ✅ | 2026-11-29 | phase-4a commit | Calls with receiver-type hints (declared types only; var/chains unresolved), instantiations, type uses |
+| P4-06 | ANALYZING stage: parallel parse, `file_analysis_cache`, batch persist, parse_status,… | L | ✅ | 2026-11-29 | phase-4a commit | ANALYZING JobStage: parallel parse, file_analysis_cache, one-transaction persist, parse_status, diagnostics, ProjectAnalyzed. Pipeline now JobStage SPI (architecture change, documented) |
+| P4-07 | Java import + inheritance resolution | M | ✅ | 2026-11-29 | phase-4a commit | Imports (single/on-demand/static/same package/nested), inheritance, external FQNs |
+| P4-08 | Java call resolution with confidence (EXACT / NAME_MATCH / AMBIGUOUS / UNRESOLVED) | L | ✅ | 2026-11-29 | phase-4a commit | Call resolution EXACT/NAME_MATCH/AMBIGUOUS(candidates)/UNRESOLVED; ResolverAndFactsTest |
+| P4-09 | Technology detection (Maven/Gradle/package.json/config) + external dependencies + evi… | M | ✅ | 2026-11-29 | phase-4a commit | TechnologyDetector: pom (XXE-safe), Gradle (regex), package.json; evidence file+line; external_dependency |
+| P4-10 | Entry points + routes persistence. File roles finalised | S | ✅ | 2026-11-29 | phase-4a commit | Routes + entry points (main, @SpringBootApplication) persisted |
+| P4-11 | Module graph, metrics (fan-in/out, centrality), layers, complexity indicators | M | ✅ | 2026-11-29 | phase-4a commit | Module graph (collapse depth 3 under common root), layers, fan-in/out, PageRank centrality, complexity per method |
+| P4-12 | Fixture `spring-petshop` + golden files + determinism test | M | ✅ | 2026-11-29 | phase-4a commit | spring-petshop fixture (25 files) + 8 reviewed golden files; determinism + cache-hit test |
+| P4-13 | Code-intelligence APIs: outline, symbols, symbol detail, relations, definition | M | ✅ | 2026-11-29 | phase-4a commit | Code-intel API: outline, symbols (search/kind/role/path), detail, relations (direction/kind/minConfidence), definition |
 | P4-14 | Flyway `V040`: index_version, file_index_state, chunk (generated tsvectors), chunk_em… | M | ⬜ | | | |
 | P4-15 | Chunker: symbol-based units, statement-boundary splitting, class headers, doc/config/… | L | ⬜ | | | |
 | P4-16 | FTS fields (identifier splitter) + keyword search repository | M | ⬜ | | | |
@@ -302,4 +302,4 @@ Known defects and follow-ups discovered during implementation (severity: high / 
 | G1 | 2026-11-29 | Phase 1 report, screenshots, test results | Treated as approved: owner asked to "implement the next approved milestone" | Please confirm or raise review findings |
 | G2a | | docs/MODEL_EVALUATION.md run #1 | Pending | Routing proposals 1–4 |
 | G2 | | Phase 2 report | Pending | Owner asked for Phase 3 (secure import) without recording a G2 decision |
-| G3 | | Phase 3 report, SECURITY_TEST_REPORT §4 | Pending | |
+| G3 | 2026-11-29 | Phase 3 report, SECURITY_TEST_REPORT §4 | Approved ("approved, proceed to Phase 4") | G2/G2a routing proposals were not part of this approval; defaults unchanged |

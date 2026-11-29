@@ -20,6 +20,8 @@ public enum ErrorCode {
   PROJECT_NOT_FOUND(HttpStatus.NOT_FOUND, "Project not found"),
   FILE_NOT_FOUND(HttpStatus.NOT_FOUND, "File not found"),
   JOB_NOT_FOUND(HttpStatus.NOT_FOUND, "Job not found"),
+  SYMBOL_NOT_FOUND(HttpStatus.NOT_FOUND, "Symbol not found"),
+  DEFINITION_NOT_FOUND(HttpStatus.NOT_FOUND, "Definition not found"),
   GENERATION_NOT_FOUND(HttpStatus.NOT_FOUND, "Generation not found"),
   MODEL_NOT_FOUND(HttpStatus.NOT_FOUND, "Model not found"),
   // 405 / 406 / 413 / 415

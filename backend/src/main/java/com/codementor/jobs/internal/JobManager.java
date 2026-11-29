@@ -3,6 +3,7 @@ package com.codementor.jobs.internal;
 import com.codementor.jobs.JobCancelledException;
 import com.codementor.jobs.JobHandler;
 import com.codementor.jobs.JobRef;
+import com.codementor.jobs.JobStage;
 import com.codementor.jobs.JobStatus;
 import com.codementor.jobs.JobType;
 import com.codementor.jobs.JobView;
@@ -51,6 +52,7 @@ class JobManager implements Jobs, DisposableBean {
       JobBroadcaster broadcaster,
       ApplicationEventPublisher events,
       List<JobHandler> handlerBeans,
+      List<JobStage> stageBeans,
       CodeMentorProperties properties,
       Clock clock) {
     this.repository = repository;
@@ -63,6 +65,17 @@ class JobManager implements Jobs, DisposableBean {
         throw new IllegalStateException("Two handlers for job type " + handler.type());
       }
     }
+    // Types built from stages contributed by several modules run as one staged job.
+    Map<JobType, List<JobStage>> byType = new EnumMap<>(JobType.class);
+    for (JobStage stage : stageBeans) {
+      byType.computeIfAbsent(stage.jobType(), t -> new java.util.ArrayList<>()).add(stage);
+    }
+    byType.forEach((type, stages) -> {
+      if (handlers.containsKey(type)) {
+        throw new IllegalStateException("Job type " + type + " has both a handler and stages");
+      }
+      handlers.put(type, new StagedJobHandler(type, stages));
+    });
     this.executor =
         Executors.newFixedThreadPool(
             properties.jobs().pipelineConcurrency(), namedThreads("job-pipeline-"));

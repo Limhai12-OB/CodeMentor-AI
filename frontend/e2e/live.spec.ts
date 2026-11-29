@@ -67,6 +67,22 @@ test.describe("live stack", () => {
     await expect(code).not.toContainText("AKIAIOSFODNN7EXAMPLE");
     await expectAccessible(page);
 
+    // Search the imported project: the index is built during import (keyword works at once),
+    // embeddings follow in the background with the real bge-m3.
+    await page
+      .getByRole("navigation", { name: "Project sections" })
+      .getByRole("link", { name: "Search" })
+      .click();
+    await page.getByLabel("Search query").fill("PetService");
+    await page.getByLabel("Search query").press("Enter");
+    const results = page.getByRole("listbox", { name: "Results" });
+    await expect(results.getByRole("option").first()).toContainText("PetService.java", {
+      timeout: 30_000,
+    });
+    // The secret value never reaches the index.
+    await expect(results).not.toContainText("AKIAIOSFODNN7EXAMPLE");
+    await expectAccessible(page);
+
     await page.goto("/import");
     await page.locator('input[type="file"]').setInputFiles("e2e/archives/zip-slip.zip");
     await page.getByRole("button", { name: /Import (project|anyway)/ }).click();

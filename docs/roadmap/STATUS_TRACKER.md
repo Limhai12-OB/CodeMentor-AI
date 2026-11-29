@@ -14,7 +14,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P1 | Application foundation | 22 | 22 | ✅ Done | G1 | ✅ 2026-11-29 (owner asked to implement the next milestone) |
 | P2 | Ollama integration | 16 | 16 | ✅ Implemented, awaiting review | G2a, G2 | Pending (owner proceeded to P3 without a recorded G2 decision) |
 | P3 | Project import | 18 | 18 | ✅ Done | G3 | ✅ 2026-11-29 (owner: "approved, proceed to Phase 4") |
-| P4 | Repository intelligence | 34 | 22 | 🔵 In progress (4a done, 4b backend + eval done) | G4a, G4 | — |
+| P4 | Repository intelligence | 34 | 23 | 🔵 In progress (4a, 4b done) | G4a, G4 | — |
 | P5 | Learning path | 14 | 0 | ⬜ Not started | G5 | — |
 | P6 | Code Deep Dive | 18 | 0 | ⬜ Not started | G6 (v0.1.0-alpha) | — |
 | P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
@@ -22,7 +22,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 84 / 183 tasks done.
+**Overall:** 85 / 183 tasks done.
 
 ## 2. Pending owner decisions
 
@@ -147,7 +147,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P4-19 | Vector search: exact (≤ 20k) vs HNSW iterative scan, dimension-aware query builder | M | ✅ | 2026-11-29 | phase-4b commit | Exact (uncast) up to 20k embedded chunks, else HNSW cast form with SET LOCAL iterative scan; dimension from the version; similarity floor (0.40 default, tune in P4-21). Project isolation (AC-INT-07) |
 | P4-20 | Hybrid retrieval (RRF SQL, symbol hits, filters) + `POST /search` + `POST /analysis`,… | M | ✅ | 2026-11-29 | phase-4b commit | RRF in SQL (keyword 1.0 / semantic 1.0 / symbol 1.5, k=60), filters inside each CTE, snippets + highlights, KEYWORD_ONLY fallback; POST /search, POST /analysis, GET /analysis/status |
 | P4-21 | Retrieval evaluation suite (stub in CI + live) for `spring-petshop`. Tune weights → ``… | M | ✅ | 2026-11-29 | phase-4b commit | Query set (30, YAML) + RetrievalEvalIT (stub baseline enforced each build) + RetrievalLiveAiIT. Live bge-m3: HYBRID recall@10 0.983, MRR 0.876 (target 0.80 met); ablations in MODEL_EVALUATION Run #2; defaults kept |
-| P4-22 | Search UI (S5a): query, modes, filters, results, preview (simple code viewer until Mo… | M | ⬜ | | | |
+| P4-22 | Search UI (S5a): query, modes, filters, results, preview (simple code viewer until Mo… | M | ✅ | 2026-11-29 | phase-4b UI commit | Search page (/projects/{id}/search): query + modes (toggle) + 4 filters in the URL, listbox results with highlights and match badges, ↑/↓ / Enter / ⌘Enter, Load more, preview with range → Files (?path&from&to). States E4/E11/E12/E16/E26/not-ready. 11 component tests + e2e at 3 viewports (axe) + live e2e search |
 | P4-23 | Related symbols endpoint (structural first, then similar code) | S | ✅ | 2026-11-29 | phase-4b commit | GET /symbols/{id}/related: structural (EXACT/NAME_MATCH by kind priority) then SIMILAR_CODE (own or enclosing chunk) |
 | P4-24 | Overview APIs: overview, technologies, structure, modules (+files), entry points, rou… | M | ⬜ | | | |
 | P4-25 | Overview UI (S3): facts panels, React Flow module graph + layers toggle, analysis sta… | L | ⬜ | | | |

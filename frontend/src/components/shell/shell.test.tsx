@@ -23,6 +23,10 @@ describe("navigation config", () => {
       "My Projects",
       "Files",
     ]);
+    expect(breadcrumbsFor("/projects/0190-abc/search").map((c) => c.label)).toEqual([
+      "My Projects",
+      "Search",
+    ]);
     expect(breadcrumbsFor("/import").map((c) => c.label)).toEqual(["Import"]);
   });
 

@@ -2,7 +2,7 @@
 
 import { FileQuestion, FileX, ShieldAlert } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -12,6 +12,8 @@ import { ApiError } from "@/lib/api/client";
 import { formatBytes } from "@/lib/format";
 import { useFileContent, useMarkOpened, useProject, type FileContent } from "./api";
 import { FileTree } from "./FileTree";
+import { HighlightedLines } from "./HighlightedLines";
+import { ProjectNav } from "./ProjectNav";
 import { STATUS } from "./ProjectsPage";
 
 const IGNORE_REASONS: Record<string, string> = {
@@ -24,12 +26,21 @@ const IGNORE_REASONS: Record<string, string> = {
 
 /**
  * Minimal project files page (P3-16): file tree and a plain-text viewer that never shows sensitive
- * content (FR-015). Monaco, symbols and explanations arrive in Phase 6.
+ * content (FR-015). Monaco, symbols and explanations arrive in Phase 6. `?path=&from=&to=` opens a
+ * file with a range marked (links from Search).
  */
-export function ProjectFiles({ projectId }: { projectId: string }) {
+export function ProjectFiles({
+  projectId,
+  initialPath = null,
+  range,
+}: {
+  projectId: string;
+  initialPath?: string | null;
+  range?: { from: number | null; to: number | null };
+}) {
   const project = useProject(projectId);
   const opened = useMarkOpened();
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(initialPath);
   const markOpened = opened.mutate;
 
   useEffect(() => {
@@ -74,6 +85,7 @@ export function ProjectFiles({ projectId }: { projectId: string }) {
           </span>
         }
       />
+      <ProjectNav projectId={projectId} />
       <div className="grid min-h-[60vh] gap-4 md:grid-cols-[minmax(220px,320px)_1fr]">
         <nav
           aria-label="File explorer"
@@ -90,7 +102,11 @@ export function ProjectFiles({ projectId }: { projectId: string }) {
           className="min-w-0 overflow-hidden rounded-lg border border-border bg-surface-1"
         >
           {selected ? (
-            <Viewer projectId={projectId} path={selected} />
+            <Viewer
+              projectId={projectId}
+              path={selected}
+              range={selected === initialPath ? range : undefined}
+            />
           ) : (
             <p className="p-6 text-sm text-foreground-secondary">Select a file to view it.</p>
           )}
@@ -100,7 +116,15 @@ export function ProjectFiles({ projectId }: { projectId: string }) {
   );
 }
 
-function Viewer({ projectId, path }: { projectId: string; path: string }) {
+function Viewer({
+  projectId,
+  path,
+  range,
+}: {
+  projectId: string;
+  path: string;
+  range?: { from: number | null; to: number | null };
+}) {
   const content = useFileContent(projectId, path);
   if (content.isPending) return <Skeleton className="m-4 h-40" />;
   if (content.isError)
@@ -124,12 +148,18 @@ function Viewer({ projectId, path }: { projectId: string; path: string }) {
           />
         ) : null}
       </header>
-      <Body file={f} />
+      <Body file={f} range={range} />
     </div>
   );
 }
 
-function Body({ file }: { file: FileContent }) {
+function Body({
+  file,
+  range,
+}: {
+  file: FileContent;
+  range?: { from: number | null; to: number | null };
+}) {
   if (file.sensitive) {
     return (
       <EmptyState
@@ -162,23 +192,24 @@ function Body({ file }: { file: FileContent }) {
       />
     );
   }
-  const lines = file.content.split(/\r\n|\n|\r/);
-  return (
-    <pre
-      className="flex-1 overflow-auto p-0 font-mono text-[13px] leading-5"
-      tabIndex={0}
-      aria-label={`Content of ${file.path}`}
-    >
-      <code className="grid grid-cols-[auto_1fr]">
-        {lines.map((line, i) => (
-          <span key={i} className="contents">
-            <span className="px-3 text-right text-foreground-muted select-none" aria-hidden="true">
-              {i + 1}
-            </span>
-            <span className="pr-4 whitespace-pre">{line || " "}</span>
-          </span>
-        ))}
-      </code>
-    </pre>
-  );
+  return <ScrolledLines path={file.path} content={file.content} range={range} />;
+}
+
+function ScrolledLines({
+  path,
+  content,
+  range,
+}: {
+  path: string;
+  content: string;
+  range?: { from: number | null; to: number | null };
+}) {
+  const ref = useRef<HTMLPreElement>(null);
+  const from = range?.from ?? null;
+  const to = range?.to ?? range?.from ?? null;
+  useEffect(() => {
+    if (from)
+      ref.current?.querySelector(`[data-line="${from}"]`)?.scrollIntoView?.({ block: "center" });
+  }, [from]);
+  return <HighlightedLines ref={ref} path={path} content={content} from={from} to={to} />;
 }

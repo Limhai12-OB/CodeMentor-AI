@@ -540,7 +540,7 @@ Use per screen when implementing (each line ticks only when verified by tests or
 | S3 Overview | ☐ | ☐ E3, E5, E16, E26 | ☐ | ☐ | ☐ | ☐ | ☐ |
 | S4 Learning Map | ☐ | ☐ E10, E20, E25 | ☐ | ☐ | ☐ | ☐ | ☐ |
 | S5 Code Deep Dive | ☐ | ☐ E4–E8, E17–E19 | ☐ | ☐ | ☐ | ☐ | ☐ |
-| S5a Search | ☐ | ☐ E4, E11, E12 | ☐ | ☐ | ☐ | ☐ | ☐ |
+| S5a Search | ☑ (preview is a plain viewer until Monaco, P6-10) | ☑ E4, E11, E12 (+ E16, E26, not-ready) | ☑ | ☑ | ☑ | ☑ (live e2e) | ☑ |
 | S5b Tutor | ☐ | ☐ E5, E8, E17, E18 | ☐ | ☐ | ☐ | ☐ | ☐ |
 | S6 Lesson | ☐ | ☐ E9, E17, E20 | ☐ | ☐ | ☐ | ☐ | ☐ |
 | S7/S7a/S7b Practice | ☐ | ☐ E13, E21, E24 | ☐ | ☐ | ☐ | ☐ | ☐ |

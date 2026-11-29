@@ -32,6 +32,9 @@ export const queryKeys = {
     detail: (id: string) => ["projects", id] as const,
     tree: (id: string, path: string) => ["projects", id, "tree", path] as const,
     content: (id: string, path: string) => ["projects", id, "content", path] as const,
+    analysisStatus: (id: string) => ["projects", id, "analysis-status"] as const,
+    search: (id: string, request: Record<string, unknown>) =>
+      ["projects", id, "search", request] as const,
   },
   job: (id: string) => ["jobs", id] as const,
   ai: {

@@ -14,7 +14,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P1 | Application foundation | 22 | 22 | ✅ Done | G1 | ✅ 2026-11-29 (owner asked to implement the next milestone) |
 | P2 | Ollama integration | 16 | 16 | ✅ Implemented, awaiting review | G2a, G2 | Pending (owner proceeded to P3 without a recorded G2 decision) |
 | P3 | Project import | 18 | 18 | ✅ Done | G3 | ✅ 2026-11-29 (owner: "approved, proceed to Phase 4") |
-| P4 | Repository intelligence | 34 | 23 | 🔵 In progress (4a, 4b done) | G4a, G4 | — |
+| P4 | Repository intelligence | 34 | 27 | 🔵 In progress (4a–4c done; 4d waits for G4a) | G4a, G4 | — |
 | P5 | Learning path | 14 | 0 | ⬜ Not started | G5 | — |
 | P6 | Code Deep Dive | 18 | 0 | ⬜ Not started | G6 (v0.1.0-alpha) | — |
 | P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
@@ -22,7 +22,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 85 / 183 tasks done.
+**Overall:** 89 / 183 tasks done.
 
 ## 2. Pending owner decisions
 
@@ -149,10 +149,10 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P4-21 | Retrieval evaluation suite (stub in CI + live) for `spring-petshop`. Tune weights → ``… | M | ✅ | 2026-11-29 | phase-4b commit | Query set (30, YAML) + RetrievalEvalIT (stub baseline enforced each build) + RetrievalLiveAiIT. Live bge-m3: HYBRID recall@10 0.983, MRR 0.876 (target 0.80 met); ablations in MODEL_EVALUATION Run #2; defaults kept |
 | P4-22 | Search UI (S5a): query, modes, filters, results, preview (simple code viewer until Mo… | M | ✅ | 2026-11-29 | phase-4b UI commit | Search page (/projects/{id}/search): query + modes (toggle) + 4 filters in the URL, listbox results with highlights and match badges, ↑/↓ / Enter / ⌘Enter, Load more, preview with range → Files (?path&from&to). States E4/E11/E12/E16/E26/not-ready. 11 component tests + e2e at 3 viewports (axe) + live e2e search |
 | P4-23 | Related symbols endpoint (structural first, then similar code) | S | ✅ | 2026-11-29 | phase-4b commit | GET /symbols/{id}/related: structural (EXACT/NAME_MATCH by kind priority) then SIMILAR_CODE (own or enclosing chunk) |
-| P4-24 | Overview APIs: overview, technologies, structure, modules (+files), entry points, rou… | M | ⬜ | | | |
-| P4-25 | Overview UI (S3): facts panels, React Flow module graph + layers toggle, analysis sta… | L | ⬜ | | | |
-| P4-26 | Performance benchmark NFR-001 on generated Java fixtures → `docs/PERFORMANCE.md` | S | ⬜ | | | |
-| P4-27 | Project status integration: header stepper, PARTIAL state, resume indexing action | S | ⬜ | | | |
+| P4-24 | Overview APIs: overview, technologies, structure, modules (+files), entry points, rou… | M | ✅ | 2026-11-29 | phase-4c commit | OverviewFacts API (analysis) + endpoints: technologies, structure, modules (+files), entry-points, routes, dependencies, complexity, diagnostics; GET /overview aggregate (indexing). OverviewIT (6) on petshop goldens (AC-OV-01) |
+| P4-25 | Overview UI (S3): facts panels, React Flow module graph + layers toggle, analysis sta… | L | ✅ | 2026-11-29 | phase-4c commit | Overview page /projects/{id}: header + actions, technologies with evidence popovers → Files range, languages, React Flow module graph (@xyflow/react 13, dynamic) + accessible Layers view, module files drawer (AC-OV-02), where to start, structure, analysis status (re-index/re-analyze), complexity. 7 component tests + e2e at 3 viewports (axe) + live e2e. Learning/AI summary panels deferred to P5/P6 (no placeholders) |
+| P4-26 | Performance benchmark NFR-001 on generated Java fixtures → `docs/PERFORMANCE.md` | S | ✅ | 2026-11-29 | phase-4c commit | ImportPerformanceIT (-Pperf) on generated 1 000/2 000-file Spring projects: import 2.8 s, 2 000-file analysis 2.2 s, tree/content p95 ≤ 8 ms, keyword p95 ≤ 34 ms → docs/PERFORMANCE.md (caveats: small generated files) |
+| P4-27 | Project status integration: header stepper, PARTIAL state, resume indexing action | S | ✅ | 2026-11-29 | phase-4c commit | Overview stage stepper for running jobs (E2/E3), PARTIAL/E16 warning + Resume indexing; import progress shows 4 stages and keeps the project when stopped during Analyze/Index |
 | P4-28 | Tree-sitter spike (macOS arm64 native + linux/arm64 + linux/amd64 containers, through… | M | ⬜ | | | |
 | P4-29 | JS/TS analyzer core (queries): modules, ESM/CJS imports/exports, classes, functions,… | L | ⬜ | | | |
 | P4-30 | JS/TS framework extractors: Express, Next.js App/Pages routes, NestJS, hooks/JSX | M | ⬜ | | | |

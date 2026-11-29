@@ -36,7 +36,9 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 - **Search index (4b, backend):** syntax-aware chunks (sensitive files never; secrets masked first), weighted full-text search with identifier splitting, embeddings computed in a background job (cache, adaptive batches, pauses for interactive AI, resumable), atomic index swap, hybrid search (keyword + semantic + symbol, RRF), related symbols, re-analysis / index rebuild, analysis status. Without Ollama, search works keyword-only and says so.
 - **Retrieval quality (measured, live bge-m3):** hybrid recall@10 0.983 on the 30-query petshop set (target 0.80); see MODEL_EVALUATION.md Run #2. A stub suite guards against regressions on every build.
 - **Search screen:** Files and Search tabs on every project; hybrid/keyword/semantic modes, filters (language, path, role, symbol kind) kept in the URL, highlighted snippets, keyboard navigation, a preview with the matched lines, and "Open in Files" at the range. Banners say when semantic search is still building, unavailable, or needs "Resume indexing".
-- **Not yet:** Overview screen (4c), JavaScript/TypeScript analysis (4d, after the Tree-sitter decision G4a).
+- **Overview screen (4c):** each project opens on its Overview: technologies with clickable evidence lines, languages, an interactive module graph (or a Layers list), entry points, routes and key components, folder structure, analysis/index status with Re-index and Re-analyze, and size/complexity indicators. A stage stepper shows running jobs; an import stopped during analysis keeps the project.
+- **Measured performance:** a generated 1 000-file project imports and analyzes in 2.8 s (target 2 min); see `docs/PERFORMANCE.md` for caveats.
+- **Not yet:** JavaScript/TypeScript analysis (4d, after the Tree-sitter decision G4a).
 
 ## Working since Phase 2: local AI
 

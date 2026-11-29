@@ -488,6 +488,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/complexity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Size and complexity indicators (not quality scores) */
+        get: operations["complexity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/definition": {
         parameters: {
             query?: never;
@@ -497,6 +514,57 @@ export interface paths {
         };
         /** Where the identifier at a position is declared (resolved relations only) */
         get: operations["getDefinition"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/dependencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** External dependencies declared in build manifests */
+        get: operations["dependencies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/diagnostics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Processing diagnostics (parse errors, skipped files, …) */
+        get: operations["diagnostics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/entry-points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Entry points (main methods, Spring Boot applications, …) */
+        get: operations["entryPoints"];
         put?: never;
         post?: never;
         delete?: never;
@@ -590,6 +658,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Module graph (nodes with layer and centrality, weighted edges) */
+        get: operations["modules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/modules/{moduleId}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Files of one module */
+        get: operations["moduleFiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/opened": {
         parameters: {
             query?: never;
@@ -607,6 +709,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everything the Overview screen shows, in one call */
+        get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/routes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** HTTP routes with their handlers */
+        get: operations["routes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/search": {
         parameters: {
             query?: never;
@@ -618,6 +754,23 @@ export interface paths {
         put?: never;
         /** Hybrid code search (keyword + semantic + symbol), with filters */
         post: operations["search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/structure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Top-level directories with role, counts and languages */
+        get: operations["structure"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -684,6 +837,23 @@ export interface paths {
         };
         /** Relationships with confidence (EXACT / NAME_MATCH / AMBIGUOUS / UNRESOLVED) */
         get: operations["getSymbolRelations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/technologies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detected technologies with evidence lines */
+        get: operations["technologies"];
         put?: never;
         post?: never;
         delete?: never;
@@ -790,6 +960,12 @@ export interface components {
             /** @enum {string} */
             projectStatus: "IMPORTING" | "ANALYZING" | "INDEXING" | "READY" | "PARTIAL" | "FAILED";
         };
+        ComplexityView: {
+            highestFanIn: components["schemas"]["SymbolMetric"][];
+            largestFiles: components["schemas"]["FileMetric"][];
+            longestMethods: components["schemas"]["SymbolMetric"][];
+            mostComplexMethods: components["schemas"]["SymbolMetric"][];
+        };
         ConnectionInput: {
             baseUrl: string;
             confirmNonLoopback?: boolean;
@@ -832,6 +1008,16 @@ export interface components {
         Duplicates: {
             duplicates: components["schemas"]["ProjectSummary"][];
         };
+        EntryPointView: {
+            detail: {
+                [key: string]: unknown;
+            };
+            /** Format: uuid */
+            fileId: string;
+            kind: string;
+            path: string;
+            symbol: components["schemas"]["SymbolSummary"] | null;
+        };
         ErrorEventView: {
             code: string;
             correlationId: string | null;
@@ -841,6 +1027,17 @@ export interface components {
             /** Format: uuid */
             id: string;
             source: string | null;
+        };
+        ExternalDependencyView: {
+            ecosystem: string;
+            /** Format: int32 */
+            line: number | null;
+            /** Format: uuid */
+            manifestFileId: string;
+            manifestPath: string;
+            name: string;
+            scope: string | null;
+            version: string | null;
         };
         FileContent: {
             binary: boolean;
@@ -890,6 +1087,13 @@ export interface components {
             sha256: string | null;
             /** Format: int64 */
             sizeBytes: number;
+        };
+        FileMetric: {
+            /** Format: uuid */
+            fileId: string;
+            /** Format: int32 */
+            loc: number;
+            path: string;
         };
         GithubImportInput: {
             commitSha?: string;
@@ -1115,11 +1319,72 @@ export interface components {
             temperature?: number;
             think?: boolean;
         };
+        ModuleEdgeView: {
+            /** Format: uuid */
+            from: string;
+            /** Format: uuid */
+            to: string;
+            /** Format: int32 */
+            weight: number;
+        };
+        ModuleFile: {
+            /** Format: uuid */
+            fileId: string;
+            language: string | null;
+            /** Format: int32 */
+            loc: number | null;
+            path: string;
+            role: string | null;
+        };
+        ModuleGraphView: {
+            edges: components["schemas"]["ModuleEdgeView"][];
+            nodes: components["schemas"]["ModuleNodeView"][];
+        };
+        ModuleNodeView: {
+            /** Format: double */
+            centrality: number;
+            /** Format: int32 */
+            fanIn: number;
+            /** Format: int32 */
+            fanOut: number;
+            /** Format: int32 */
+            fileCount: number;
+            /** Format: uuid */
+            id: string;
+            key: string;
+            label: string;
+            layer: string;
+            /** Format: int32 */
+            loc: number;
+        };
         NetworkDestination: {
             host: string;
             local: boolean;
             purpose: string;
             when: string;
+        };
+        OverviewView: {
+            complexity: components["schemas"]["ComplexityView"];
+            entryPoints: components["schemas"]["EntryPointView"][];
+            keyComponents: components["schemas"]["SymbolMetric"][];
+            modules: components["schemas"]["ModuleGraphView"];
+            routes: components["schemas"]["ProjectRoute"][];
+            /** Format: int32 */
+            routesCount: number;
+            status: components["schemas"]["AnalysisStatus"];
+            structure: components["schemas"]["StructureEntry"][];
+            technologies: components["schemas"]["TechnologyView"][];
+        };
+        PageProcessingDiagnostic: {
+            items: components["schemas"]["ProcessingDiagnostic"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
         };
         PageProjectSummary: {
             items: components["schemas"]["ProjectSummary"][];
@@ -1142,6 +1407,21 @@ export interface components {
             totalItems: number;
             /** Format: int32 */
             totalPages: number;
+        };
+        ProcessingDiagnostic: {
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            fileId: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            line: number | null;
+            message: string;
+            path: string | null;
+            severity: string;
+            stage: string;
         };
         ProjectCounts: {
             /** Format: int32 */
@@ -1202,6 +1482,17 @@ export interface components {
         ProjectPatchInput: {
             focusPaths?: string[];
             name?: string;
+        };
+        ProjectRoute: {
+            /** Format: uuid */
+            fileId: string;
+            filePath: string;
+            framework: string;
+            handler: components["schemas"]["SymbolSummary"] | null;
+            httpMethod: string | null;
+            /** Format: int32 */
+            line: number | null;
+            path: string;
         };
         ProjectSource: {
             archiveSha256: string | null;
@@ -1390,6 +1681,20 @@ export interface components {
             /** Format: int64 */
             timeout?: number;
         };
+        StructureEntry: {
+            directory: boolean;
+            /** Format: int32 */
+            files: number;
+            /** Format: int32 */
+            ignoredFiles: number;
+            languages: string[];
+            /** Format: int64 */
+            loc: number;
+            path: string;
+            role: string | null;
+            /** Format: int32 */
+            sensitiveFiles: number;
+        };
         SymbolAnnotation: {
             /** Format: int32 */
             line: number;
@@ -1426,6 +1731,11 @@ export interface components {
             /** Format: int32 */
             startLine: number;
             synthetic: boolean;
+        };
+        SymbolMetric: {
+            symbol: components["schemas"]["SymbolSummary"];
+            /** Format: int32 */
+            value: number;
         };
         SymbolNode: {
             children: components["schemas"]["SymbolNode"][];
@@ -1471,6 +1781,23 @@ export interface components {
             postgresVersion: string;
             telemetry: boolean;
             version: string;
+        };
+        TechnologyEvidence: {
+            detail: string | null;
+            /** Format: uuid */
+            fileId: string;
+            /** Format: int32 */
+            line: number | null;
+            path: string;
+        };
+        TechnologyView: {
+            /** @enum {string} */
+            category: "LANGUAGE" | "FRAMEWORK" | "BUILD" | "DATA" | "TESTING" | "TOOLING" | "RUNTIME";
+            /** @enum {string} */
+            confidence: "HIGH" | "MEDIUM";
+            evidence: components["schemas"]["TechnologyEvidence"][];
+            name: string;
+            version: string | null;
         };
         TreeNode: {
             /** Format: int32 */
@@ -2279,6 +2606,30 @@ export interface operations {
             };
         };
     };
+    complexity: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ComplexityView"];
+                };
+            };
+        };
+    };
     getDefinition: {
         parameters: {
             query: {
@@ -2301,6 +2652,77 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Location"];
+                };
+            };
+        };
+    };
+    dependencies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ExternalDependencyView"][];
+                };
+            };
+        };
+    };
+    diagnostics: {
+        parameters: {
+            query?: {
+                stage?: string | null;
+                severity?: string | null;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageProcessingDiagnostic"];
+                };
+            };
+        };
+    };
+    entryPoints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EntryPointView"][];
                 };
             };
         };
@@ -2427,6 +2849,51 @@ export interface operations {
             };
         };
     };
+    modules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModuleGraphView"];
+                };
+            };
+        };
+    };
+    moduleFiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                moduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModuleFile"][];
+                };
+            };
+        };
+    };
     markProjectOpened: {
         parameters: {
             query?: never;
@@ -2444,6 +2911,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OverviewView"];
+                };
+            };
+        };
+    };
+    routes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProjectRoute"][];
+                };
             };
         };
     };
@@ -2469,6 +2980,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SearchResponse"];
+                };
+            };
+        };
+    };
+    structure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StructureEntry"][];
                 };
             };
         };
@@ -2573,6 +3106,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Relation"][];
+                };
+            };
+        };
+    };
+    technologies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TechnologyView"][];
                 };
             };
         };

@@ -30,6 +30,8 @@
     <skipITs>false</skipITs>
     <!-- Live tests against a real local Ollama (*LiveAiIT): ./mvnw verify -Plive-ai -->
     <live-ai>false</live-ai>
+    <!-- Performance benchmarks on generated fixtures (*PerformanceIT): ./mvnw verify -Pperf -->
+    <perf>false</perf>
     <!-- Rewrite golden files: ./mvnw verify -Dgolden.update=true (review the diff!) -->
     <golden.update>false</golden.update>
     <!-- Retrieval ablations in RetrievalLiveAiIT: -Deval.min-similarity=0.3 -Deval.weight-symbol=2 -->
@@ -229,6 +231,7 @@
           <skipITs>${skipITs}</skipITs>
           <systemPropertyVariables>
             <live-ai>${live-ai}</live-ai>
+            <perf>${perf}</perf>
             <golden.update>${golden.update}</golden.update>
             <eval.min-similarity>${eval.min-similarity}</eval.min-similarity>
             <eval.weight-symbol>${eval.weight-symbol}</eval.weight-symbol>
@@ -373,6 +376,12 @@
       <id>live-ai</id>
       <properties>
         <live-ai>true</live-ai>
+      </properties>
+    </profile>
+    <profile>
+      <id>perf</id>
+      <properties>
+        <perf>true</perf>
       </properties>
     </profile>
   </profiles>

@@ -141,7 +141,7 @@ export function ProjectsPage() {
                   <tr key={p.id}>
                     <td className="px-3 py-2 font-medium">
                       {p.status === "READY" || p.status === "PARTIAL" ? (
-                        <Link href={`/projects/${p.id}/files`} className="hover:underline">
+                        <Link href={`/projects/${p.id}`} className="hover:underline">
                           {p.name}
                         </Link>
                       ) : (
@@ -181,7 +181,7 @@ export function ProjectsPage() {
                         <DropdownMenuContent align="end">
                           {p.status === "READY" || p.status === "PARTIAL" ? (
                             <DropdownMenuItem asChild>
-                              <Link href={`/projects/${p.id}/files`}>Open</Link>
+                              <Link href={`/projects/${p.id}`}>Open</Link>
                             </DropdownMenuItem>
                           ) : null}
                           <DropdownMenuItem onSelect={() => setRenaming(p)}>

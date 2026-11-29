@@ -61,6 +61,7 @@ class SearchController {
   private final Jobs jobs;
   private final CodeFacts facts;
   private final JdbcClient jdbc;
+  private final com.codementor.analysis.OverviewFacts overviewFacts;
 
   SearchController(
       SearchService search,
@@ -68,13 +69,15 @@ class SearchController {
       Projects projects,
       Jobs jobs,
       CodeFacts facts,
-      JdbcClient jdbc) {
+      JdbcClient jdbc,
+      com.codementor.analysis.OverviewFacts overviewFacts) {
     this.search = search;
     this.index = index;
     this.projects = projects;
     this.jobs = jobs;
     this.facts = facts;
     this.jdbc = jdbc;
+    this.overviewFacts = overviewFacts;
   }
 
   @PostMapping("/search")
@@ -106,6 +109,23 @@ class SearchController {
             ? jobs.submit(JobType.REINDEX, projectId, Map.of())
             : jobs.submit(JobType.REANALYZE, projectId, Map.of("mode", request.mode()));
     return new AnalysisStarted(ref);
+  }
+
+  @GetMapping("/overview")
+  @Operation(summary = "Everything the Overview screen shows, in one call")
+  SearchWeb.OverviewView overview(@PathVariable UUID projectId) {
+    AnalysisStatus status = status(projectId); // 404 for unknown projects
+    var routes = overviewFacts.routes(projectId);
+    return new SearchWeb.OverviewView(
+        overviewFacts.technologies(projectId),
+        overviewFacts.structure(projectId),
+        overviewFacts.modules(projectId),
+        overviewFacts.entryPoints(projectId),
+        routes.size(),
+        routes.size() > 12 ? routes.subList(0, 12) : routes,
+        overviewFacts.keyComponents(projectId, 5),
+        status,
+        overviewFacts.complexity(projectId, 5));
   }
 
   @GetMapping("/analysis/status")

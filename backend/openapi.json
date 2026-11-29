@@ -169,6 +169,36 @@
         "required" : [ "activeJob", "analysis", "diagnostics", "index", "projectStatus" ],
         "type" : "object"
       },
+      "ComplexityView" : {
+        "properties" : {
+          "highestFanIn" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SymbolMetric"
+            },
+            "type" : "array"
+          },
+          "largestFiles" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FileMetric"
+            },
+            "type" : "array"
+          },
+          "longestMethods" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SymbolMetric"
+            },
+            "type" : "array"
+          },
+          "mostComplexMethods" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SymbolMetric"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "highestFanIn", "largestFiles", "longestMethods", "mostComplexMethods" ],
+        "type" : "object"
+      },
       "ConnectionInput" : {
         "properties" : {
           "baseUrl" : {
@@ -295,6 +325,33 @@
         "required" : [ "duplicates" ],
         "type" : "object"
       },
+      "EntryPointView" : {
+        "properties" : {
+          "detail" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SymbolSummary"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "detail", "fileId", "kind", "path", "symbol" ],
+        "type" : "object"
+      },
       "ErrorEventView" : {
         "properties" : {
           "code" : {
@@ -319,6 +376,35 @@
           }
         },
         "required" : [ "code", "correlationId", "createdAt", "exceptionClass", "id", "source" ],
+        "type" : "object"
+      },
+      "ExternalDependencyView" : {
+        "properties" : {
+          "ecosystem" : {
+            "type" : "string"
+          },
+          "line" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "manifestFileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "manifestPath" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "scope" : {
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "ecosystem", "line", "manifestFileId", "manifestPath", "name", "scope", "version" ],
         "type" : "object"
       },
       "FileContent" : {
@@ -459,6 +545,23 @@
           }
         },
         "required" : [ "binary", "diagnostics", "encoding", "fileId", "ignored", "kind", "language", "lineCount", "loc", "parseStatus", "path", "role", "sensitive", "sha256", "sizeBytes" ],
+        "type" : "object"
+      },
+      "FileMetric" : {
+        "properties" : {
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "loc" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "path" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "fileId", "loc", "path" ],
         "type" : "object"
       },
       "GithubImportInput" : {
@@ -1051,6 +1154,104 @@
         "required" : [ "model" ],
         "type" : "object"
       },
+      "ModuleEdgeView" : {
+        "properties" : {
+          "from" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "to" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "weight" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "from", "to", "weight" ],
+        "type" : "object"
+      },
+      "ModuleFile" : {
+        "properties" : {
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "language" : {
+            "type" : [ "string", "null" ]
+          },
+          "loc" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "fileId", "language", "loc", "path", "role" ],
+        "type" : "object"
+      },
+      "ModuleGraphView" : {
+        "properties" : {
+          "edges" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ModuleEdgeView"
+            },
+            "type" : "array"
+          },
+          "nodes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ModuleNodeView"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "edges", "nodes" ],
+        "type" : "object"
+      },
+      "ModuleNodeView" : {
+        "properties" : {
+          "centrality" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "fanIn" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fanOut" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fileCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "layer" : {
+            "type" : "string"
+          },
+          "loc" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "centrality", "fanIn", "fanOut", "fileCount", "id", "key", "label", "layer", "loc" ],
+        "type" : "object"
+      },
       "NetworkDestination" : {
         "properties" : {
           "host" : {
@@ -1067,6 +1268,83 @@
           }
         },
         "required" : [ "host", "local", "purpose", "when" ],
+        "type" : "object"
+      },
+      "OverviewView" : {
+        "properties" : {
+          "complexity" : {
+            "$ref" : "#/components/schemas/ComplexityView"
+          },
+          "entryPoints" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EntryPointView"
+            },
+            "type" : "array"
+          },
+          "keyComponents" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SymbolMetric"
+            },
+            "type" : "array"
+          },
+          "modules" : {
+            "$ref" : "#/components/schemas/ModuleGraphView"
+          },
+          "routes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProjectRoute"
+            },
+            "type" : "array"
+          },
+          "routesCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/AnalysisStatus"
+          },
+          "structure" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StructureEntry"
+            },
+            "type" : "array"
+          },
+          "technologies" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TechnologyView"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "complexity", "entryPoints", "keyComponents", "modules", "routes", "routesCount", "status", "structure", "technologies" ],
+        "type" : "object"
+      },
+      "PageProcessingDiagnostic" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProcessingDiagnostic"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
         "type" : "object"
       },
       "PageProjectSummary" : {
@@ -1123,6 +1401,43 @@
           }
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
+        "type" : "object"
+      },
+      "ProcessingDiagnostic" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "line" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : [ "string", "null" ]
+          },
+          "severity" : {
+            "type" : "string"
+          },
+          "stage" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "createdAt", "fileId", "id", "line", "message", "path", "severity", "stage" ],
         "type" : "object"
       },
       "ProjectCounts" : {
@@ -1288,6 +1603,39 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "ProjectRoute" : {
+        "properties" : {
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "filePath" : {
+            "type" : "string"
+          },
+          "framework" : {
+            "type" : "string"
+          },
+          "handler" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SymbolSummary"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "httpMethod" : {
+            "type" : [ "string", "null" ]
+          },
+          "line" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "path" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "fileId", "filePath", "framework", "handler", "httpMethod", "line", "path" ],
         "type" : "object"
       },
       "ProjectSource" : {
@@ -1843,6 +2191,43 @@
         },
         "type" : "object"
       },
+      "StructureEntry" : {
+        "properties" : {
+          "directory" : {
+            "type" : "boolean"
+          },
+          "files" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "ignoredFiles" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "languages" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "loc" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : [ "string", "null" ]
+          },
+          "sensitiveFiles" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "directory", "files", "ignoredFiles", "languages", "loc", "path", "role", "sensitiveFiles" ],
+        "type" : "object"
+      },
       "SymbolAnnotation" : {
         "properties" : {
           "line" : {
@@ -1947,6 +2332,19 @@
           }
         },
         "required" : [ "annotations", "complexity", "doc", "endLine", "fileId", "id", "kind", "loc", "modifiers", "name", "parent", "path", "qualifiedName", "relationCounts", "roles", "routes", "signature", "startLine", "synthetic" ],
+        "type" : "object"
+      },
+      "SymbolMetric" : {
+        "properties" : {
+          "symbol" : {
+            "$ref" : "#/components/schemas/SymbolSummary"
+          },
+          "value" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "symbol", "value" ],
         "type" : "object"
       },
       "SymbolNode" : {
@@ -2078,6 +2476,52 @@
           }
         },
         "required" : [ "dataDir", "databaseUrlRedacted", "javaVersion", "networkDestinations", "pgvectorVersion", "postgresVersion", "telemetry", "version" ],
+        "type" : "object"
+      },
+      "TechnologyEvidence" : {
+        "properties" : {
+          "detail" : {
+            "type" : [ "string", "null" ]
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "line" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "path" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "detail", "fileId", "line", "path" ],
+        "type" : "object"
+      },
+      "TechnologyView" : {
+        "properties" : {
+          "category" : {
+            "enum" : [ "LANGUAGE", "FRAMEWORK", "BUILD", "DATA", "TESTING", "TOOLING", "RUNTIME" ],
+            "type" : "string"
+          },
+          "confidence" : {
+            "enum" : [ "HIGH", "MEDIUM" ],
+            "type" : "string"
+          },
+          "evidence" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TechnologyEvidence"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "category", "confidence", "evidence", "name", "version" ],
         "type" : "object"
       },
       "TreeNode" : {
@@ -3212,6 +3656,45 @@
         "tags" : [ "Search & analysis" ]
       }
     },
+    "/api/v1/projects/{projectId}/complexity" : {
+      "get" : {
+        "operationId" : "complexity",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 5,
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ComplexityView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Size and complexity indicators (not quality scores)",
+        "tags" : [ "Project overview" ]
+      }
+    },
     "/api/v1/projects/{projectId}/definition" : {
       "get" : {
         "operationId" : "getDefinition",
@@ -3264,6 +3747,134 @@
         },
         "summary" : "Where the identifier at a position is declared (resolved relations only)",
         "tags" : [ "Code intelligence" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/dependencies" : {
+      "get" : {
+        "operationId" : "dependencies",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExternalDependencyView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "External dependencies declared in build manifests",
+        "tags" : [ "Project overview" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/diagnostics" : {
+      "get" : {
+        "operationId" : "diagnostics",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "stage",
+          "required" : false,
+          "schema" : {
+            "pattern" : "EXTRACTING|SCANNING|ANALYZING|INDEXING",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "severity",
+          "required" : false,
+          "schema" : {
+            "pattern" : "INFO|WARNING|ERROR",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "maximum" : 200,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageProcessingDiagnostic"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Processing diagnostics (parse errors, skipped files, …)",
+        "tags" : [ "Project overview" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/entry-points" : {
+      "get" : {
+        "operationId" : "entryPoints",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/EntryPointView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Entry points (main methods, Spring Boot applications, …)",
+        "tags" : [ "Project overview" ]
       }
     },
     "/api/v1/projects/{projectId}/files/content" : {
@@ -3469,6 +4080,73 @@
         "tags" : [ "Files" ]
       }
     },
+    "/api/v1/projects/{projectId}/modules" : {
+      "get" : {
+        "operationId" : "modules",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ModuleGraphView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Module graph (nodes with layer and centrality, weighted edges)",
+        "tags" : [ "Project overview" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/modules/{moduleId}/files" : {
+      "get" : {
+        "operationId" : "moduleFiles",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "moduleId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModuleFile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Files of one module",
+        "tags" : [ "Project overview" ]
+      }
+    },
     "/api/v1/projects/{projectId}/opened" : {
       "post" : {
         "operationId" : "markProjectOpened",
@@ -3488,6 +4166,65 @@
         },
         "summary" : "Record that the project was opened",
         "tags" : [ "Projects" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/overview" : {
+      "get" : {
+        "operationId" : "overview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OverviewView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Everything the Overview screen shows, in one call",
+        "tags" : [ "Search & analysis" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/routes" : {
+      "get" : {
+        "operationId" : "routes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProjectRoute"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "HTTP routes with their handlers",
+        "tags" : [ "Project overview" ]
       }
     },
     "/api/v1/projects/{projectId}/search" : {
@@ -3526,6 +4263,37 @@
         },
         "summary" : "Hybrid code search (keyword + semantic + symbol), with filters",
         "tags" : [ "Search & analysis" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/structure" : {
+      "get" : {
+        "operationId" : "structure",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/StructureEntry"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Top-level directories with role, counts and languages",
+        "tags" : [ "Project overview" ]
       }
     },
     "/api/v1/projects/{projectId}/symbols" : {
@@ -3755,6 +4523,37 @@
         },
         "summary" : "Relationships with confidence (EXACT / NAME_MATCH / AMBIGUOUS / UNRESOLVED)",
         "tags" : [ "Code intelligence" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/technologies" : {
+      "get" : {
+        "operationId" : "technologies",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TechnologyView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Detected technologies with evidence lines",
+        "tags" : [ "Project overview" ]
       }
     },
     "/api/v1/system/errors" : {

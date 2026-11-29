@@ -21,8 +21,15 @@ const FAILURE_TITLES: Record<string, string> = {
   STORAGE_FULL: "Not enough disk space",
 };
 
-const STAGES = ["Extract", "Scan"];
-const STAGE_NAMES: Record<string, string> = { EXTRACTING: "Extract", SCANNING: "Scan" };
+const STAGES = ["Extract", "Scan", "Analyze", "Index"];
+const STAGE_NAMES: Record<string, string> = {
+  EXTRACTING: "Extract",
+  SCANNING: "Scan",
+  ANALYZING: "Analyze",
+  INDEXING: "Index",
+};
+/** Stages after which a stopped import keeps the project (REPOSITORY_PROCESSING §9). */
+const KEEPS_PROJECT = new Set(["ANALYZING", "INDEXING"]);
 
 /** Processing view after an import starts (S2): stage stepper, counters, notes, cancel. */
 export function ImportProgress({
@@ -65,9 +72,21 @@ export function ImportProgress({
           <p className="text-sm text-foreground-secondary">{data.error.hint}</p>
         ) : null}
         <p className="text-xs text-foreground-muted">
-          Nothing from this archive was kept. Error code {code} · job {data.id}
+          {data.stage === "INDEXING"
+            ? "The files and analysis were kept; search is limited until the index is rebuilt."
+            : "Nothing from this archive was kept."}{" "}
+          Error code {code} · job {data.id}
         </p>
-        <Button onClick={onRestart}>Import another</Button>
+        <div className="flex flex-wrap gap-2">
+          {data.stage === "INDEXING" ? (
+            <Button asChild>
+              <Link href={`/projects/${projectId}`}>Open project</Link>
+            </Button>
+          ) : null}
+          <Button variant={data.stage === "INDEXING" ? "secondary" : "default"} onClick={onRestart}>
+            Import another
+          </Button>
+        </div>
       </div>
     );
   }
@@ -75,8 +94,24 @@ export function ImportProgress({
   if (data.status === "CANCELLED") {
     return (
       <div role="status" className="space-y-3">
-        <p>Import cancelled. Nothing from it was kept.</p>
-        <Button onClick={onRestart}>Import another</Button>
+        {data.stage && KEEPS_PROJECT.has(data.stage) ? (
+          <p>
+            Import stopped during {STAGE_NAMES[data.stage]}. The files were kept and the project is
+            partly ready; you can re-run analysis from its overview.
+          </p>
+        ) : (
+          <p>Import cancelled. Nothing from it was kept.</p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {data.stage && KEEPS_PROJECT.has(data.stage) ? (
+            <Button asChild>
+              <Link href={`/projects/${projectId}`}>Open project</Link>
+            </Button>
+          ) : null}
+          <Button variant="secondary" onClick={onRestart}>
+            Import another
+          </Button>
+        </div>
       </div>
     );
   }
@@ -110,6 +145,12 @@ export function ImportProgress({
             {counters.ignoredFiles} files ignored (dependencies, build output, binaries, .gitignore)
           </li>
         ) : null}
+        {counters.chunksTotal ? (
+          <li>
+            Search index built: {counters.chunksTotal} sections. Semantic search finishes in the
+            background.
+          </li>
+        ) : null}
         {!done ? <li>You can leave this page. Processing continues in the background.</li> : null}
       </ul>
       {cancel.isError ? (
@@ -120,7 +161,7 @@ export function ImportProgress({
       {done ? (
         <div className="flex flex-wrap gap-2">
           <Button asChild>
-            <Link href={`/projects/${projectId}/files`}>Open project files</Link>
+            <Link href={`/projects/${projectId}`}>Open project</Link>
           </Button>
           <Button variant="secondary" onClick={onRestart}>
             Import another

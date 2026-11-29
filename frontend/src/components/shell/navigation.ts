@@ -49,6 +49,8 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
     const label = ROUTE_TITLES[path];
     if (label) crumbs.push({ label, href: path });
   }
+  if (/^\/projects\/[^/]+$/.test(pathname) && pathname !== "/projects")
+    crumbs.push({ label: "Overview", href: pathname });
   if (/^\/projects\/[^/]+\/files$/.test(pathname)) crumbs.push({ label: "Files", href: pathname });
   if (/^\/projects\/[^/]+\/search$/.test(pathname))
     crumbs.push({ label: "Search", href: pathname });

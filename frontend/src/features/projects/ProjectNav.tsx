@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 /** Sections of a project that exist today (no placeholders for later phases). */
 const SECTIONS = [
+  { segment: "", label: "Overview" },
   { segment: "files", label: "Files" },
   { segment: "search", label: "Search" },
 ];
@@ -15,7 +16,7 @@ export function ProjectNav({ projectId }: { projectId: string }) {
   return (
     <nav aria-label="Project sections" className="flex gap-1 border-b border-border">
       {SECTIONS.map((s) => {
-        const href = `/projects/${projectId}/${s.segment}`;
+        const href = s.segment ? `/projects/${projectId}/${s.segment}` : `/projects/${projectId}`;
         const active = pathname === href;
         return (
           <Link

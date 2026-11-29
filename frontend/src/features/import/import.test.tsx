@@ -85,7 +85,7 @@ describe("ImportPage", () => {
     expect(await screen.findByText(/You already imported this exact archive/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open existing" })).toHaveAttribute(
       "href",
-      `/projects/${summary.id}/files`,
+      `/projects/${summary.id}`,
     );
     expect(screen.getByRole("button", { name: "Import anyway" })).toBeEnabled();
   });
@@ -286,14 +286,42 @@ describe("ImportProgress", () => {
     expect(within(alert).getByRole("button", { name: "Import another" })).toBeInTheDocument();
   });
 
+  it("keeps the project when stopped during analysis or indexing (RP §9)", async () => {
+    job({ status: "CANCELLED", stage: "ANALYZING" });
+    const { unmount } = renderWithProviders(
+      <ImportProgress jobId="job-1" projectId={summary.id} name="petshop" onRestart={() => {}} />,
+    );
+    expect(
+      await screen.findByText(/Import stopped during Analyze. The files were kept/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open project" })).toHaveAttribute(
+      "href",
+      `/projects/${summary.id}`,
+    );
+    unmount();
+
+    job({
+      status: "FAILED",
+      stage: "INDEXING",
+      error: { code: "INTERNAL_ERROR", detail: "Indexing failed.", hint: null },
+    });
+    renderWithProviders(
+      <ImportProgress jobId="job-1" projectId={summary.id} name="petshop" onRestart={() => {}} />,
+    );
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("The files and analysis were kept");
+    expect(alert).not.toHaveTextContent("Nothing from this archive was kept");
+    expect(within(alert).getByRole("link", { name: "Open project" })).toBeInTheDocument();
+  });
+
   it("offers to open the project when done", async () => {
     job({ status: "SUCCEEDED", progress: 1, message: "Import complete" });
     renderWithProviders(
       <ImportProgress jobId="job-1" projectId={summary.id} name="petshop" onRestart={() => {}} />,
     );
-    expect(await screen.findByRole("link", { name: "Open project files" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Open project" })).toHaveAttribute(
       "href",
-      `/projects/${summary.id}/files`,
+      `/projects/${summary.id}`,
     );
   });
 });

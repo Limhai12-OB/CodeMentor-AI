@@ -412,7 +412,7 @@ function DuplicateWarning({ duplicates }: { duplicates: ProjectSummary[] }) {
         project. Your existing progress is not affected.
       </p>
       <Button asChild variant="secondary" size="sm">
-        <Link href={`/projects/${first.id}/files`}>Open existing</Link>
+        <Link href={`/projects/${first.id}`}>Open existing</Link>
       </Button>
     </div>
   );

@@ -297,6 +297,8 @@ interface IndexStatus {
 
 **`GET /projects/{projectId}/overview`** → `OverviewView { project, technologies, languages, structure, modules, entryPoints, routesCount, learning, status: AnalysisStatus, complexity | null }` (one call for the Overview screen).
 
+**Implemented (P4-24):** `OverviewView` = `{ technologies, structure, modules, entryPoints, routesCount, routes (first 12), keyComponents, status, complexity }`. The project itself comes from `GET /projects/{id}` (cached by the client) and `learning` is added with learning paths (Phase 5). `StructureEntry` lists the children of the root below a single wrapper folder, collapsing single-child chains. `GET …/modules/{moduleId}/files` → `ModuleFile[]` (404 `RESOURCE_NOT_FOUND` for a module of another project). Route items are `ProjectRoute`, with `handler: SymbolSummary | null`.
+
 **`GET /projects/{projectId}/technologies`** → `TechnologyView[]`
 ```ts
 interface TechnologyView { name: string; category: "LANGUAGE"|"FRAMEWORK"|"BUILD"|"DATA"|"TESTING"|"TOOLING"|"RUNTIME";

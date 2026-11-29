@@ -117,6 +117,22 @@ final class SearchWeb {
       IndexStatus index,
       DiagnosticSummary diagnostics) {}
 
+  /**
+   * One call for the Overview screen (API_CONTRACTS.md §4). The project itself comes from {@code
+   * GET /projects/{id}}; learning progress arrives with learning paths (Phase 5).
+   */
+  @Schema(name = "OverviewView")
+  record OverviewView(
+      List<com.codementor.analysis.OverviewFacts.TechnologyView> technologies,
+      List<com.codementor.analysis.OverviewFacts.StructureEntry> structure,
+      com.codementor.analysis.OverviewFacts.ModuleGraph modules,
+      List<com.codementor.analysis.OverviewFacts.EntryPoint> entryPoints,
+      int routesCount,
+      List<com.codementor.analysis.OverviewFacts.Route> routes,
+      List<com.codementor.analysis.OverviewFacts.SymbolMetric> keyComponents,
+      AnalysisStatus status,
+      com.codementor.analysis.OverviewFacts.Complexity complexity) {}
+
   @Schema(name = "RelatedReason")
   record RelatedReason(
       @Schema(allowableValues = {"STRUCTURAL", "SIMILAR_CODE"}) String kind,

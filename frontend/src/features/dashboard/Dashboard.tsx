@@ -122,7 +122,7 @@ function RecentProjects() {
                   className="flex flex-wrap items-center gap-3 py-2 text-sm first:pt-0 last:pb-0"
                 >
                   {p.status === "READY" || p.status === "PARTIAL" ? (
-                    <Link href={`/projects/${p.id}/files`} className="font-medium hover:underline">
+                    <Link href={`/projects/${p.id}`} className="font-medium hover:underline">
                       {p.name}
                     </Link>
                   ) : (

@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.4",
+    "@xyflow/react": "^13.0.3",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "lucide-react": "1.83.0",

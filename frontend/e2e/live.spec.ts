@@ -48,10 +48,18 @@ test.describe("live stack", () => {
     await page.locator('input[type="file"]').setInputFiles("e2e/archives/mini-petshop.zip");
     await page.getByLabel("Project name (optional)").fill(`e2e petshop ${Date.now()}`);
     await page.getByRole("button", { name: /Import (project|anyway)/ }).click();
-    const open = page.getByRole("link", { name: "Open project files" });
+    const open = page.getByRole("link", { name: "Open project", exact: true });
     await expect(open).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(/1 sensitive file detected/)).toBeVisible();
     await open.click();
+    // Overview with real facts (AC-OV-01): analysis status and structure come from the backend.
+    await expect(page.getByRole("heading", { level: 2, name: "Analysis status" })).toBeVisible();
+    await expect(page.getByText("Analyzed", { exact: true })).toBeVisible({ timeout: 30_000 });
+    await expectAccessible(page);
+    await page
+      .getByRole("navigation", { name: "Project sections" })
+      .getByRole("link", { name: "Files" })
+      .click();
     const tree = page.getByRole("tree", { name: "Project files" });
     await tree.getByRole("treeitem", { name: "mini-petshop", exact: true }).click();
     await tree.getByRole("treeitem", { name: ".env sensitive" }).click();

@@ -1,0 +1,21 @@
+# CLAUDE.md — CodeMentor AI
+
+Full instructions: `docs/PROJECT_INSTRUCTIONS.md` (authoritative). Read it, plus `docs/ROADMAP.md` and `docs/IMPLEMENTATION_STATUS.md`, before starting work.
+
+## Non-negotiables
+- Work one milestone at a time (see `docs/ROADMAP.md`). After each milestone, report: what was implemented, files changed, architecture decisions, tests run, results, known limitations, next milestone. **Stop and wait for the owner's approval before starting the next milestone.**
+- Commit and push all work to `origin main` (https://github.com/Limhai12-OB/CodeMentor-AI).
+- No mock data or placeholder buttons in product features. Don't say something works unless it's implemented and tested.
+- Imported repositories are untrusted: never execute them, guard every path, keep secrets out of AI indexing. See `docs/ARCHITECTURE.md` §Security.
+- AI output must be grounded: every file/symbol reference is checked against the index before it's shown.
+- Keep `README.md` and `docs/IMPLEMENTATION_STATUS.md` up to date in the same change as the code.
+
+## Layout
+- `backend/` — Spring Boot (Java 21, Maven wrapper `./mvnw`), modular monolith (Spring Modulith).
+- `frontend/` — Next.js + TypeScript + Tailwind + shadcn/ui (pnpm).
+- `docker-compose.yml` — PostgreSQL + pgvector. Ollama runs on the host (GPU/Metal access).
+- `docs/` — specs, architecture, roadmap, testing, status.
+
+## Checks (run before every commit that touches code)
+- Backend: `cd backend && ./mvnw verify`
+- Frontend: `cd frontend && pnpm lint && pnpm typecheck && pnpm test`

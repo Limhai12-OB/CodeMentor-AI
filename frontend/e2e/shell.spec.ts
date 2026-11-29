@@ -36,7 +36,7 @@ test.describe("app shell", () => {
       await page.getByRole("button", { name: "Open navigation" }).click();
       const drawer = page.getByRole("dialog");
       await drawer.getByRole("link", { name: "Settings" }).click();
-      await expect(page).toHaveURL(/\/settings\/appearance$/);
+      await expect(page).toHaveURL(/\/settings\/ai$/);
       await expect(drawer).toBeHidden();
     }
     testInfo.annotations.push({ type: "viewport", description: String(width) });
@@ -78,7 +78,7 @@ test.describe("app shell", () => {
         .getByRole("link", { name: "Settings" })
         .click();
     }
-    await expect(page.getByRole("heading", { name: "Appearance", level: 1 })).toBeFocused();
+    await expect(page.getByRole("heading", { name: "AI & models", level: 1 })).toBeFocused();
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Settings");
   });
 

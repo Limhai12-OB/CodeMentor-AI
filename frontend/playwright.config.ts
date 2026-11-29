@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3100;
+// PLAYWRIGHT_PORT=3000 reuses a running `pnpm dev` (the backend allows CORS from :3000 only).
+const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3100);
 
 /**
  * E2E tests for the shell and layout (TESTING_STRATEGY.md §9.3). Backend calls are intercepted per

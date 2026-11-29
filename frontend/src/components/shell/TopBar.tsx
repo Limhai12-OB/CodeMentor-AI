@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment } from "react";
+import { AiStatusPill } from "@/features/ai/AiStatusPill";
 import { BackendStatusIndicator } from "./BackendStatus";
 import { MobileNav } from "./MobileNav";
 import { ThemeToggle } from "./ThemeToggle";
@@ -46,6 +47,7 @@ export function TopBar() {
         </ol>
       </nav>
       <div className="flex items-center gap-1">
+        <AiStatusPill />
         <BackendStatusIndicator />
         <ThemeToggle />
       </div>

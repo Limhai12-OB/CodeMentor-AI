@@ -7,6 +7,8 @@ import { QueryState } from "@/components/common/QueryState";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AiStatusDetails } from "@/features/ai/AiStatusPill";
+import { useAiAvailability } from "@/features/ai/useAiAvailability";
 import { useSystemInfo, type SystemInfo } from "@/features/system/useSystemInfo";
 
 /** Time-aware greeting. The server renders "Welcome"; the client renders the local-time greeting. */
@@ -56,23 +58,42 @@ export function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Privacy</CardTitle>
-            <CardDescription>Where your data goes.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <QueryState
-              query={systemInfo}
-              loading={<FactsSkeleton rows={3} />}
-              errorTitle="Privacy facts unavailable"
-            >
-              {(info) => <PrivacyFacts info={info} />}
-            </QueryState>
-          </CardContent>
-        </Card>
+        <div className="space-y-4">
+          <AiStatusCard />
+          <Card>
+            <CardHeader>
+              <CardTitle>Privacy</CardTitle>
+              <CardDescription>Where your data goes.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <QueryState
+                query={systemInfo}
+                loading={<FactsSkeleton rows={3} />}
+                errorTitle="Privacy facts unavailable"
+              >
+                {(info) => <PrivacyFacts info={info} />}
+              </QueryState>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
+  );
+}
+
+/** S1 › AI status: compact summary with actions (degraded/unavailable → what to do). */
+function AiStatusCard() {
+  const { state, status } = useAiAvailability();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>AI status</CardTitle>
+        <CardDescription>Local models through Ollama.</CardDescription>
+      </CardHeader>
+      <CardContent className="text-sm">
+        <AiStatusDetails state={state} status={status} />
+      </CardContent>
+    </Card>
   );
 }
 

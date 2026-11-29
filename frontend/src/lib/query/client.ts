@@ -26,4 +26,13 @@ export function createQueryClient(): QueryClient {
 export const queryKeys = {
   systemInfo: ["system", "info"] as const,
   backendHealth: ["system", "health"] as const,
+  ai: {
+    all: ["ai"] as const,
+    status: ["ai", "status"] as const,
+    models: ["ai", "models"] as const,
+    loaded: ["ai", "models", "loaded"] as const,
+    connection: ["ai", "connection"] as const,
+    routing: ["ai", "routing"] as const,
+    runtime: ["ai", "runtime"] as const,
+  },
 };

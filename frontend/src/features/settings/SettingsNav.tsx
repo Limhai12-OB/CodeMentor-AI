@@ -4,8 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-/** Settings sections. AI & models and Privacy & data are added in Phase 2. */
-const SECTIONS = [{ href: "/settings/appearance", label: "Appearance" }];
+/** Settings sections (SCREEN_SPECIFICATION.md S9). */
+const SECTIONS = [
+  { href: "/settings/ai", label: "AI & models" },
+  { href: "/settings/privacy", label: "Privacy & data" },
+  { href: "/settings/appearance", label: "Appearance" },
+];
 
 export function SettingsNav() {
   const pathname = usePathname();

@@ -4,6 +4,247 @@
  */
 
 export interface paths {
+    "/api/v1/ai/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Configured Ollama address */
+        get: operations["getConnection"];
+        /** Change the Ollama address (non-local requires confirmation) */
+        put: operations["updateConnection"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/connection/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test an Ollama address without saving it */
+        post: operations["testConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/health-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Probe Ollama and each assigned model, one at a time */
+        post: operations["runHealthCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Installed models with capabilities and memory estimates */
+        get: operations["listModels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/models/loaded": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Models currently loaded in Ollama */
+        get: operations["listLoadedModels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/models/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-discover models (and probe embedding dimensions) */
+        post: operations["refreshModels"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/models/{model}/unload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unload a model from memory */
+        post: operations["unloadModel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/routing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Model assigned to each task */
+        get: operations["getRouting"];
+        /** Assign models to tasks (models must be installed) */
+        put: operations["updateRouting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/routing/{taskType}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Assign the model for one task */
+        put: operations["updateRoute"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/runtime": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Memory mode, keep-alive, concurrency and limits */
+        get: operations["getRuntime"];
+        /** Change memory mode, keep-alive, concurrency and limits */
+        put: operations["updateRuntime"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Connection, routing and runtime settings together */
+        get: operations["getAiSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/settings/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore default AI settings */
+        post: operations["resetAiSettings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ollama reachability, missing models, loaded models (cached 10 s) */
+        get: operations["getAiStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/generations/{generationId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop a running generation (404 if it already finished) */
+        post: operations["cancelGeneration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs": {
         parameters: {
             query?: never;
@@ -147,82 +388,302 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AiSettings: {
+            connection: components["schemas"]["ConnectionSettings"];
+            routing: components["schemas"]["RoutingSettings"];
+            runtime: components["schemas"]["RuntimeSettings"];
+            status: components["schemas"]["AiStatus"];
+        };
+        AiSettingsReset: {
+            connection: components["schemas"]["ConnectionSettings"];
+            routing: components["schemas"]["RoutingSettings"];
+            runtime: components["schemas"]["RuntimeSettings"];
+        };
+        AiStatus: {
+            baseUrl: string;
+            /** Format: date-time */
+            checkedAt: string;
+            isLoopback: boolean;
+            loadedModels: string[];
+            missingModels: components["schemas"]["MissingModel"][];
+            ollamaReachable: boolean;
+            ollamaVersion: string | null;
+            /** @enum {string} */
+            state: "READY" | "DEGRADED" | "UNAVAILABLE";
+        };
+        ConnectionInput: {
+            baseUrl: string;
+            confirmNonLoopback?: boolean;
+        };
+        ConnectionSettings: {
+            baseUrl: string;
+            isLoopback: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        ConnectionTestInput: {
+            baseUrl: string;
+        };
+        ConnectionTestResult: {
+            error: {
+                [key: string]: string;
+            } | null;
+            isLoopback: boolean;
+            /** Format: int64 */
+            latencyMs: number | null;
+            reachable: boolean;
+            version: string | null;
+        };
         CursorPageJobLogEntry: {
-            items?: components["schemas"]["JobLogEntry"][];
-            nextCursor?: string;
+            items: components["schemas"]["JobLogEntry"][];
+            nextCursor: string | null;
         };
         ErrorEventView: {
-            code?: string;
-            correlationId?: string;
+            code: string;
+            correlationId: string | null;
             /** Format: date-time */
-            createdAt?: string;
-            exceptionClass?: string;
+            createdAt: string;
+            exceptionClass: string | null;
             /** Format: uuid */
-            id?: string;
-            source?: string;
+            id: string;
+            source: string | null;
+        };
+        HealthCheckInput: {
+            tasks?: ("TUTOR_CHAT" | "EXPLANATION" | "EXPLANATION_DEEP" | "LESSON_GENERATION" | "QUIZ_GENERATION" | "QUIZ_VERIFICATION" | "ANSWER_EVALUATION" | "QUICK_TASK" | "EMBEDDING")[];
+        };
+        HealthOllama: {
+            /** Format: int64 */
+            latencyMs: number | null;
+            reachable: boolean;
+            version: string | null;
+        };
+        HealthProbe: {
+            /** Format: int32 */
+            embeddingDim: number | null;
+            error: {
+                [key: string]: string;
+            } | null;
+            /** Format: int64 */
+            loadMs: number | null;
+            ok: boolean;
+            /** Format: int64 */
+            totalMs: number | null;
+        };
+        HealthReport: {
+            /** Format: date-time */
+            checkedAt: string;
+            ollama: components["schemas"]["HealthOllama"];
+            /** @enum {string} */
+            overall: "PASS" | "WARN" | "FAIL";
+            tasks: components["schemas"]["HealthTaskResult"][];
+        };
+        HealthTaskResult: {
+            hint: string | null;
+            installed: boolean;
+            label: string;
+            model: string;
+            probe: components["schemas"]["HealthProbe"];
+            /** @enum {string} */
+            task: "TUTOR_CHAT" | "EXPLANATION" | "EXPLANATION_DEEP" | "LESSON_GENERATION" | "QUIZ_GENERATION" | "QUIZ_VERIFICATION" | "ANSWER_EVALUATION" | "QUICK_TASK" | "EMBEDDING";
+            warnings: string[];
         };
         JobLogEntry: {
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: uuid */
-            id?: string;
-            level?: string;
-            message?: string;
-            stage?: string;
+            id: string;
+            level: string;
+            message: string;
+            stage: string | null;
         };
         JobView: {
-            counters?: {
+            counters: {
                 [key: string]: number;
             };
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: int64 */
-            elapsedMs?: number;
-            error?: {
+            elapsedMs: number;
+            error: {
                 [key: string]: string;
-            };
+            } | null;
             /** Format: int64 */
-            etaMs?: number;
+            etaMs: number | null;
             /** Format: uuid */
-            id?: string;
-            message?: string;
+            id: string;
+            message: string | null;
             /** Format: double */
-            progress?: number;
+            progress: number | null;
             /** Format: uuid */
-            projectId?: string;
-            resultRef?: components["schemas"]["ResultRef"];
-            resumable?: boolean;
-            stage?: string;
+            projectId: string | null;
+            resultRef: components["schemas"]["ResultRef"] | null;
+            resumable: boolean;
+            stage: string | null;
             /** @enum {string} */
-            status?: "QUEUED" | "RUNNING" | "CANCELLING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "INTERRUPTED";
+            status: "QUEUED" | "RUNNING" | "CANCELLING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "INTERRUPTED";
             /** @enum {string} */
-            type?: "IMPORT_PIPELINE" | "REANALYZE" | "REINDEX" | "GENERATE_PATH" | "GENERATE_LESSON_PREFETCH" | "GENERATE_QUIZ" | "GRADE_ATTEMPT";
+            type: "IMPORT_PIPELINE" | "REANALYZE" | "REINDEX" | "GENERATE_PATH" | "GENERATE_LESSON_PREFETCH" | "GENERATE_QUIZ" | "GRADE_ATTEMPT";
             /** Format: date-time */
-            updatedAt?: string;
+            updatedAt: string;
+        };
+        LoadedModel: {
+            /** Format: int32 */
+            contextLength: number | null;
+            expiresAt: string | null;
+            name: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: int64 */
+            sizeVramBytes: number;
+        };
+        MissingModel: {
+            fallbackAvailable: boolean;
+            fallbackModel: string | null;
+            model: string;
+            /** @enum {string} */
+            task: "TUTOR_CHAT" | "EXPLANATION" | "EXPLANATION_DEEP" | "LESSON_GENERATION" | "QUIZ_GENERATION" | "QUIZ_VERIFICATION" | "ANSWER_EVALUATION" | "QUICK_TASK" | "EMBEDDING";
+        };
+        ModelInfo: {
+            assignedTo: ("TUTOR_CHAT" | "EXPLANATION" | "EXPLANATION_DEEP" | "LESSON_GENERATION" | "QUIZ_GENERATION" | "QUIZ_VERIFICATION" | "ANSWER_EVALUATION" | "QUICK_TASK" | "EMBEDDING")[];
+            capabilities: string[];
+            /** Format: int32 */
+            contextLength: number | null;
+            digest: string;
+            /** Format: int32 */
+            embeddingDim: number | null;
+            /** Format: int64 */
+            estimatedResidentBytesAtDefaultCtx: number | null;
+            family: string | null;
+            name: string;
+            parameterSize: string | null;
+            quantization: string | null;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** @enum {string} */
+            thinking: "ALWAYS" | "OPTIONAL" | "NONE";
+        };
+        ModelRoute: {
+            /** Format: int32 */
+            embeddingDim: number | null;
+            fallbackModel: string | null;
+            label: string;
+            model: string;
+            /** Format: int32 */
+            numCtx: number | null;
+            /** Format: int32 */
+            numPredict: number | null;
+            /** Format: int32 */
+            seed: number | null;
+            /** @enum {string} */
+            status: "OK" | "MISSING" | "INCOMPATIBLE" | "FALLBACK";
+            /** @enum {string} */
+            taskType: "TUTOR_CHAT" | "EXPLANATION" | "EXPLANATION_DEEP" | "LESSON_GENERATION" | "QUIZ_GENERATION" | "QUIZ_VERIFICATION" | "ANSWER_EVALUATION" | "QUICK_TASK" | "EMBEDDING";
+            /** Format: double */
+            temperature: number | null;
+            think: boolean | null;
+        };
+        ModelRouteInput: {
+            fallbackModel?: string;
+            model: string;
+            /** Format: int32 */
+            numCtx?: number;
+            /** Format: int32 */
+            numPredict?: number;
+            /** Format: int32 */
+            seed?: number;
+            /** @enum {string} */
+            taskType?: "TUTOR_CHAT" | "EXPLANATION" | "EXPLANATION_DEEP" | "LESSON_GENERATION" | "QUIZ_GENERATION" | "QUIZ_VERIFICATION" | "ANSWER_EVALUATION" | "QUICK_TASK" | "EMBEDDING";
+            /** Format: double */
+            temperature?: number;
+            think?: boolean;
         };
         NetworkDestination: {
-            host?: string;
-            purpose?: string;
-            when?: string;
+            host: string;
+            local: boolean;
+            purpose: string;
+            when: string;
+        };
+        ResetInput: {
+            confirm: boolean;
         };
         ResultRef: {
             /** Format: uuid */
-            id?: string;
-            type?: string;
+            id: string;
+            type: string;
+        };
+        RouteUpdate: {
+            route: components["schemas"]["ModelRoute"];
+            warnings: components["schemas"]["SettingsWarning"][];
+        };
+        RoutingInput: {
+            routes: components["schemas"]["ModelRouteInput"][];
+        };
+        RoutingSettings: {
+            routes: components["schemas"]["ModelRoute"][];
+            /** Format: int32 */
+            version: number;
+        };
+        RuntimeInput: {
+            coachNotesEnabled: boolean;
+            keepAlive: string;
+            /** Format: int32 */
+            maxConcurrentGenerations: number;
+            /** Format: int64 */
+            memoryCeilingBytes: number;
+            memoryMode: string;
+            prefetchNextLesson: boolean;
+            showThinking: boolean;
+            /** Format: int32 */
+            thinkingAllowanceTokens: number;
+            warmOnOpen: boolean;
+        };
+        RuntimeSettings: {
+            coachNotesEnabled: boolean;
+            keepAlive: string;
+            /** Format: int32 */
+            maxConcurrentGenerations: number;
+            /** Format: int64 */
+            memoryCeilingBytes: number;
+            /** @enum {string} */
+            memoryMode: "BALANCED" | "LOW_MEMORY" | "PERFORMANCE";
+            prefetchNextLesson: boolean;
+            showThinking: boolean;
+            /** Format: int32 */
+            thinkingAllowanceTokens: number;
+            /** Format: int32 */
+            version: number;
+            warmOnOpen: boolean;
+        };
+        SettingsWarning: {
+            /** @enum {string} */
+            code: "REINDEX_REQUIRED" | "NON_LOOPBACK_URL" | "HIGH_CONCURRENCY" | "MEMORY_CEILING_EXCEEDED" | "MODEL_ALWAYS_THINKS";
+            message: string;
         };
         SseEmitter: {
             /** Format: int64 */
             timeout?: number;
         };
         SystemInfo: {
-            dataDir?: string;
-            databaseUrlRedacted?: string;
-            javaVersion?: string;
-            networkDestinations?: components["schemas"]["NetworkDestination"][];
-            pgvectorVersion?: string;
-            postgresVersion?: string;
-            telemetry?: boolean;
-            version?: string;
+            dataDir: string;
+            databaseUrlRedacted: string;
+            javaVersion: string;
+            networkDestinations: components["schemas"]["NetworkDestination"][];
+            pgvectorVersion: string | null;
+            postgresVersion: string;
+            telemetry: boolean;
+            version: string;
+        };
+        UpdatedConnectionSettings: {
+            settings: components["schemas"]["ConnectionSettings"];
+            warnings: components["schemas"]["SettingsWarning"][];
+        };
+        UpdatedRoutingSettings: {
+            settings: components["schemas"]["RoutingSettings"];
+            warnings: components["schemas"]["SettingsWarning"][];
+        };
+        UpdatedRuntimeSettings: {
+            settings: components["schemas"]["RuntimeSettings"];
+            warnings: components["schemas"]["SettingsWarning"][];
         };
     };
     responses: never;
@@ -233,6 +694,384 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConnectionSettings"];
+                };
+            };
+        };
+    };
+    updateConnection: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UpdatedConnectionSettings"];
+                };
+            };
+        };
+    };
+    testConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionTestInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConnectionTestResult"];
+                };
+            };
+        };
+    };
+    runHealthCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["HealthCheckInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HealthReport"];
+                };
+            };
+        };
+    };
+    listModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelInfo"][];
+                };
+            };
+        };
+    };
+    listLoadedModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LoadedModel"][];
+                };
+            };
+        };
+    };
+    refreshModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModelInfo"][];
+                };
+            };
+        };
+    };
+    unloadModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getRouting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoutingSettings"];
+                };
+            };
+        };
+    };
+    updateRouting: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutingInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UpdatedRoutingSettings"];
+                };
+            };
+        };
+    };
+    updateRoute: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string;
+            };
+            path: {
+                taskType: "TUTOR_CHAT" | "EXPLANATION" | "EXPLANATION_DEEP" | "LESSON_GENERATION" | "QUIZ_GENERATION" | "QUIZ_VERIFICATION" | "ANSWER_EVALUATION" | "QUICK_TASK" | "EMBEDDING";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelRouteInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RouteUpdate"];
+                };
+            };
+        };
+    };
+    getRuntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RuntimeSettings"];
+                };
+            };
+        };
+    };
+    updateRuntime: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuntimeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UpdatedRuntimeSettings"];
+                };
+            };
+        };
+    };
+    getAiSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiSettings"];
+                };
+            };
+        };
+    };
+    resetAiSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiSettingsReset"];
+                };
+            };
+        };
+    };
+    getAiStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiStatus"];
+                };
+            };
+        };
+    };
+    cancelGeneration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                generationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listJobs: {
         parameters: {
             query?: {

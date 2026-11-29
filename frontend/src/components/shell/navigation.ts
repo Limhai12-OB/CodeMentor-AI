@@ -16,13 +16,15 @@ export interface NavItem {
 export const PRIMARY_NAV: NavItem[] = [{ label: "Dashboard", href: "/", icon: LayoutDashboard }];
 
 export const SECONDARY_NAV: NavItem[] = [
-  { label: "Settings", href: "/settings/appearance", icon: Settings, matchPrefix: "/settings" },
+  { label: "Settings", href: "/settings/ai", icon: Settings, matchPrefix: "/settings" },
 ];
 
 /** Breadcrumb labels per route segment path. */
 const ROUTE_TITLES: Record<string, string> = {
   "/": "Dashboard",
   "/settings": "Settings",
+  "/settings/ai": "AI & models",
+  "/settings/privacy": "Privacy & data",
   "/settings/appearance": "Appearance",
   "/dev/gallery": "Component gallery",
 };

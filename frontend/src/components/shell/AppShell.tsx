@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { focusPageHeading } from "@/components/common/PageHeader";
+import { NonLoopbackBanner } from "@/features/ai/NonLoopbackBanner";
 import { AppSidebar } from "./AppSidebar";
 import { BackendUnreachableBanner } from "./BackendStatus";
 import { TopBar } from "./TopBar";
@@ -13,13 +14,13 @@ import { TopBar } from "./TopBar";
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const firstRender = useRef(true);
+  // Compare with the previous pathname rather than a "first render" flag: React StrictMode runs
+  // effects twice on mount, which would otherwise steal focus from the skip link on page load.
+  const lastPathname = useRef(pathname);
 
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (lastPathname.current === pathname) return;
+    lastPathname.current = pathname;
     // The new route may stream in a moment after the URL changes: retry for a few frames.
     let frames = 0;
     let handle = 0;
@@ -42,6 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
         <BackendUnreachableBanner />
+        <NonLoopbackBanner />
         <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto focus:outline-none">
           {children}
         </main>

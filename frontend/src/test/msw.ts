@@ -1,6 +1,14 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { API_ORIGIN } from "@/lib/api/client";
+import type {
+  AiStatus,
+  ConnectionSettings,
+  LoadedModel,
+  ModelInfo,
+  RoutingSettings,
+  RuntimeSettings,
+} from "@/features/ai/api";
 import type { SystemInfo } from "@/features/system/useSystemInfo";
 
 /** Test fixture matching the backend contract (backend/openapi.json). Tests only. */
@@ -17,9 +25,130 @@ export const systemInfoFixture: SystemInfo = {
 
 export const apiUrl = (path: string) => `${API_ORIGIN}${path}`;
 
+/* AI fixtures: shapes from backend/openapi.json, values from the development machine's Ollama. */
+
+export const aiStatusFixture: AiStatus = {
+  state: "READY",
+  ollamaReachable: true,
+  ollamaVersion: "0.40.11",
+  baseUrl: "http://localhost:11434",
+  isLoopback: true,
+  missingModels: [],
+  loadedModels: [],
+  checkedAt: "2026-11-29T10:00:00Z",
+};
+
+const route = (
+  taskType: RoutingSettings["routes"][number]["taskType"],
+  label: string,
+  model: string,
+  fallbackModel: string | null,
+  extra: Partial<RoutingSettings["routes"][number]> = {},
+): RoutingSettings["routes"][number] => ({
+  taskType,
+  label,
+  model,
+  fallbackModel,
+  temperature: 0.3,
+  numCtx: 8192,
+  numPredict: 1200,
+  seed: null,
+  think: null,
+  embeddingDim: null,
+  status: "OK",
+  ...extra,
+});
+
+export const routingFixture: RoutingSettings = {
+  version: 3,
+  routes: [
+    route("TUTOR_CHAT", "Tutor chat", "qwen3:4b", "llama3.2:3b"),
+    route("EXPLANATION", "Explanations", "qwen3:4b", "llama3.2:3b"),
+    route("ANSWER_EVALUATION", "Answer evaluation", "qwen2.5:7b", "qwen3:4b"),
+    route("QUICK_TASK", "Quick tasks", "llama3.2:3b", "qwen3:4b"),
+    route("EMBEDDING", "Embeddings", "bge-m3:latest", null, {
+      temperature: null,
+      numCtx: null,
+      numPredict: null,
+      embeddingDim: 1024,
+    }),
+  ],
+};
+
+const model = (
+  name: string,
+  sizeBytes: number,
+  capabilities: string[],
+  thinking: ModelInfo["thinking"],
+  extra: Partial<ModelInfo> = {},
+): ModelInfo => ({
+  name,
+  digest: `sha256:${name}`,
+  sizeBytes,
+  family: name.split(":")[0],
+  parameterSize: "4.0B",
+  quantization: "Q4_K_M",
+  capabilities,
+  contextLength: 40960,
+  embeddingDim: null,
+  thinking,
+  assignedTo: [],
+  estimatedResidentBytesAtDefaultCtx: sizeBytes + 1_600_000_000,
+  ...extra,
+});
+
+export const modelsFixture: ModelInfo[] = [
+  model("qwen3:4b", 2_497_293_918, ["completion", "tools", "thinking"], "ALWAYS", {
+    assignedTo: ["TUTOR_CHAT", "EXPLANATION"],
+  }),
+  model("qwen2.5:7b", 4_683_087_332, ["completion", "tools"], "NONE", {
+    assignedTo: ["ANSWER_EVALUATION"],
+  }),
+  model("llama3.2:3b", 2_019_393_189, ["completion", "tools"], "NONE"),
+  model("bge-m3:latest", 1_157_672_605, ["embedding"], "NONE", {
+    embeddingDim: 1024,
+    contextLength: 8192,
+    assignedTo: ["EMBEDDING"],
+  }),
+];
+
+export const connectionFixture: ConnectionSettings = {
+  version: 1,
+  baseUrl: "http://localhost:11434",
+  isLoopback: true,
+};
+
+export const runtimeFixture: RuntimeSettings = {
+  version: 1,
+  memoryMode: "BALANCED",
+  keepAlive: "5m",
+  memoryCeilingBytes: 8_053_063_680,
+  maxConcurrentGenerations: 1,
+  thinkingAllowanceTokens: 1024,
+  warmOnOpen: true,
+  prefetchNextLesson: true,
+  showThinking: false,
+  coachNotesEnabled: false,
+};
+
+export const loadedFixture: LoadedModel[] = [];
+
 export const handlers = [
   http.get(apiUrl("/api/v1/system/info"), () => HttpResponse.json(systemInfoFixture)),
+  http.get(apiUrl("/api/v1/ai/status"), () => HttpResponse.json(aiStatusFixture)),
+  http.get(apiUrl("/api/v1/ai/routing"), () => HttpResponse.json(routingFixture)),
+  http.get(apiUrl("/api/v1/ai/models"), () => HttpResponse.json(modelsFixture)),
+  http.get(apiUrl("/api/v1/ai/models/loaded"), () => HttpResponse.json(loadedFixture)),
+  http.get(apiUrl("/api/v1/ai/connection"), () => HttpResponse.json(connectionFixture)),
+  http.get(apiUrl("/api/v1/ai/runtime"), () => HttpResponse.json(runtimeFixture)),
 ];
+
+/** A Problem Details response as the backend sends it. */
+export const problem = (status: number, code: string, detail: string, hint?: string) =>
+  HttpResponse.json(
+    { status, code, detail, hint, correlationId: "test-correlation", retryable: status >= 500 },
+    { status },
+  );
 
 export const server = setupServer(...handlers);
 

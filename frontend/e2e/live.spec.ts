@@ -4,7 +4,7 @@ import { expectAccessible } from "./fixtures";
 /**
  * Live smoke test against a running stack (no mocks): frontend on CODEMENTOR_LIVE_URL talking to
  * the real backend and database. Skipped unless CODEMENTOR_LIVE_URL is set, e.g.
- *   CODEMENTOR_LIVE_URL=http://127.0.0.1:3000 pnpm exec playwright test e2e/live.spec.ts --project=desktop-1280
+ *   PLAYWRIGHT_PORT=3000 CODEMENTOR_LIVE_URL=http://127.0.0.1:3000 pnpm exec playwright test e2e/live.spec.ts --project=desktop-1280
  */
 const liveUrl = process.env.CODEMENTOR_LIVE_URL;
 
@@ -23,6 +23,21 @@ test.describe("live stack", () => {
     const hosts = new Set(requests);
     const allowed = new Set([new URL(liveUrl!).host, "localhost:8080", "127.0.0.1:8080"]);
     expect([...hosts].filter((h) => !allowed.has(h))).toEqual([]);
+    await expectAccessible(page);
+  });
+
+  test("AI settings show the real local Ollama and its models", async ({ page }) => {
+    await page.goto("/settings/ai");
+    await expect(page.getByRole("button", { name: /AI ready/ })).toBeVisible({ timeout: 15_000 });
+    const models = page.getByRole("region", { name: "Installed models" });
+    await expect(models.getByText("bge-m3:latest")).toBeVisible();
+    await expect(models.getByText("embedding · 1024 dims")).toBeVisible();
+    await expect(page.getByLabel("Model for Embeddings")).toHaveValue("bge-m3:latest");
+    await page
+      .getByRole("region", { name: "Ollama connection" })
+      .getByRole("button", { name: "Test connection" })
+      .click();
+    await expect(page.getByText(/Connected · Ollama \d/)).toBeVisible();
     await expectAccessible(page);
   });
 });

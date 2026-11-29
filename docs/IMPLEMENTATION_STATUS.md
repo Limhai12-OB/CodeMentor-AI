@@ -46,6 +46,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | Frontend `pnpm lint && pnpm typecheck && pnpm test` | 71 tests (components, hooks, API client, SSE parser, token contrast, axe). Passing |
 | Frontend `pnpm test:e2e` | 23 Playwright tests at 1280×720, 1024×768, 768×1024 incl. axe WCAG 2.1 AA scans with real colour contrast. Passing (4 screenshot-only cases skipped by design at non-target sizes) |
 | Live smoke test | Production frontend + real backend + Compose DB in Chromium. Passing (only local hosts contacted) |
+| Full Docker stack (`docker compose --profile app up`) | db + backend + frontend healthy on 127.0.0.1. Live browser smoke test passing |
 | `pnpm audit --prod --audit-level high` | No known vulnerabilities |
 
 ## Known limitations / open items

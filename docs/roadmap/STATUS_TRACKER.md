@@ -286,6 +286,11 @@ Known defects and follow-ups discovered during implementation (severity: high / 
 | 1 | 2026-11-29 | Repo | high | GitHub `origin/main` was force-pushed by a third party (commit 8844970: hidden auto-run `.vscode/tasks.json` executing an obfuscated "font" file, `.env` rule removed from `.gitignore`). Never checked out or executed locally. Local work is committed but **not pushed** until the owner secures the account and approves restoring `main` | Open (owner action) |
 | 2 | 2026-11-29 | P1-17 | low | On first page load React StrictMode's double effect moved focus to the page heading, so the first Tab skipped the skip link. Fixed in P2 (compare previous pathname) | Fixed |
 | 3 | 2026-11-29 | P2-09 | low | "Embedding yields to interactive generation" (MODEL_ROUTING §8) has no producer yet; implemented with the indexing pipeline (P4) | Deferred to P4 |
+| 5 | 2026-11-29 | QA | medium | QA-001: connection test reports a non-Ollama server as `MODEL_NOT_INSTALLED` (docs/qa/QA_REPORT.md) | Open |
+| 6 | 2026-11-29 | QA | medium | QA-002: per-task routing PUT clears omitted options (removes `num_predict` cap) | Open |
+| 7 | 2026-11-29 | QA | low | QA-003: health check reports OK when qwen3:4b produced no answer token | Open |
+| 8 | 2026-11-29 | QA | low | QA-004: Tomcat-level 400s are HTML, not Problem Details | Open |
+| 9 | 2026-11-29 | QA | low | QA-005: Ollama response sizes not bounded | Open |
 | 4 | 2026-11-29 | P2-16 | low | Privacy page items "clear caches" and "per-project data size" need projects/caches (P3/P4); not shown as placeholders | Deferred to P3/P4 |
 
 ## 5. Gate log

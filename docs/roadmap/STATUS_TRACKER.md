@@ -14,15 +14,15 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P1 | Application foundation | 22 | 22 | ✅ Done | G1 | ✅ 2026-11-29 (owner asked to implement the next milestone) |
 | P2 | Ollama integration | 16 | 16 | ✅ Implemented, awaiting review | G2a, G2 | Pending (owner proceeded to P3 without a recorded G2 decision) |
 | P3 | Project import | 18 | 18 | ✅ Done | G3 | ✅ 2026-11-29 (owner: "approved, proceed to Phase 4") |
-| P4 | Repository intelligence | 34 | 34 | ✅ Implemented, awaiting G4 review (P4-33 not needed) | G4a, G4 | G4a ✅ 2026-11-29: GO (Tree-sitter, with the spike's 5 conditions); P4-33 fallback dropped |
-| P5 | Learning path | 14 | 0 | ⬜ Not started | G5 | — |
+| P4 | Repository intelligence | 34 | 34 | ✅ Done (P4-33 not needed) | G4a, G4 | G4a ✅ 2026-11-29: GO (Tree-sitter, with the spike's 5 conditions); P4-33 fallback dropped · G4 ✅ 2026-11-30 (owner: "next") |
+| P5 | Learning path | 14 | 7 | 🔵 In progress (backend done) | G5 | — |
 | P6 | Code Deep Dive | 18 | 0 | ⬜ Not started | G6 (v0.1.0-alpha) | — |
 | P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
 | P8 | Practice Lab | 17 | 0 | ⬜ Not started | G8 (v0.2.0-beta) | — |
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 96 / 183 tasks done (P4-33 dropped as not needed).
+**Overall:** 103 / 183 tasks done (P4-33 dropped as not needed).
 
 ## 2. Pending owner decisions
 
@@ -165,14 +165,14 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 
 | ID | Task | Size | Status | Date | Commit | Notes |
 |---|---|---|---|---|---|---|
-| P5-01 | Flyway `V060` (path part): learner_profile/familiarity, concept_candidate(+anchor), l… | M | ⬜ | | | |
-| P5-02 | `grounding` module: `ContextAssembler` (facts, evidence blocks, escaping, budgets), ``… | L | ⬜ | | | |
-| P5-03 | Concept catalogue (YAML) + `ConceptRule` engine + candidates/anchors (Java rules. JS/… | M | ⬜ | | | |
+| P5-01 | Flyway `V060` (path part): learner_profile/familiarity, concept_candidate(+anchor), l… | M | ✅ | 2026-11-30 | phase-5a commit | V060 (learner_profile/familiarity, concept_candidate(+anchor), learning_path with partial unique ACTIVE, module, topic, topic_concept, topic_prerequisite + same-path trigger, topic_anchor) + V061 topic_progress |
+| P5-02 | `grounding` module: `ContextAssembler` (facts, evidence blocks, escaping, budgets), ``… | L | ✅ | 2026-11-30 | phase-5a commit | grounding module: PromptText (block escaping, control tokens, injection heuristic), EvidenceBlock (real line numbers, masked text, sensitive fail-closed), TokenBudget, priority packing, AnchorValidator. GroundingTest |
+| P5-03 | Concept catalogue (YAML) + `ConceptRule` engine + candidates/anchors (Java rules. JS/… | M | ✅ | 2026-11-30 | phase-5a commit | concepts/catalogue.yaml (concepts-1: 29 rules Java + JS/TS + foundational) + CandidateBuilder (deterministic, ≤5 ranked anchors A1…). Fixture candidates verified for spring-petshop, next-blog, express-todo |
 | P5-04 | Learner profile API + onboarding form UI | M | ⬜ | | | |
-| P5-05 | Templates `path.outline`, `module.topics` + schemas | S | ⬜ | | | |
-| P5-06 | `GENERATE_PATH` job: outline + per-module calls, semantic validation, DAG repair, cla… | L | ⬜ | | | |
-| P5-07 | Learning path APIs: paths, active, modules, topics, topic detail | M | ⬜ | | | |
-| P5-08 | Topic progress minimal: `PUT /topics/{id}/progress`, status in topic responses | S | ⬜ | | | |
+| P5-05 | Templates `path.outline`, `module.topics` + schemas | S | ✅ | 2026-11-30 | phase-5a commit | prompts path.outline/v1, module.topics/v1 + schemas path-outline / module-topics. LearningTemplatesTest |
+| P5-06 | `GENERATE_PATH` job: outline + per-module calls, semantic validation, DAG repair, cla… | L | ✅ | 2026-11-30 | phase-5a commit | GENERATE_PATH job + PathPlanner (validation, deterministic repair, DAG repair, clamps, personalisation, Foundations module) + anchor validation + atomic activate/archive. PathPlannerTest + LearningIT (AC-LP-01…04, 07, NFR-013) |
+| P5-07 | Learning path APIs: paths, active, modules, topics, topic detail | M | ✅ | 2026-11-30 | phase-5a commit | Path APIs: list, active, path, modules, module, topics (filters), topic detail with prerequisites/requiredBy/anchors (re-linked by name), recommended next |
+| P5-08 | Topic progress minimal: `PUT /topics/{id}/progress`, status in topic responses | S | ✅ | 2026-11-30 | phase-5a commit | PUT /topics/{id}/progress upsert (no duplicate rows), status in topic responses; archived paths read-only. Lives in learning until the progress module exists (acyclic deps) |
 | P5-09 | Learning Map UI (S4): lanes, nodes, prerequisite highlighting, details panel, recomme… | L | ⬜ | | | |
 | P5-10 | Conditional (FR-157 approved): global `/learning-paths` index | S | ⬜ | | | |
 | P5-11 | Path history (archived, read-only) UI | S | ⬜ | | | |

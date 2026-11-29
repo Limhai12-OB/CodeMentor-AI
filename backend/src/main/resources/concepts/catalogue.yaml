@@ -1,0 +1,209 @@
+# Concept catalogue (LESSON_GENERATION.md §2, FR-052): analysis facts → concepts. Deterministic.
+# Matchers (any of them matches; each yields the symbols used as anchors):
+#   role: symbol roles · annotation: annotation names · relation: relation kind (from-symbols)
+#   hook: hooks used (USES_HOOK target name) · kind: symbol kinds · modifier: symbol modifiers
+#   signature: regex over the signature · routeFramework: route handlers · fileRole: file role
+#   declaredType: declared/return type names · language: restrict to a language
+# difficulty: prior (BEGINNER | INTERMEDIATE | ADVANCED); technology: shown in personalisation
+# (a "comfortable" rating marks the topic optional, FR-057).
+version: concepts-1
+concepts:
+  # ---- Spring / Java
+  - key: spring.boot.app
+    label: Spring Boot application startup
+    difficulty: BEGINNER
+    technology: Spring Boot
+    prerequisites: [java.basics]
+    match: { role: [SPRING_BOOT_APP] }
+  - key: spring.di.constructor
+    label: Dependency injection
+    difficulty: BEGINNER
+    technology: Spring Boot
+    prerequisites: [java.basics]
+    match: { relation: [INJECTS], language: [java] }
+  - key: spring.rest.controller
+    label: REST controllers & routing
+    difficulty: BEGINNER
+    technology: Spring Boot
+    prerequisites: [http.basics]
+    match: { role: [REST_CONTROLLER, CONTROLLER] }
+  - key: spring.service
+    label: Service layer
+    difficulty: BEGINNER
+    technology: Spring Boot
+    prerequisites: [spring.di.constructor]
+    match: { role: [SPRING_SERVICE] }
+  - key: jpa.entity
+    label: ORM entity mapping
+    difficulty: BEGINNER
+    technology: Spring Data JPA
+    prerequisites: [java.basics]
+    match: { role: [ENTITY, EMBEDDABLE], language: [java] }
+  - key: jpa.relationship
+    label: Entity relationships
+    difficulty: INTERMEDIATE
+    technology: Spring Data JPA
+    prerequisites: [jpa.entity]
+    match: { annotation: [OneToMany, ManyToOne, ManyToMany, OneToOne] }
+  - key: spring.data.repository
+    label: Spring Data repositories
+    difficulty: BEGINNER
+    technology: Spring Data JPA
+    prerequisites: [jpa.entity]
+    match: { role: [SPRING_DATA_REPOSITORY] }
+  - key: spring.tx
+    label: Transactions
+    difficulty: INTERMEDIATE
+    technology: Spring Boot
+    prerequisites: [spring.data.repository]
+    match: { role: [TRANSACTIONAL] }
+  - key: spring.validation
+    label: Input validation
+    difficulty: INTERMEDIATE
+    technology: Bean Validation
+    prerequisites: [spring.rest.controller]
+    match: { annotation: [Valid, Validated, NotBlank, NotNull, NotEmpty, Size, Email, Min, Max, Pattern] }
+  - key: spring.exception-handling
+    label: Error handling in web APIs
+    difficulty: INTERMEDIATE
+    technology: Spring Boot
+    prerequisites: [spring.rest.controller]
+    match: { role: [CONTROLLER_ADVICE], annotation: [ExceptionHandler] }
+  - key: spring.configuration
+    label: Configuration classes & beans
+    difficulty: INTERMEDIATE
+    technology: Spring Boot
+    prerequisites: [spring.di.constructor]
+    match: { role: [SPRING_CONFIGURATION, BEAN] }
+  - key: spring.security.filterchain
+    label: Security filter chain
+    difficulty: ADVANCED
+    technology: Spring Security
+    prerequisites: [spring.configuration, http.basics]
+    match: { declaredType: [SecurityFilterChain] }
+  - key: java.records
+    label: Java records
+    difficulty: BEGINNER
+    technology: Java
+    prerequisites: [java.basics]
+    match: { kind: [RECORD] }
+  # ---- JavaScript / TypeScript
+  - key: js.modules
+    label: JavaScript modules (import/export, require)
+    difficulty: BEGINNER
+    technology: JavaScript
+    prerequisites: [js.basics]
+    match: { kind: [MODULE], language: [javascript, typescript] }
+    anchorKinds: [FUNCTION, COMPONENT, CLASS]
+  - key: js.async
+    label: Asynchronous programming (async/await)
+    difficulty: INTERMEDIATE
+    technology: JavaScript
+    prerequisites: [js.basics]
+    match: { modifier: [async], language: [javascript, typescript] }
+  - key: ts.types
+    label: Static typing with TypeScript
+    difficulty: BEGINNER
+    technology: TypeScript
+    prerequisites: [js.basics]
+    match: { kind: [INTERFACE, TYPE_ALIAS], language: [typescript] }
+  - key: react.component
+    label: React components & props
+    difficulty: BEGINNER
+    technology: React
+    prerequisites: [js.basics]
+    match: { role: [REACT_COMPONENT] }
+  - key: react.state
+    label: Component state
+    difficulty: BEGINNER
+    technology: React
+    prerequisites: [react.component]
+    match: { hook: [useState, useReducer] }
+  - key: react.effect
+    label: Side effects in React
+    difficulty: INTERMEDIATE
+    technology: React
+    prerequisites: [react.state]
+    match: { hook: [useEffect, useLayoutEffect] }
+  - key: react.custom-hooks
+    label: Custom hooks
+    difficulty: INTERMEDIATE
+    technology: React
+    prerequisites: [react.state]
+    match: { role: [HOOK] }
+  - key: next.app-router
+    label: File-based routing (App Router)
+    difficulty: BEGINNER
+    technology: Next.js
+    prerequisites: [react.component]
+    match: { role: [NEXT_PAGE, NEXT_LAYOUT] }
+  - key: next.route-handlers
+    label: API route handlers
+    difficulty: INTERMEDIATE
+    technology: Next.js
+    prerequisites: [next.app-router, http.basics]
+    match: { role: [NEXT_ROUTE_HANDLER] }
+  - key: next.server-client
+    label: Server vs client components
+    difficulty: INTERMEDIATE
+    technology: Next.js
+    prerequisites: [next.app-router]
+    match: { role: [USE_CLIENT, USE_SERVER] }
+    anchorKinds: [COMPONENT, FUNCTION]
+  - key: express.routing
+    label: Express routing
+    difficulty: BEGINNER
+    technology: Express
+    prerequisites: [http.basics]
+    match: { routeFramework: [EXPRESS] }
+  - key: express.middleware
+    label: Middleware pipeline
+    difficulty: INTERMEDIATE
+    technology: Express
+    prerequisites: [express.routing]
+    match: { signature: ["\\(req, res, next\\)"] }
+  - key: nest.controller
+    label: NestJS controllers & decorators
+    difficulty: BEGINNER
+    technology: NestJS
+    prerequisites: [ts.types, http.basics]
+    match: { role: [NEST_CONTROLLER] }
+  - key: nest.di
+    label: NestJS providers & dependency injection
+    difficulty: INTERMEDIATE
+    technology: NestJS
+    prerequisites: [nest.controller]
+    match: { role: [NEST_SERVICE] }
+  - key: nest.modules
+    label: NestJS modules
+    difficulty: INTERMEDIATE
+    technology: NestJS
+    prerequisites: [nest.di]
+    match: { role: [NEST_MODULE] }
+  # ---- Cross-cutting
+  - key: test.unit
+    label: Unit testing
+    difficulty: BEGINNER
+    technology: Testing
+    prerequisites: []
+    match: { fileRole: [TEST] }
+    anchorKinds: [CLASS, METHOD, FUNCTION, MODULE]
+
+# Foundational concepts: added for Beginner learners when the language is detected (FR-057). They
+# have no rule; they become "General concept" topics unless a catalogue concept anchors them.
+foundational:
+  - key: java.basics
+    label: Java classes & objects
+    difficulty: BEGINNER
+    technology: Java
+    whenLanguage: java
+  - key: js.basics
+    label: JavaScript functions & values
+    difficulty: BEGINNER
+    technology: JavaScript
+    whenLanguage: javascript
+  - key: http.basics
+    label: HTTP requests & responses
+    difficulty: BEGINNER
+    technology: Web
+    whenAnyConcept: [spring.rest.controller, express.routing, next.route-handlers, nest.controller]

@@ -38,7 +38,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class JsTsAnalyzer implements LanguageAnalyzer {
 
-  public static final String VERSION = "jsts-1";
+  public static final String VERSION = "jsts-2";
 
   /** Below the registry's 5 s guard, so the native parse stops itself (spike condition 3). */
   static final long PARSE_BUDGET_NANOS = Analyzers.TIMEOUT.toNanos() - 500_000_000L;
@@ -161,6 +161,8 @@ public class JsTsAnalyzer implements LanguageAnalyzer {
         statement(top.get(i), i > 0 ? top.get(i - 1) : null, moduleId, false);
       markExports();
       nextRoutes();
+      if ("use client".equals(facts.get("directive"))) moduleRoles.add("USE_CLIENT");
+      if ("use server".equals(facts.get("directive"))) moduleRoles.add("USE_SERVER");
       if (!moduleRoles.isEmpty()) {
         SymbolDecl m = symbols.get(0);
         symbols.set(0, withRoles(m, new ArrayList<>(moduleRoles)));

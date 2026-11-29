@@ -407,6 +407,21 @@
         "required" : [ "ecosystem", "line", "manifestFileId", "manifestPath", "name", "scope", "version" ],
         "type" : "object"
       },
+      "Familiarity" : {
+        "properties" : {
+          "rating" : {
+            "pattern" : "NONE|BASIC|COMFORTABLE",
+            "type" : "string"
+          },
+          "technology" : {
+            "maxLength" : 100,
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "rating", "technology" ],
+        "type" : "object"
+      },
       "FileContent" : {
         "properties" : {
           "binary" : {
@@ -562,6 +577,14 @@
           }
         },
         "required" : [ "fileId", "loc", "path" ],
+        "type" : "object"
+      },
+      "GeneratePathInput" : {
+        "properties" : {
+          "replaceActive" : {
+            "type" : "boolean"
+          }
+        },
         "type" : "object"
       },
       "GithubImportInput" : {
@@ -920,6 +943,176 @@
         "required" : [ "counters", "createdAt", "elapsedMs", "error", "etaMs", "id", "message", "progress", "projectId", "resultRef", "resumable", "stage", "status", "type", "updatedAt" ],
         "type" : "object"
       },
+      "LearnerProfile" : {
+        "properties" : {
+          "detectedTechnologies" : {
+            "description" : "Read-only: technologies detected by analysis",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "familiarity" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Familiarity"
+            },
+            "type" : "array"
+          },
+          "focusPaths" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "goal" : {
+            "type" : [ "string", "null" ]
+          },
+          "level" : {
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "ADVANCED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "detectedTechnologies", "familiarity", "focusPaths", "goal", "level" ],
+        "type" : "object"
+      },
+      "LearnerProfileInput" : {
+        "properties" : {
+          "familiarity" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Familiarity"
+            },
+            "maxItems" : 30,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "focusPaths" : {
+            "items" : {
+              "maxLength" : 300,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "goal" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "level" : {
+            "pattern" : "BEGINNER|INTERMEDIATE|ADVANCED",
+            "type" : "string"
+          }
+        },
+        "required" : [ "level" ],
+        "type" : "object"
+      },
+      "LearningPathDetail" : {
+        "properties" : {
+          "activatedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "archivedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "completedTopics" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "estMinutesRemaining" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "goal" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "model" : {
+            "type" : [ "string", "null" ]
+          },
+          "moduleCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "modules" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ModuleView"
+            },
+            "type" : "array"
+          },
+          "recommendedTopicId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "topicCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "activatedAt", "archivedAt", "completedTopics", "createdAt", "estMinutesRemaining", "goal", "id", "model", "moduleCount", "modules", "recommendedTopicId", "status", "topicCount" ],
+        "type" : "object"
+      },
+      "LearningPathSummary" : {
+        "properties" : {
+          "activatedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "archivedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "completedTopics" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "generationJobId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "goal" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "model" : {
+            "type" : [ "string", "null" ]
+          },
+          "moduleCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "GENERATING", "ACTIVE", "ARCHIVED", "FAILED" ],
+            "type" : "string"
+          },
+          "topicCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "activatedAt", "archivedAt", "completedTopics", "createdAt", "generationJobId", "goal", "id", "model", "moduleCount", "status", "topicCount" ],
+        "type" : "object"
+      },
       "LoadedModel" : {
         "properties" : {
           "contextLength" : {
@@ -1252,6 +1445,53 @@
         "required" : [ "centrality", "fanIn", "fanOut", "fileCount", "id", "key", "label", "layer", "loc" ],
         "type" : "object"
       },
+      "ModuleProgress" : {
+        "properties" : {
+          "completed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "completed", "total" ],
+        "type" : "object"
+      },
+      "ModuleView" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "pathId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "progress" : {
+            "$ref" : "#/components/schemas/ModuleProgress"
+          },
+          "summary" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "topics" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TopicSummary"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "id", "pathId", "position", "progress", "summary", "title", "topics" ],
+        "type" : "object"
+      },
       "NetworkDestination" : {
         "properties" : {
           "host" : {
@@ -1401,6 +1641,19 @@
           }
         },
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
+        "type" : "object"
+      },
+      "PathGenerationStarted" : {
+        "properties" : {
+          "job" : {
+            "$ref" : "#/components/schemas/JobRef"
+          },
+          "pathId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "job", "pathId" ],
         "type" : "object"
       },
       "ProcessingDiagnostic" : {
@@ -2524,6 +2777,245 @@
         "required" : [ "category", "confidence", "evidence", "name", "version" ],
         "type" : "object"
       },
+      "TopicAnchorView" : {
+        "properties" : {
+          "endLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "startLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "symbol" : {
+            "type" : [ "string", "null" ]
+          },
+          "valid" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "endLine", "fileId", "note", "path", "startLine", "symbol", "valid" ],
+        "type" : "object"
+      },
+      "TopicLessonState" : {
+        "properties" : {
+          "exists" : {
+            "type" : "boolean"
+          },
+          "stale" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "exists", "stale", "version" ],
+        "type" : "object"
+      },
+      "TopicPracticeState" : {
+        "properties" : {
+          "bestBand" : {
+            "type" : [ "string", "null" ]
+          },
+          "quizzes" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "bestBand", "quizzes" ],
+        "type" : "object"
+      },
+      "TopicProgressInput" : {
+        "properties" : {
+          "status" : {
+            "pattern" : "NOT_STARTED|IN_PROGRESS|COMPLETED|SKIPPED",
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ],
+        "type" : "object"
+      },
+      "TopicProgressView" : {
+        "properties" : {
+          "completedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "firstOpenedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "source" : {
+            "enum" : [ "AUTO", "MANUAL" ],
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "completedAt", "firstOpenedAt", "source", "status", "topicId", "updatedAt" ],
+        "type" : "object"
+      },
+      "TopicSummary" : {
+        "properties" : {
+          "difficulty" : {
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "ADVANCED" ],
+            "type" : "string"
+          },
+          "estMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "generalConcept" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "moduleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "optional" : {
+            "type" : "boolean"
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "prerequisiteIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "prerequisitesMet" : {
+            "type" : "boolean"
+          },
+          "recommended" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "enum" : [ "NOT_STARTED", "IN_PROGRESS", "COMPLETED", "SKIPPED" ],
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "difficulty", "estMinutes", "generalConcept", "id", "moduleId", "optional", "position", "prerequisiteIds", "prerequisitesMet", "recommended", "status", "title" ],
+        "type" : "object"
+      },
+      "TopicView" : {
+        "properties" : {
+          "anchors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TopicAnchorView"
+            },
+            "type" : "array"
+          },
+          "concepts" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "estMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "generalConcept" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lesson" : {
+            "$ref" : "#/components/schemas/TopicLessonState"
+          },
+          "moduleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "objectives" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "optional" : {
+            "type" : "boolean"
+          },
+          "pathId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "practice" : {
+            "$ref" : "#/components/schemas/TopicPracticeState"
+          },
+          "prerequisites" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TopicSummary"
+            },
+            "type" : "array"
+          },
+          "prerequisitesMet" : {
+            "type" : "boolean"
+          },
+          "readOnly" : {
+            "type" : "boolean"
+          },
+          "recommended" : {
+            "type" : "boolean"
+          },
+          "requiredBy" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TopicSummary"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "anchors", "concepts", "description", "difficulty", "estMinutes", "generalConcept", "id", "lesson", "moduleId", "objectives", "optional", "pathId", "position", "practice", "prerequisites", "prerequisitesMet", "readOnly", "recommended", "requiredBy", "status", "title" ],
+        "type" : "object"
+      },
       "TreeNode" : {
         "properties" : {
           "childCount" : {
@@ -3442,6 +3934,148 @@
         "tags" : [ "Jobs" ]
       }
     },
+    "/api/v1/learning-paths/{pathId}" : {
+      "get" : {
+        "operationId" : "path",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pathId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LearningPathDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A learning path (archived paths are read-only)",
+        "tags" : [ "Learning" ]
+      }
+    },
+    "/api/v1/learning-paths/{pathId}/modules" : {
+      "get" : {
+        "operationId" : "modules_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pathId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModuleView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Modules of a learning path",
+        "tags" : [ "Learning" ]
+      }
+    },
+    "/api/v1/learning-paths/{pathId}/topics" : {
+      "get" : {
+        "operationId" : "topics",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "pathId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "moduleId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "pattern" : "NOT_STARTED|IN_PROGRESS|COMPLETED|SKIPPED",
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "difficulty",
+          "required" : false,
+          "schema" : {
+            "pattern" : "BEGINNER|INTERMEDIATE|ADVANCED",
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TopicSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Topics of a learning path in path order",
+        "tags" : [ "Learning" ]
+      }
+    },
+    "/api/v1/modules/{moduleId}" : {
+      "get" : {
+        "operationId" : "module",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "moduleId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ModuleView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One module with its topics",
+        "tags" : [ "Learning" ]
+      }
+    },
     "/api/v1/projects" : {
       "get" : {
         "operationId" : "listProjects",
@@ -4080,6 +4714,172 @@
         "tags" : [ "Files" ]
       }
     },
+    "/api/v1/projects/{projectId}/learner-profile" : {
+      "get" : {
+        "operationId" : "profile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LearnerProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The learner profile for this project (defaults if not set yet)",
+        "tags" : [ "Learning" ]
+      },
+      "put" : {
+        "operationId" : "saveProfile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LearnerProfileInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LearnerProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Save the learner profile (onboarding)",
+        "tags" : [ "Learning" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/learning-paths" : {
+      "get" : {
+        "operationId" : "paths",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "pattern" : "GENERATING|ACTIVE|ARCHIVED|FAILED",
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LearningPathSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Learning paths of this project (newest first)",
+        "tags" : [ "Learning" ]
+      },
+      "post" : {
+        "operationId" : "generate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GeneratePathInput"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PathGenerationStarted"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Generate a learning path (confirmation required to replace the active one)",
+        "tags" : [ "Learning" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/learning-paths/active" : {
+      "get" : {
+        "operationId" : "active",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LearningPathDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The active learning path with its modules and topics",
+        "tags" : [ "Learning" ]
+      }
+    },
     "/api/v1/projects/{projectId}/modules" : {
       "get" : {
         "operationId" : "modules",
@@ -4607,6 +5407,72 @@
         },
         "summary" : "Version, data location, database and privacy facts",
         "tags" : [ "System" ]
+      }
+    },
+    "/api/v1/topics/{topicId}" : {
+      "get" : {
+        "operationId" : "topic",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TopicView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A topic with objectives, prerequisites and anchors",
+        "tags" : [ "Learning" ]
+      }
+    },
+    "/api/v1/topics/{topicId}/progress" : {
+      "put" : {
+        "operationId" : "progress",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TopicProgressInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TopicProgressView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Set a topic's status (manual)",
+        "tags" : [ "Learning" ]
       }
     }
   }

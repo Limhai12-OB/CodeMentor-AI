@@ -16,7 +16,7 @@ MODULE next-blog/src/app/api/posts/route @1-14 synthetic
 MODULE next-blog/src/app/blog/[slug]/page @1-19 synthetic
 MODULE next-blog/src/app/layout @1-12 synthetic
 MODULE next-blog/src/app/page @1-15 synthetic
-MODULE next-blog/src/components/LikeButton @1-13 synthetic
+MODULE next-blog/src/components/LikeButton @1-13 [USE_CLIENT] synthetic
 MODULE next-blog/src/components/PostCard @1-15 synthetic
 MODULE next-blog/src/hooks/useLikes @1-19 synthetic
 MODULE next-blog/src/lib/db @1-27 synthetic

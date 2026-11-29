@@ -1,0 +1,51 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, type ReactNode } from "react";
+import { focusPageHeading } from "@/components/common/PageHeader";
+import { AppSidebar } from "./AppSidebar";
+import { BackendUnreachableBanner } from "./BackendStatus";
+import { TopBar } from "./TopBar";
+
+/**
+ * Application frame (FRONTEND_ARCHITECTURE.md §3): skip link, sidebar, top bar, global banners and
+ * the main region. After client-side navigation, focus moves to the page heading.
+ */
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    // The new route may stream in a moment after the URL changes: retry for a few frames.
+    let frames = 0;
+    let handle = 0;
+    const tryFocus = () => {
+      if (!focusPageHeading() && frames++ < 30) handle = requestAnimationFrame(tryFocus);
+    };
+    handle = requestAnimationFrame(tryFocus);
+    return () => cancelAnimationFrame(handle);
+  }, [pathname]);
+
+  return (
+    <div className="flex h-dvh overflow-hidden">
+      <a
+        href="#main-content"
+        className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Skip to main content
+      </a>
+      <AppSidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar />
+        <BackendUnreachableBanner />
+        <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto focus:outline-none">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,52 @@
+import { LayoutDashboard, Settings, type LucideIcon } from "lucide-react";
+
+export interface NavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  /** Pathname prefix that marks this item active (defaults to exact `href`). */
+  matchPrefix?: string;
+}
+
+/**
+ * Primary navigation (UX_SPECIFICATION.md §3). Only sections that are implemented appear here; the
+ * remaining global sections (My Projects, Learning Paths, Lessons, Practice Lab, Progress) are
+ * added by the phases that build them, never as placeholders (MVP_SCOPE §1.4).
+ */
+export const PRIMARY_NAV: NavItem[] = [{ label: "Dashboard", href: "/", icon: LayoutDashboard }];
+
+export const SECONDARY_NAV: NavItem[] = [
+  { label: "Settings", href: "/settings/appearance", icon: Settings, matchPrefix: "/settings" },
+];
+
+/** Breadcrumb labels per route segment path. */
+const ROUTE_TITLES: Record<string, string> = {
+  "/": "Dashboard",
+  "/settings": "Settings",
+  "/settings/appearance": "Appearance",
+  "/dev/gallery": "Component gallery",
+};
+
+export interface Crumb {
+  label: string;
+  href: string;
+}
+
+export function breadcrumbsFor(pathname: string): Crumb[] {
+  if (pathname === "/") return [{ label: "Dashboard", href: "/" }];
+  const segments = pathname.split("/").filter(Boolean);
+  const crumbs: Crumb[] = [];
+  let path = "";
+  for (const segment of segments) {
+    path += `/${segment}`;
+    const label = ROUTE_TITLES[path];
+    if (label) crumbs.push({ label, href: path });
+  }
+  return crumbs;
+}
+
+export function isActive(item: NavItem, pathname: string): boolean {
+  if (item.matchPrefix)
+    return pathname === item.matchPrefix || pathname.startsWith(item.matchPrefix + "/");
+  return pathname === item.href;
+}

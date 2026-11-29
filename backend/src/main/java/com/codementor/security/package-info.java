@@ -1,6 +1,7 @@
 /**
  * Security: local-exposure protections (loopback, Host allow-list, CORS, client header), security
- * headers and log masking (SECURITY_ARCHITECTURE.md §8). Secret scanning arrives in Phase 3.
+ * headers, log masking (§8) and secret scanning of imported files ({@link
+ * com.codementor.security.SecretScanner}, §6).
  */
 @ApplicationModule(displayName = "Security", allowedDependencies = "shared")
 package com.codementor.security;

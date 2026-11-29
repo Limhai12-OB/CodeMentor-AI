@@ -48,6 +48,24 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     return ResponseEntity.status(ex.code().status()).body(body);
   }
 
+  /**
+   * Upload over the multipart limit (configured from {@code codementor.import.max-upload-bytes}).
+   */
+  @Override
+  protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+      org.springframework.web.multipart.MaxUploadSizeExceededException ex,
+      org.springframework.http.HttpHeaders headers,
+      org.springframework.http.HttpStatusCode status,
+      org.springframework.web.context.request.WebRequest request) {
+    ProblemDetail body =
+        ProblemResponses.problem(
+            ErrorCode.IMPORT_TOO_LARGE,
+            "The archive is larger than the upload limit.",
+            "Remove build output, dependencies (node_modules, target) and large assets, then try again.",
+            java.util.Map.of());
+    return ResponseEntity.status(ErrorCode.IMPORT_TOO_LARGE.status()).body(body);
+  }
+
   @ExceptionHandler(ConstraintViolationException.class)
   ResponseEntity<ProblemDetail> handleConstraintViolation(
       ConstraintViolationException ex, HttpServletRequest request) {

@@ -68,10 +68,12 @@ class PlatformIT extends AbstractIntegrationTest {
         .doesNotContain("password")
         .doesNotContain("?");
     assertThat((String) body.get("dataDir")).isNotBlank();
-    // FR-140: the only outbound destination so far is the configured Ollama address.
+    // FR-140: outbound destinations are the configured Ollama address and GitHub (import only).
     List<?> destinations = (List<?>) body.get("networkDestinations");
-    assertThat(destinations).hasSize(1);
-    assertThat(((Map<?, ?>) destinations.getFirst()).get("purpose").toString()).contains("Ollama");
+    assertThat(destinations).hasSize(2);
+    assertThat(destinations.stream().map(d -> ((Map<?, ?>) d).get("purpose").toString()))
+        .anyMatch(p -> p.contains("Ollama"))
+        .anyMatch(p -> p.contains("GitHub"));
   }
 
   @Test

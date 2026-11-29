@@ -25,7 +25,7 @@ class JobRepository {
   private static final TypeReference<Map<String, Object>> OBJECT_MAP = new TypeReference<>() {};
   private static final String COLUMNS =
       "id, project_id, type, status, stage, progress, counters, stage_timings, message,"
-          + " error_code, error_detail, cancel_requested, params, resume_state, result_type,"
+          + " error_code, error_detail, error_hint, cancel_requested, params, resume_state, result_type,"
           + " result_id, created_at, started_at, updated_at, finished_at";
 
   private final JdbcClient jdbc;
@@ -72,7 +72,7 @@ class JobRepository {
     jdbc.sql(
             """
             UPDATE job SET status = 'RUNNING', started_at = COALESCE(started_at, now()),
-              finished_at = NULL, error_code = NULL, error_detail = NULL, updated_at = now()
+              finished_at = NULL, error_code = NULL, error_detail = NULL, error_hint = NULL, updated_at = now()
             WHERE id = :id
             """)
         .param("id", id)
@@ -105,10 +105,10 @@ class JobRepository {
         .update();
   }
 
-  void finish(UUID id, JobStatus status, String errorCode, String errorDetail) {
+  void finish(UUID id, JobStatus status, String errorCode, String errorDetail, String errorHint) {
     jdbc.sql(
             """
-            UPDATE job SET status = :status, error_code = :errorCode, error_detail = :errorDetail,
+            UPDATE job SET status = :status, error_code = :errorCode, error_detail = :errorDetail, error_hint = :errorHint,
               finished_at = now(), updated_at = now()
             WHERE id = :id
             """)
@@ -116,6 +116,7 @@ class JobRepository {
         .param("status", status.name())
         .param("errorCode", errorCode)
         .param("errorDetail", errorDetail)
+        .param("errorHint", errorHint)
         .update();
   }
 
@@ -220,6 +221,7 @@ class JobRepository {
         rs.getString("message"),
         rs.getString("error_code"),
         rs.getString("error_detail"),
+        rs.getString("error_hint"),
         rs.getBoolean("cancel_requested"),
         readObjectMap(rs.getString("params")),
         readObjectMap(rs.getString("resume_state")),

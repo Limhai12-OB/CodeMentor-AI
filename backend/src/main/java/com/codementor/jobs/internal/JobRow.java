@@ -22,6 +22,7 @@ record JobRow(
     String message,
     String errorCode,
     String errorDetail,
+    String errorHint,
     boolean cancelRequested,
     Map<String, Object> params,
     Map<String, Object> resumeState,
@@ -44,6 +45,9 @@ record JobRow(
       error = new LinkedHashMap<>();
       error.put("code", errorCode);
       error.put("detail", errorDetail);
+      if (errorHint != null) {
+        error.put("hint", errorHint);
+      }
     }
     return new JobView(
         id,

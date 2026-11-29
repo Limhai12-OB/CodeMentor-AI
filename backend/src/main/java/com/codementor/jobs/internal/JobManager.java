@@ -143,6 +143,7 @@ class JobManager implements Jobs, DisposableBean {
       JobStatus outcome;
       String errorCode = null;
       String errorDetail = null;
+      String errorHint = null;
       try {
         handler.run(context);
         outcome = JobStatus.SUCCEEDED;
@@ -152,6 +153,7 @@ class JobManager implements Jobs, DisposableBean {
         outcome = JobStatus.FAILED;
         errorCode = e.code().name();
         errorDetail = e.detail();
+        errorHint = e.hint();
         log.warn("Job {} ({}) failed: {}", jobId, row.type(), e.code());
       } catch (Exception e) {
         outcome = JobStatus.FAILED;
@@ -163,7 +165,7 @@ class JobManager implements Jobs, DisposableBean {
                 errorCode, correlationId, "job " + row.type(), e.getClass().getName()));
       }
       context.flush();
-      repository.finish(jobId, outcome, errorCode, errorDetail);
+      repository.finish(jobId, outcome, errorCode, errorDetail, errorHint);
       repository.appendEvent(
           jobId, outcome == JobStatus.FAILED ? "ERROR" : "INFO", null, "Finished: " + outcome);
       broadcaster.publishTerminal(view(require(jobId)));

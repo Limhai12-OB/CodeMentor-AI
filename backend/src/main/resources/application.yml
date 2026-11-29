@@ -35,6 +35,10 @@ server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}
   shutdown: graceful
+  tomcat:
+    # Read (and discard) the rest of an over-limit upload so the client receives the 413 Problem
+    # instead of a reset connection. Above the 200 MB import limit; the server is loopback-only.
+    max-swallow-size: 256MB
   error:
     include-stacktrace: never
     include-message: never
@@ -81,6 +85,27 @@ codementor:
       ANSWER_EVALUATION: 90s
       QUICK_TASK: 30s
   data-dir: ${CODEMENTOR_DATA_DIR:${user.home}/.codementor/data}
+  # Project import limits and filtering (SECURITY_ARCHITECTURE §3, REPOSITORY_PROCESSING §2.4)
+  import:
+    max-upload-bytes: 209715200          # 200 MB archive
+    max-uncompressed-bytes: 1073741824   # 1 GB extracted
+    max-entries: 50000
+    max-compression-ratio: 100
+    ratio-check-after-bytes: 1048576     # ratio rule applies once an entry exceeds 1 MB
+    max-file-bytes: 1048576              # larger text files are listed but not analyzed
+    filter:
+      ignored-directories: [.git, node_modules, target, build, dist, out, .next, coverage, .gradle, .idea, .vscode, __pycache__, vendor, .svn, .hg]
+      ignored-file-patterns: ["*.min.js", "*.min.css", "*.map", "*.class", "*.pyc"]
+      lockfiles: [package-lock.json, pnpm-lock.yaml, yarn.lock, npm-shrinkwrap.json, gradle.lockfile, composer.lock, cargo.lock, poetry.lock]
+      binary-extensions: [png, jpg, jpeg, gif, ico, webp, bmp, avif, pdf, zip, jar, war, ear, class, tar, gz, tgz, bz2, xz, 7z, rar, so, dll, dylib, exe, bin, woff, woff2, ttf, otf, eot, mp3, mp4, wav, webm, mov, sqlite, db, psd]
+      archive-extensions: [zip, jar, war, ear, tar, gz, tgz, bz2, xz, 7z, rar]
+      respect-gitignore: true
+    github:
+      api-base: https://api.github.com
+      download-hosts: [codeload.github.com]
+      connect-timeout: 5s
+      read-timeout: 30s
+      max-json-bytes: 1048576
   server:
     allowed-hosts: ${CODEMENTOR_ALLOWED_HOSTS:localhost,127.0.0.1,::1}
   cors:

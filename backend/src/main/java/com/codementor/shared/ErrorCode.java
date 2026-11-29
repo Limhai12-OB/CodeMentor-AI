@@ -50,6 +50,17 @@ public enum ErrorCode {
   CONTEXT_TOO_LARGE(HttpStatus.UNPROCESSABLE_CONTENT, "Request too large for the model"),
   MODEL_LOAD_FAILED(HttpStatus.BAD_GATEWAY, "Model could not be loaded", true),
   STORAGE_FULL(HttpStatus.INSUFFICIENT_STORAGE, "Storage full"),
+  IMPORT_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "Archive too large"),
+  ZIP_INVALID(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Not a valid ZIP archive"),
+  ZIP_EMPTY(HttpStatus.UNPROCESSABLE_CONTENT, "Archive contains no files"),
+  ZIP_UNSAFE_PATH(HttpStatus.UNPROCESSABLE_CONTENT, "Unsafe path in archive"),
+  ZIP_TOO_MANY_ENTRIES(HttpStatus.UNPROCESSABLE_CONTENT, "Too many files in archive"),
+  ZIP_TOO_LARGE(HttpStatus.UNPROCESSABLE_CONTENT, "Archive too large when extracted"),
+  ZIP_BOMB_SUSPECTED(HttpStatus.UNPROCESSABLE_CONTENT, "Suspicious compression ratio"),
+  GITHUB_URL_INVALID(HttpStatus.UNPROCESSABLE_CONTENT, "Not a GitHub repository URL"),
+  GITHUB_NOT_FOUND(HttpStatus.NOT_FOUND, "Repository not found or private"),
+  GITHUB_RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "GitHub rate limit reached", true),
+  GITHUB_UNAVAILABLE(HttpStatus.BAD_GATEWAY, "GitHub unavailable", true),
   INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error", true);
 
   private final HttpStatus status;

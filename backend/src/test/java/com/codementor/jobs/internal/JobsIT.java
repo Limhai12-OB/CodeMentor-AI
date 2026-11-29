@@ -51,7 +51,9 @@ class JobsIT extends AbstractIntegrationTest {
   static final AtomicReference<Mode> MODE = new AtomicReference<>(Mode.SUCCEED);
   static volatile CountDownLatch started = new CountDownLatch(1);
 
-  /** Test-only handler; production handlers arrive with Phase 3+ features. */
+  /**
+   * Test-only handler on a type that has no production handler yet (REINDEX arrives in Phase 4).
+   */
   @TestConfiguration
   static class TestHandlerConfig {
     @Bean
@@ -59,7 +61,7 @@ class JobsIT extends AbstractIntegrationTest {
       return new JobHandler() {
         @Override
         public JobType type() {
-          return JobType.IMPORT_PIPELINE;
+          return JobType.REINDEX;
         }
 
         @Override
@@ -107,7 +109,7 @@ class JobsIT extends AbstractIntegrationTest {
 
   @Test
   void successfulJobRecordsStagesCountersTimingsAndResult() throws Exception {
-    JobRef ref = jobs.submit(JobType.IMPORT_PIPELINE, null, Map.of("source", "test"));
+    JobRef ref = jobs.submit(JobType.REINDEX, null, Map.of("source", "test"));
     assertThat(ref.status()).isEqualTo(JobStatus.QUEUED);
 
     JobView done = awaitTerminal(ref.id());
@@ -128,7 +130,7 @@ class JobsIT extends AbstractIntegrationTest {
   @Test
   void expectedFailureKeepsItsErrorCode() throws Exception {
     MODE.set(Mode.FAIL_EXPECTED);
-    JobView failed = awaitTerminal(jobs.submit(JobType.IMPORT_PIPELINE, null, Map.of()).id());
+    JobView failed = awaitTerminal(jobs.submit(JobType.REINDEX, null, Map.of()).id());
     assertThat(failed.status()).isEqualTo(JobStatus.FAILED);
     assertThat(failed.error()).containsEntry("code", "STORAGE_FULL");
   }
@@ -137,7 +139,7 @@ class JobsIT extends AbstractIntegrationTest {
   void unexpectedFailureIsInternalErrorWithoutInternalDetailsAndIsRecorded() throws Exception {
     MODE.set(Mode.FAIL_UNEXPECTED);
     long before = jdbc.sql("SELECT count(*) FROM error_event").query(Long.class).single();
-    JobView failed = awaitTerminal(jobs.submit(JobType.IMPORT_PIPELINE, null, Map.of()).id());
+    JobView failed = awaitTerminal(jobs.submit(JobType.REINDEX, null, Map.of()).id());
     assertThat(failed.error()).containsEntry("code", "INTERNAL_ERROR");
     assertThat(failed.error().get("detail")).doesNotContain("boom");
     assertThat(jdbc.sql("SELECT count(*) FROM error_event").query(Long.class).single())
@@ -147,7 +149,7 @@ class JobsIT extends AbstractIntegrationTest {
   @Test
   void cancellationStopsARunningJobViaTheApi() throws Exception {
     MODE.set(Mode.BLOCK_UNTIL_CANCELLED);
-    JobRef ref = jobs.submit(JobType.IMPORT_PIPELINE, null, Map.of());
+    JobRef ref = jobs.submit(JobType.REINDEX, null, Map.of());
     assertThat(started.await(10, TimeUnit.SECONDS)).isTrue();
 
     HttpResponse<String> cancel = post("/api/v1/jobs/" + ref.id() + "/cancel");
@@ -163,7 +165,7 @@ class JobsIT extends AbstractIntegrationTest {
   @Test
   void sseStreamDeliversProgressAndTerminalEvent() throws Exception {
     MODE.set(Mode.BLOCK_UNTIL_CANCELLED);
-    JobRef ref = jobs.submit(JobType.IMPORT_PIPELINE, null, Map.of());
+    JobRef ref = jobs.submit(JobType.REINDEX, null, Map.of());
     assertThat(started.await(10, TimeUnit.SECONDS)).isTrue();
 
     HttpRequest request =
@@ -204,7 +206,7 @@ class JobsIT extends AbstractIntegrationTest {
 
   @Test
   void sseOnFinishedJobSendsTerminalEventImmediately() throws Exception {
-    JobRef ref = jobs.submit(JobType.IMPORT_PIPELINE, null, Map.of());
+    JobRef ref = jobs.submit(JobType.REINDEX, null, Map.of());
     awaitTerminal(ref.id());
     HttpResponse<String> r = get("/api/v1/jobs/" + ref.id() + "/events");
     assertThat(r.body()).contains("event:completed");
@@ -225,7 +227,7 @@ class JobsIT extends AbstractIntegrationTest {
 
   @Test
   void resumingANonResumableJobIsAConflict() throws Exception {
-    JobRef ref = jobs.submit(JobType.IMPORT_PIPELINE, null, Map.of());
+    JobRef ref = jobs.submit(JobType.REINDEX, null, Map.of());
     awaitTerminal(ref.id());
     HttpResponse<String> r = post("/api/v1/jobs/" + ref.id() + "/resume");
     assertThat(r.statusCode()).isEqualTo(409);
@@ -241,7 +243,7 @@ class JobsIT extends AbstractIntegrationTest {
   @Test
   void jobsListFiltersActiveJobs() throws Exception {
     MODE.set(Mode.BLOCK_UNTIL_CANCELLED);
-    JobRef ref = jobs.submit(JobType.IMPORT_PIPELINE, null, Map.of());
+    JobRef ref = jobs.submit(JobType.REINDEX, null, Map.of());
     assertThat(started.await(10, TimeUnit.SECONDS)).isTrue();
     assertThat(jobs.list(true, null)).extracting(JobView::id).contains(ref.id());
     jobs.cancel(ref.id());

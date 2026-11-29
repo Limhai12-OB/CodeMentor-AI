@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { isActive, type NavItem } from "./navigation";
@@ -13,13 +14,32 @@ interface NavLinksProps {
   onNavigate?: () => void;
 }
 
-/** Sidebar links with active state (primary-subtle background + left indicator). */
-export function NavLinks({ items, rail = false, onNavigate }: NavLinksProps) {
-  const pathname = usePathname();
+/**
+ * Sidebar links with active state (primary-subtle background + left indicator). The links render
+ * in the static shell; the active state, which needs the URL, streams in behind Suspense.
+ */
+export function NavLinks(props: NavLinksProps) {
+  return (
+    <Suspense fallback={<NavList {...props} pathname={null} />}>
+      <ActiveNavList {...props} />
+    </Suspense>
+  );
+}
+
+function ActiveNavList(props: NavLinksProps) {
+  return <NavList {...props} pathname={usePathname()} />;
+}
+
+function NavList({
+  items,
+  rail = false,
+  onNavigate,
+  pathname,
+}: NavLinksProps & { pathname: string | null }) {
   return (
     <ul className="flex flex-col gap-0.5">
       {items.map((item) => {
-        const active = isActive(item, pathname);
+        const active = pathname !== null && isActive(item, pathname);
         const Icon = item.icon;
         const link = (
           <Link

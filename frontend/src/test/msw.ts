@@ -141,6 +141,22 @@ export const handlers = [
   http.get(apiUrl("/api/v1/ai/models/loaded"), () => HttpResponse.json(loadedFixture)),
   http.get(apiUrl("/api/v1/ai/connection"), () => HttpResponse.json(connectionFixture)),
   http.get(apiUrl("/api/v1/ai/runtime"), () => HttpResponse.json(runtimeFixture)),
+  // CORS preflight (XHR uploads with custom headers), answered like the backend does for the frontend origin.
+  http.options(
+    apiUrl("/api/v1/*"),
+    ({ request }) =>
+      new HttpResponse(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": request.headers.get("Origin") ?? "*",
+          "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE",
+          "Access-Control-Allow-Headers": "X-CodeMentor-Client,X-Correlation-Id,Content-Type",
+        },
+      }),
+  ),
+  http.get(apiUrl("/api/v1/projects"), () =>
+    HttpResponse.json({ items: [], page: 0, size: 100, totalItems: 0, totalPages: 0 }),
+  ),
 ];
 
 /** A Problem Details response as the backend sends it. */

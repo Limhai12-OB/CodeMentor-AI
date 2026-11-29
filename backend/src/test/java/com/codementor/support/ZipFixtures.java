@@ -72,6 +72,20 @@ public final class ZipFixtures {
     }
   }
 
+  /** An entry with an explicit unix mode (e.g. 010644 for a FIFO). */
+  public ZipFixtures mode(String name, int unixMode, byte[] content) {
+    try {
+      ZipArchiveEntry e = new ZipArchiveEntry(name);
+      e.setUnixMode(unixMode);
+      zip.putArchiveEntry(e);
+      zip.write(content);
+      zip.closeArchiveEntry();
+      return this;
+    } catch (IOException ex) {
+      throw new UncheckedIOException(ex);
+    }
+  }
+
   /** A symbolic link entry: unix mode 0120777, the target stored as content. */
   public ZipFixtures symlink(String name, String target) {
     try {

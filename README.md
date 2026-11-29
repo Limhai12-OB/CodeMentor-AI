@@ -6,7 +6,7 @@ CodeMentor AI is a local-first learning platform. You import a software project 
 
 ## Status
 
-🚧 **Phase 2 (Ollama integration) implemented, awaiting review.** On top of the Phase 1 foundation (app shell, design system, backend platform, PostgreSQL + pgvector), CodeMentor now connects to your local Ollama: model discovery, per-task routing, health checks, memory modes, AI status and the AI & models / Privacy settings pages. The first model evaluation is in [`docs/MODEL_EVALUATION.md`](docs/MODEL_EVALUATION.md). Import, analysis and AI-generated learning content arrive in Phases 3–9. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) and the [status tracker](docs/roadmap/STATUS_TRACKER.md).
+🚧 **Phase 3 (secure project import) implemented, awaiting review.** Import a project from a ZIP or a public GitHub URL, safely: archives are validated entry by entry, nothing is executed, and secrets are hidden. Then browse its files. Phase 2 added the local AI integration (Ollama status, routing, health, settings). Parsing, search and AI-generated learning content arrive in Phases 4–9. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md), the [status tracker](docs/roadmap/STATUS_TRACKER.md), and the [security test report](docs/qa/SECURITY_TEST_REPORT.md).
 
 ## Quick start
 
@@ -28,6 +28,7 @@ Checks: `cd backend && ./mvnw verify` (needs Docker; `-Plive-ai` adds tests agai
 - **Backend:** Java 21, Spring Boot 4.2.0, Spring Modulith 2.2.0 (modular monolith), Spring Data JPA, Flyway, springdoc-openapi 3.2.1
 - **Frontend:** Next.js 16.4.6, React 19.3, TypeScript (strict), Tailwind CSS 4.3, shadcn/ui (Radix), TanStack Query 5
 - **Data:** PostgreSQL 17.12 + pgvector 0.8.7 (Docker image pinned by digest)
+- **Import:** Apache Commons Compress (ZIP reading only), JGit (`.gitignore` parsing only); no process execution
 - **AI:** Ollama 0.40.x REST API (JDK HttpClient, NDJSON streaming), JMustache prompt templates, networknt JSON Schema validator
 - **Tests:** JUnit 5, Testcontainers, Vitest 5, Testing Library, MSW 3, Playwright 1.65, axe-core
 

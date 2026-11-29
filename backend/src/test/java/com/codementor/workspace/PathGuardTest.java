@@ -129,4 +129,94 @@ class PathGuardTest {
     assertThat(PathRules.hasWindowsReservedSegment("src/CON.txt")).isTrue();
     assertThat(PathRules.hasWindowsReservedSegment("src/console.txt")).isFalse();
   }
+
+  @Test
+  void pathRulesLimitsAndHelpers() {
+    assertThatThrownBy(() -> PathRules.normalize(null)).isInstanceOf(UnsafePathException.class);
+    String longPath = String.join("/", java.util.Collections.nCopies(5, "x".repeat(250)));
+    assertThatThrownBy(() -> PathRules.normalize(longPath))
+        .isInstanceOfSatisfying(
+            UnsafePathException.class, e -> assertThat(e.reason()).isEqualTo("TOO_LONG"));
+    assertThat(PathRules.parent("a/b/c.txt")).isEqualTo("a/b");
+    assertThat(PathRules.parent("c.txt")).isEmpty();
+    assertThat(PathRules.name("a/b/c.txt")).isEqualTo("c.txt");
+    assertThat(PathRules.abbreviate("x".repeat(200))).hasSize(120).endsWith("...");
+  }
+
+  @Test
+  void missingFilesAreNotFound() {
+    inventory = Set.of("src/Gone.java");
+    assertThatThrownBy(() -> guard.resolve(project, "src/Gone.java"))
+        .isInstanceOfSatisfying(
+            PathGuard.Denied.class, e -> assertThat(e.reason()).isEqualTo("NOT_FOUND"));
+  }
+
+  @Test
+  void confinementCheckRejectsEscapesEvenIfNormalizationWereBypassed() {
+    Path root = Path.of("/data/projects/p/source");
+    assertThatThrownBy(
+            () -> PathGuard.requireWithin(root, root.resolve("../../secret").normalize()))
+        .isInstanceOfSatisfying(
+            PathGuard.Denied.class, e -> assertThat(e.reason()).isEqualTo("OUTSIDE_ROOT"));
+    assertThatThrownBy(() -> PathGuard.requireWithin(root, root))
+        .isInstanceOf(PathGuard.Denied.class);
+    PathGuard.requireWithin(root, root.resolve("src/A.java"));
+  }
+
+  @Test
+  void specialFilesAreNotServed() throws IOException {
+    // A Unix domain socket file: neither a regular file nor a directory (no process needed to
+    // create
+    // it). Socket paths are limited to ~104 bytes on macOS, so this test uses a short temp dir.
+    Path shortData = Files.createTempDirectory(Path.of("/tmp"), "cmpg");
+    UUID id = UUID.randomUUID();
+    Path src = Files.createDirectories(shortData.resolve(id.toString().substring(0, 8)));
+    Workspace ws =
+        new Workspace() {
+          public Path dataDir() {
+            return shortData;
+          }
+
+          public Path projectDir(UUID p) {
+            return src;
+          }
+
+          public Path sourceDir(UUID p) {
+            return src;
+          }
+
+          public Path tmpDir(UUID p) {
+            return src;
+          }
+
+          public void create(UUID p) {}
+
+          public void delete(UUID p) {}
+
+          public boolean exists(UUID p) {
+            return true;
+          }
+
+          public long diskUsage(UUID p) {
+            return 0;
+          }
+
+          public boolean caseInsensitive() {
+            return false;
+          }
+        };
+    PathGuard shortGuard = new PathGuard(ws, (p, path) -> true);
+    Path socket = src.resolve("s.sock");
+    try (var channel =
+        java.nio.channels.ServerSocketChannel.open(java.net.StandardProtocolFamily.UNIX)) {
+      channel.bind(java.net.UnixDomainSocketAddress.of(socket));
+      assertThatThrownBy(() -> shortGuard.resolve(id, "s.sock"))
+          .isInstanceOfSatisfying(
+              PathGuard.Denied.class, e -> assertThat(e.reason()).isEqualTo("NOT_A_FILE"));
+    } finally {
+      Files.deleteIfExists(socket);
+      Files.deleteIfExists(src);
+      Files.deleteIfExists(shortData);
+    }
+  }
 }

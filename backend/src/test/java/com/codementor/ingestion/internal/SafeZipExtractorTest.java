@@ -248,4 +248,56 @@ class SafeZipExtractorTest {
         .isInstanceOf(IllegalStateException.class)
         .hasMessage("cancelled");
   }
+
+  @Test
+  void specialFilesAreSkippedAndRepeatedDirectoriesAndDotEntriesAreHarmless() throws IOException {
+    var report =
+        extract(
+            zip()
+                .dir("src")
+                .dir("src")
+                .dir("./")
+                .mode("pipe", 010644, new byte[0])
+                .mode("dev", 060644, new byte[0])
+                .file("src/A.java", "class A {}")
+                .bytes());
+    assertThat(report.files()).isEqualTo(1);
+    assertThat(report.findings())
+        .extracting(SafeZipExtractor.Finding::code)
+        .containsOnly("SPECIAL_FILE_SKIPPED");
+    assertThat(root.resolve("pipe")).doesNotExist();
+  }
+
+  @Test
+  void anExistingLinkInsideTheRootIsNeverTraversed() throws IOException {
+    Path elsewhere = Files.createDirectories(temp.resolve("elsewhere"));
+    Files.createSymbolicLink(root.resolve("link"), elsewhere);
+    assertThatThrownBy(() -> extract(zip().file("link/evil.txt", "x").bytes()))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.ZIP_UNSAFE_PATH));
+    assertThat(elsewhere.resolve("evil.txt")).doesNotExist();
+  }
+
+  @Test
+  void existingFilesAreNeverOverwritten() throws IOException {
+    Files.writeString(root.resolve("A.java"), "original");
+    assertThatThrownBy(() -> extract(zip().file("A.java", "replaced").bytes()))
+        .isInstanceOfSatisfying(
+            ApiException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.ZIP_UNSAFE_PATH));
+    assertThat(Files.readString(root.resolve("A.java"))).isEqualTo("original");
+  }
+
+  @Test
+  void topFolderIsOnlyStrippedWhenEveryEntryShares() throws IOException {
+    extract(zip().file("a/x.txt", "1").file("b/y.txt", "2").bytes(), LIMITS, true);
+    assertThat(root.resolve("a/x.txt")).exists();
+    assertThat(root.resolve("b/y.txt")).exists();
+  }
+
+  @Test
+  void topFolderIsKeptWhenFilesSitAtTheRoot() throws IOException {
+    extract(zip().file("README.md", "r").file("pkg/x.txt", "1").bytes(), LIMITS, true);
+    assertThat(root.resolve("pkg/x.txt")).exists();
+    assertThat(SafeZipExtractor.commonTopDirectory(List.of())).isNull();
+  }
 }

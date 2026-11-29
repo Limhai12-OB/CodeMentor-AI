@@ -43,6 +43,8 @@ export class ApiError extends Error {
   readonly correlationId?: string;
   readonly retryable: boolean;
   readonly fieldErrors: FieldError[];
+  /** The full Problem Details body, including code-specific members (e.g. retryAfterSeconds). */
+  readonly problem: ProblemDetail & Record<string, unknown>;
 
   constructor(status: number, problem: ProblemDetail) {
     super(problem.detail ?? problem.title ?? `Request failed (${status})`);
@@ -54,6 +56,7 @@ export class ApiError extends Error {
     this.correlationId = problem.correlationId;
     this.retryable = problem.retryable ?? (status === 0 || status >= 500);
     this.fieldErrors = problem.errors ?? [];
+    this.problem = problem as ProblemDetail & Record<string, unknown>;
   }
 
   /** The backend could not be reached at all (not running, wrong port, offline). */

@@ -90,3 +90,10 @@ Version 1.0 · 2026-11-29 · Task P0-04. Applies to all code in this repository.
 - Tests that need a real Ollama are named `*LiveAiIT` and annotated `@EnabledIfSystemProperty(named = "live-ai", matches = "true")`. Run them with `./mvnw verify -Plive-ai`.
 - Regular tests use `support/FakeOllama` (a JDK `HttpServer` speaking the documented Ollama API); it's test-only. Product code always talks to a real Ollama.
 
+## Import & security tests (added in Phase 3)
+
+- Adversarial archives are built in code with `support/ZipFixtures` (traversal names, unix modes for symlinks and special files, duplicates, bombs). Don't commit binary attack archives to backend tests. The two small e2e fixtures in `frontend/e2e/archives/` are documented in their README.
+- GitHub is faked by `support/FakeGithub` (loopback `HttpServer`). The importer never contacts github.com in automated tests.
+- Security-critical classes have a 90 % line-coverage gate (JaCoCo `check` in `./mvnw verify`). Add new security-critical classes to the gate in `pom.xml`.
+- Production code must never start processes or script engines (`NoCodeExecutionTest`).
+

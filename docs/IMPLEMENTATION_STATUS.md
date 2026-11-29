@@ -8,10 +8,30 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 |---|---|
 | P0 Project preparation | ✅ All 6 tasks done (incl. development standards and setup guide) |
 | P1 Application foundation | ✅ Done |
-| P2 Ollama integration | ✅ Implemented and verified. **Awaiting owner review (gates G2a and G2)** |
-| P3–P10 | ⬜ Not started |
+| P2 Ollama integration | ✅ Implemented and verified. Awaiting owner review (gates G2a and G2) |
+| P3 Project import | ✅ Implemented and verified. **Awaiting owner review (gate G3)** |
+| P4–P10 | ⬜ Not started |
 
-## Working today (Phase 2): local AI
+## Working today (Phase 3): secure project import
+
+- **Import a project** from a ZIP (drag-and-drop, up to 200 MB) or a **public GitHub URL** (branch or tag optional). The UI warns when the identical archive or commit was imported before.
+- **Safe by construction** (SECURITY_ARCHITECTURE §3–7, §16):
+  - Every archive entry is checked before it's written: zip slip, absolute paths, links, bombs, size and count limits, duplicates, malformed archives.
+  - Nothing from a repository is executed. No builds, installs, scripts or `git`.
+  - GitHub is reached without credentials, and only at `api.github.com` and `codeload.github.com`.
+  - Failed or cancelled imports leave nothing behind, and show the reason and a fix.
+- **Inventory:**
+  - Every file and folder is recorded with language, role, size, lines and encoding.
+  - Dependencies and build output (`node_modules`, `target`, `dist`, …), lockfiles, minified files, binaries, files over 1 MB and root `.gitignore` matches are listed but marked ignored. The rules are configurable (`codementor.import.filter`).
+  - **Secrets:** `.env`, keys and credential files are hidden entirely; token values in normal files are masked.
+- **Screens:**
+  - Import, with live progress and cancel.
+  - **My Projects**: list, rename, delete with typed confirmation.
+  - **Project files**: keyboard-accessible tree and a plain-text viewer.
+  - Dashboard: recent projects and the Import action.
+- **Not yet:** parsing, symbols, relationships, chunks and embeddings (Phase 4). Imported projects go straight to READY, browseable but not yet analyzed.
+
+## Working since Phase 2: local AI
 
 Requires Ollama on the host (`ollama serve`) with the default models: `qwen3:4b`, `qwen2.5:7b`, `gemma3:4b`, `llama3.2:3b`, `bge-m3`.
 
@@ -63,6 +83,16 @@ Requires Ollama on the host (`ollama serve`) with the default models: `qwen3:4b`
 - **Security headers:** CSP (self + local backend only), `X-Frame-Options: DENY`, `nosniff`, `no-referrer`.
 - **Dev-only component gallery** at `/dev/gallery` (404 in production builds).
 
+### Quality gates, Phase 3 (all green on 2026-11-29)
+| Check | Result |
+|---|---|
+| Backend `./mvnw verify` | 173 unit + 69 integration tests (6 live-AI skipped by default), Spotless, Modulith, OpenAPI snapshot, **JaCoCo gate** (security classes ≥ 90 % lines, overall 90.2 %). Passing |
+| Frontend `pnpm lint && pnpm typecheck && pnpm test` | 110 tests. Passing |
+| Frontend `pnpm test:e2e` | 41 Playwright tests at 3 viewports incl. axe. Passing, no hydration errors |
+| Frontend `pnpm build` | Production build passing (shell parts that need the URL stream in behind Suspense) |
+| Live e2e against real backend | 3/3 incl. real ZIP import and zip-slip rejection |
+| Manual: real public GitHub import | `octocat/Hello-World` imported, commit SHA recorded |
+
 ### Quality gates, Phase 2 (all green on 2026-11-29)
 | Check | Result |
 |---|---|
@@ -83,6 +113,11 @@ Requires Ollama on the host (`ollama serve`) with the default models: `qwen3:4b`
 | `pnpm audit --prod --audit-level high` | No known vulnerabilities |
 
 ## Known limitations / open items
+- **Phase 3:**
+  - No analysis yet, so projects show files only: no overview, symbols or search.
+  - Not yet implemented: GitHub `Idempotency-Key`; following API redirects for renamed repositories; the `Retry-After` header.
+  - Private repositories aren't supported (MVP decision; SEC §5.3).
+  - Re-analysis after changing focus folders arrives with Phase 4.
 - **Phase 2:**
   - **Routing defaults are under review (G2a).** qwen3:4b, the default for chat, explanations, lessons and quizzes, reasons before every answer. Its first answer token takes 15.5 s, and it produced no valid JSON within the routed budget. Proposals are in MODEL_EVALUATION.md; defaults are unchanged until the owner decides.
   - Quality of AI output isn't measured yet (datasets arrive with Phases 6–8).

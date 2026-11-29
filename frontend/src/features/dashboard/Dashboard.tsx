@@ -1,14 +1,18 @@
 "use client";
 
-import { Cpu, Database, FolderLock, Globe, ShieldCheck, Tag } from "lucide-react";
+import { Cpu, Database, FolderLock, Globe, Plus, ShieldCheck, Tag } from "lucide-react";
+import Link from "next/link";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { QueryState } from "@/components/common/QueryState";
 import { StatusBadge } from "@/components/common/StatusBadge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AiStatusDetails } from "@/features/ai/AiStatusPill";
 import { useAiAvailability } from "@/features/ai/useAiAvailability";
+import { NoProjects, STATUS } from "@/features/projects/ProjectsPage";
+import { useProjects } from "@/features/projects/api";
 import { useSystemInfo, type SystemInfo } from "@/features/system/useSystemInfo";
 
 /** Time-aware greeting. The server renders "Welcome"; the client renders the local-time greeting. */
@@ -39,7 +43,17 @@ export function Dashboard() {
       <PageHeader
         title={greeting}
         description="CodeMentor turns your own projects into lessons and explanations, entirely on this computer."
+        actions={
+          <Button asChild>
+            <Link href="/import">
+              <Plus aria-hidden="true" />
+              Import project
+            </Link>
+          </Button>
+        }
       />
+
+      <RecentProjects />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -78,6 +92,51 @@ export function Dashboard() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** S1 › Recent projects (E1 when there are none). */
+function RecentProjects() {
+  const projects = useProjects("lastOpenedAt,desc", 5);
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <CardTitle>Recent projects</CardTitle>
+        <Link href="/projects" className="text-sm text-primary hover:underline">
+          View all
+        </Link>
+      </CardHeader>
+      <CardContent>
+        <QueryState
+          query={projects}
+          loading={<FactsSkeleton rows={2} />}
+          errorTitle="Couldn't load projects"
+          isEmpty={(d) => d.items.length === 0}
+          empty={<NoProjects />}
+        >
+          {(page) => (
+            <ul className="divide-y divide-border">
+              {page.items.map((p) => (
+                <li
+                  key={p.id}
+                  className="flex flex-wrap items-center gap-3 py-2 text-sm first:pt-0 last:pb-0"
+                >
+                  {p.status === "READY" || p.status === "PARTIAL" ? (
+                    <Link href={`/projects/${p.id}/files`} className="font-medium hover:underline">
+                      {p.name}
+                    </Link>
+                  ) : (
+                    <span className="font-medium">{p.name}</span>
+                  )}
+                  <span className="text-foreground-secondary">{p.primaryLanguages.join(", ")}</span>
+                  <StatusBadge kind={STATUS[p.status].kind} label={STATUS[p.status].label} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </QueryState>
+      </CardContent>
+    </Card>
   );
 }
 

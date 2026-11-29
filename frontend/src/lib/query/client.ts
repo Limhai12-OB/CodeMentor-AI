@@ -26,6 +26,14 @@ export function createQueryClient(): QueryClient {
 export const queryKeys = {
   systemInfo: ["system", "info"] as const,
   backendHealth: ["system", "health"] as const,
+  projects: {
+    all: ["projects"] as const,
+    list: (params: Record<string, unknown>) => ["projects", "list", params] as const,
+    detail: (id: string) => ["projects", id] as const,
+    tree: (id: string, path: string) => ["projects", id, "tree", path] as const,
+    content: (id: string, path: string) => ["projects", id, "content", path] as const,
+  },
+  job: (id: string) => ["jobs", id] as const,
   ai: {
     all: ["ai"] as const,
     status: ["ai", "status"] as const,

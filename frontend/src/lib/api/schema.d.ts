@@ -245,6 +245,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/imports/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Projects already imported from the same archive or commit */
+        get: operations["findDuplicates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import a public GitHub repository at a commit */
+        post: operations["importGithub"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/github/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a public GitHub repository and resolve its commit */
+        post: operations["resolveGithub"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a project ZIP; extraction runs as a job */
+        post: operations["importZip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs": {
         parameters: {
             query?: never;
@@ -350,6 +418,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Projects, newest activity first by default */
+        get: operations["listProjects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project details and counters */
+        get: operations["getProject"];
+        put?: never;
+        post?: never;
+        /** Delete a project and all its data (typed confirmation) */
+        delete: operations["deleteProject"];
+        options?: never;
+        head?: never;
+        /** Rename a project or set focus folders */
+        patch: operations["updateProject"];
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/files/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** File text (sensitive → no content; secrets masked) */
+        get: operations["getFileContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/files/index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All file paths (for quick open), up to 50,000 */
+        get: operations["getFileIndex"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/files/metadata": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** File facts (analysis fields arrive in Phase 4) */
+        get: operations["getFileMetadata"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/files/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Children of a folder ('' = root), folders first */
+        get: operations["getFileTree"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/opened": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that the project was opened */
+        post: operations["markProjectOpened"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/system/errors": {
         parameters: {
             query?: never;
@@ -388,6 +577,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActiveJob: {
+            /** Format: uuid */
+            id: string;
+            status: string;
+            type: string;
+        };
         AiSettings: {
             connection: components["schemas"]["ConnectionSettings"];
             routing: components["schemas"]["RoutingSettings"];
@@ -438,6 +633,9 @@ export interface components {
             items: components["schemas"]["JobLogEntry"][];
             nextCursor: string | null;
         };
+        Duplicates: {
+            duplicates: components["schemas"]["ProjectSummary"][];
+        };
         ErrorEventView: {
             code: string;
             correlationId: string | null;
@@ -447,6 +645,74 @@ export interface components {
             /** Format: uuid */
             id: string;
             source: string | null;
+        };
+        FileContent: {
+            binary: boolean;
+            content: string | null;
+            /** Format: uuid */
+            fileId: string;
+            language: string | null;
+            /** Format: int32 */
+            lineCount: number;
+            maskedRanges: components["schemas"]["MaskedRangeView"][];
+            path: string;
+            sensitive: boolean;
+            sensitiveReason: string | null;
+            sha256: string | null;
+            /** Format: int64 */
+            sizeBytes: number;
+            tooLarge: boolean;
+        };
+        FileDiagnostic: {
+            code: string;
+            /** Format: int32 */
+            line: number | null;
+            message: string;
+            severity: string;
+        };
+        FileIndex: {
+            paths: string[];
+            truncated: boolean;
+        };
+        FileMetadata: {
+            binary: boolean;
+            diagnostics: components["schemas"]["FileDiagnostic"][];
+            encoding: string | null;
+            /** Format: uuid */
+            fileId: string;
+            ignored: string | null;
+            kind: string;
+            language: string | null;
+            /** Format: int32 */
+            lineCount: number | null;
+            /** Format: int32 */
+            loc: number | null;
+            parseStatus: string;
+            path: string;
+            role: string | null;
+            sensitive: string | null;
+            sha256: string | null;
+            /** Format: int64 */
+            sizeBytes: number;
+        };
+        GithubImportInput: {
+            commitSha?: string;
+            focusPaths?: string[];
+            name?: string;
+            url: string;
+        };
+        GithubResolveInput: {
+            url: string;
+        };
+        GithubResolved: {
+            commitSha: string;
+            defaultBranch: string;
+            duplicates: components["schemas"]["ProjectSummary"][];
+            owner: string;
+            ref: string;
+            repo: string;
+            /** Format: int64 */
+            sizeKb: number | null;
         };
         HealthCheckInput: {
             tasks?: ("TUTOR_CHAT" | "EXPLANATION" | "EXPLANATION_DEEP" | "LESSON_GENERATION" | "QUIZ_GENERATION" | "QUIZ_VERIFICATION" | "ANSWER_EVALUATION" | "QUICK_TASK" | "EMBEDDING")[];
@@ -487,6 +753,10 @@ export interface components {
             task: "TUTOR_CHAT" | "EXPLANATION" | "EXPLANATION_DEEP" | "LESSON_GENERATION" | "QUIZ_GENERATION" | "QUIZ_VERIFICATION" | "ANSWER_EVALUATION" | "QUICK_TASK" | "EMBEDDING";
             warnings: string[];
         };
+        ImportStarted: {
+            job: components["schemas"]["JobRef"];
+            project: components["schemas"]["ProjectSummary"];
+        };
         JobLogEntry: {
             /** Format: date-time */
             createdAt: string;
@@ -495,6 +765,14 @@ export interface components {
             level: string;
             message: string;
             stage: string | null;
+        };
+        JobRef: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "QUEUED" | "RUNNING" | "CANCELLING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "INTERRUPTED";
+            /** @enum {string} */
+            type: "IMPORT_PIPELINE" | "REANALYZE" | "REINDEX" | "GENERATE_PATH" | "GENERATE_LESSON_PREFETCH" | "GENERATE_QUIZ" | "GRADE_ATTEMPT";
         };
         JobView: {
             counters: {
@@ -535,6 +813,15 @@ export interface components {
             sizeBytes: number;
             /** Format: int64 */
             sizeVramBytes: number;
+        };
+        MaskedRangeView: {
+            /** Format: int32 */
+            endCol: number;
+            /** Format: int32 */
+            line: number;
+            rule: string;
+            /** Format: int32 */
+            startCol: number;
         };
         MissingModel: {
             fallbackAvailable: boolean;
@@ -602,6 +889,104 @@ export interface components {
             local: boolean;
             purpose: string;
             when: string;
+        };
+        PageProjectSummary: {
+            items: components["schemas"]["ProjectSummary"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        ProjectCounts: {
+            /** Format: int32 */
+            binary: number;
+            /** Format: int32 */
+            files: number;
+            /** Format: int32 */
+            ignored: number;
+            /** Format: int32 */
+            sensitive: number;
+            /** Format: int32 */
+            sourceFiles: number;
+            /** Format: int32 */
+            withDiagnostics: number;
+        };
+        ProjectDetail: {
+            activeJob: components["schemas"]["ActiveJob"] | null;
+            analysisRecommended: boolean;
+            /** Format: date-time */
+            analyzedAt: string | null;
+            counts: components["schemas"]["ProjectCounts"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            diskUsageBytes: number;
+            focusPaths: string[];
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            indexedAt: string | null;
+            languages: components["schemas"]["ProjectLanguage"][];
+            /** Format: date-time */
+            lastOpenedAt: string | null;
+            learning: components["schemas"]["ProjectLearning"] | null;
+            name: string;
+            primaryLanguages: string[];
+            /** Format: int64 */
+            sizeBytes: number;
+            source: components["schemas"]["ProjectSource"];
+            /** @enum {string} */
+            sourceType: "ZIP" | "GITHUB";
+            /** @enum {string} */
+            status: "IMPORTING" | "ANALYZING" | "INDEXING" | "READY" | "PARTIAL" | "FAILED";
+        };
+        ProjectLanguage: {
+            /** Format: int32 */
+            files: number;
+            language: string;
+            /** Format: int32 */
+            loc: number;
+        };
+        ProjectLearning: {
+            /** Format: int32 */
+            completedTopics: number;
+            /** Format: int32 */
+            totalTopics: number;
+        };
+        ProjectPatchInput: {
+            focusPaths?: string[];
+            name?: string;
+        };
+        ProjectSource: {
+            archiveSha256: string | null;
+            commitSha: string | null;
+            originalFilename: string | null;
+            ref: string | null;
+            url: string | null;
+        };
+        ProjectSummary: {
+            activeJob: components["schemas"]["ActiveJob"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            diskUsageBytes: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastOpenedAt: string | null;
+            learning: components["schemas"]["ProjectLearning"] | null;
+            name: string;
+            primaryLanguages: string[];
+            /** Format: int64 */
+            sizeBytes: number;
+            /** @enum {string} */
+            sourceType: "ZIP" | "GITHUB";
+            /** @enum {string} */
+            status: "IMPORTING" | "ANALYZING" | "INDEXING" | "READY" | "PARTIAL" | "FAILED";
         };
         ResetInput: {
             confirm: boolean;
@@ -672,6 +1057,29 @@ export interface components {
             postgresVersion: string;
             telemetry: boolean;
             version: string;
+        };
+        TreeNode: {
+            /** Format: int32 */
+            childCount: number | null;
+            children: components["schemas"]["TreeNode"][] | null;
+            flags: components["schemas"]["TreeNodeFlags"];
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            language: string | null;
+            name: string;
+            path: string;
+            role: string | null;
+            /** Format: int64 */
+            sizeBytes: number;
+            truncated: boolean;
+        };
+        TreeNodeFlags: {
+            binary: boolean;
+            hasDiagnostics: boolean;
+            ignored: string | null;
+            parseStatus: string;
+            sensitive: string | null;
         };
         UpdatedConnectionSettings: {
             settings: components["schemas"]["ConnectionSettings"];
@@ -1072,6 +1480,108 @@ export interface operations {
             };
         };
     };
+    findDuplicates: {
+        parameters: {
+            query?: {
+                archiveSha256?: string | null;
+                githubUrl?: string | null;
+                commitSha?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Duplicates"];
+                };
+            };
+        };
+    };
+    importGithub: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GithubImportInput"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ImportStarted"];
+                };
+            };
+        };
+    };
+    resolveGithub: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GithubResolveInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GithubResolved"];
+                };
+            };
+        };
+    };
+    importZip: {
+        parameters: {
+            query?: {
+                focusPaths?: string[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    name?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ImportStarted"];
+                };
+            };
+        };
+    };
     listJobs: {
         parameters: {
             query?: {
@@ -1205,6 +1715,219 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["JobView"];
                 };
+            };
+        };
+    };
+    listProjects: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                sort?: string;
+                status?: "IMPORTING" | "ANALYZING" | "INDEXING" | "READY" | "PARTIAL" | "FAILED" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageProjectSummary"];
+                };
+            };
+        };
+    };
+    getProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProjectDetail"];
+                };
+            };
+        };
+    };
+    deleteProject: {
+        parameters: {
+            query?: {
+                confirmName?: string | null;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectPatchInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProjectDetail"];
+                };
+            };
+        };
+    };
+    getFileContent: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: {
+                "If-None-Match"?: string | null;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FileContent"];
+                };
+            };
+        };
+    };
+    getFileIndex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FileIndex"];
+                };
+            };
+        };
+    };
+    getFileMetadata: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FileMetadata"];
+                };
+            };
+        };
+    };
+    getFileTree: {
+        parameters: {
+            query?: {
+                path?: string;
+                depth?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TreeNode"][];
+                };
+            };
+        };
+    };
+    markProjectOpened: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

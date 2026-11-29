@@ -207,3 +207,27 @@ Assumption: an attacker controls repository text (comments, strings, README) and
 
 ## 15. Security testing (summary)
 Detailed in TESTING_STRATEGY §10: adversarial ZIP fixtures, PathGuard fuzzing, URL validator corpus (SSRF payloads), secret corpus, Host/Origin/CSRF header tests, egress guard test, XSS payloads in Markdown/LLM output, prompt-injection fixtures (verifying containment, not model obedience), ArchUnit rules (no process execution, no `ScriptEngine`, no raw SQL concatenation helpers).
+
+---
+
+## 16. Implementation status: repository import (Phase 3, 2026-11-29)
+
+| Control | Implementation | Verified by |
+|---|---|---|
+| §3 ZIP extraction | `ingestion.internal.SafeZipExtractor` (Apache Commons Compress `ZipFile`: central directory + unix mode bits). Names normalised by `workspace.PathRules` (NFC, `\`→`/`, NUL/control chars, absolute, drive letters, `..`, length 1 024, depth 64, segment 255). Lexical root check before any write; parents created by walking down from the root, refusing existing links. Symlinks/special files skipped + reported. Duplicates and (on case-insensitive file systems) case collisions rejected. Entry count checked before extraction. Total and per-entry ratio counted from bytes actually written. Nested archives stored, never opened. Files `0644`, folders `0755`, `CREATE_NEW` (no overwrite). Encrypted / unsupported entries → `ZIP_INVALID` | `SafeZipExtractorTest` (30 adversarial cases), `ImportIT` |
+| §3 intake | `ArchiveStore`: `PK\x03\x04` / `PK\x05\x06` signature (extension not trusted), size limit while streaming, SHA-256 on the fly. Multipart buffered on disk in the private `data/uploads` folder (never fully in memory). Over-limit uploads → 413 `IMPORT_TOO_LARGE` | `ArchiveStoreTest`, `ImportIT` |
+| §3 atomic failure | Any failure or cancellation deletes the project rows (cascade) and the workspace. The job keeps the code, detail and fix hint | `ImportIT` (zip slip, bomb, cancel, foreign redirect) |
+| §4 PathGuard | `workspace.PathGuard`: `PathRules` + lexical confinement + real-path confinement (root resolved once; every component below it must not be a link) + regular file/folder + inventory allow-list (`project_file`). Content API caps at 1 MB and never returns sensitive content. Data dir and project folders `0700` | `PathGuardTest` (incl. symlinks, sockets, uninventoried files), `ImportIT` (traversal, planted file) |
+| §5.1 URL validation | `GithubUrlValidator` (ASCII only, `https`, exact authority `github.com`, no userinfo/port/query/fragment, owner/repo/ref patterns, no `.`/`..` segments). The backend builds API URLs itself | `GithubUrlValidatorTest` (28 SSRF payloads), `ImportIT` (asserts zero requests reach the GitHub fake) |
+| §5.2 network rules | `GithubClient`: JDK `HttpClient`, redirects never automatic. The zipball redirect is followed only to `codeload.github.com` over https (max 3). Bounded JSON (1 MB), streamed archive with the upload limit, `User-Agent: CodeMentor-AI`, no cookies or credentials. 404/403/401 → `GITHUB_NOT_FOUND`, rate limit → `GITHUB_RATE_LIMITED` with `retryAfterSeconds`, else `GITHUB_UNAVAILABLE` | `ImportIT` with a local fake, plus a manual import of a real public repository |
+| §5.3 authentication | MVP: none (public repositories only). No token field exists anywhere | — |
+| §6 secrets | `security.SecretScanner`: filename rules, private-key blocks (file sensitive), token patterns + high-entropy assignments (values masked as ranges, never stored). Masks applied before content leaves the API. Google/Stripe/JWT patterns added to log masking | `SecretScannerTest` (41 cases incl. placeholders), `FileInventoryTest`, `ImportIT` (AC-IMP-09 at the API) |
+| §7 no execution | No process, script engine, `git`, build tool or package manager anywhere. Enforced by `NoCodeExecutionTest` (source scan for `ProcessBuilder`, `Runtime.exec`, `ScriptEngine`, `javax.script`, `jdk.jshell`) | `NoCodeExecutionTest`, `ImportIT.repositoryScriptsAreNeverExecuted` (npm/gradle/maven/git-hook/node payloads; marker file never created) |
+| Coverage gate (NFR-052) | JaCoCo `check` in `./mvnw verify`: ≥ 90 % lines for PathGuard, PathRules, SafeZipExtractor, ArchiveStore, GithubUrlValidator, SecretScanner; ≥ 70 % overall | Build fails below the thresholds |
+
+**Deviations (documented decisions):**
+- `job.project_id` is `ON DELETE SET NULL`, not CASCADE (DATABASE_DESIGN §11 note). A failed or cancelled import must delete its project (FR-018, AC-IMP-02), but the job has to survive to tell the user why. Jobs now also store `error_hint`.
+- `project.archive_sha256` is nullable for GitHub projects until the zipball is downloaded inside the job. Uploads are hashed before the project row exists.
+- `server.tomcat.max-swallow-size: 256MB`: Tomcat reads and discards the rest of an over-limit upload, so the client receives the 413 Problem instead of a reset connection. Acceptable because the server listens on loopback only.
+- Test-only: the GitHub API base and download hosts are configurable so integration tests can use a loopback fake. Plain `http` downloads are accepted only for `127.0.0.1`/`localhost`.
+- Not yet implemented: `Idempotency-Key` on `POST /imports/github`; following GitHub's API redirects for renamed repositories (they surface as `GITHUB_UNAVAILABLE`); `Retry-After` response header on 429 (the value is in the Problem body as `retryAfterSeconds`).

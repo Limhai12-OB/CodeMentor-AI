@@ -40,4 +40,38 @@ test.describe("live stack", () => {
     await expect(page.getByText(/Connected · Ollama \d/)).toBeVisible();
     await expectAccessible(page);
   });
+
+  test("imports a ZIP and shows its files; a malicious ZIP fails with a clear reason", async ({
+    page,
+  }) => {
+    await page.goto("/import");
+    await page.locator('input[type="file"]').setInputFiles("e2e/archives/mini-petshop.zip");
+    await page.getByLabel("Project name (optional)").fill(`e2e petshop ${Date.now()}`);
+    await page.getByRole("button", { name: /Import (project|anyway)/ }).click();
+    const open = page.getByRole("link", { name: "Open project files" });
+    await expect(open).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/1 sensitive file detected/)).toBeVisible();
+    await open.click();
+    const tree = page.getByRole("tree", { name: "Project files" });
+    await tree.getByRole("treeitem", { name: "mini-petshop", exact: true }).click();
+    await tree.getByRole("treeitem", { name: ".env sensitive" }).click();
+    await expect(page.getByText("Sensitive: content hidden")).toBeVisible();
+    await tree.getByRole("treeitem", { name: "src", exact: true }).click();
+    await tree.getByRole("treeitem", { name: "main", exact: true }).click();
+    await tree.getByRole("treeitem", { name: "java", exact: true }).click();
+    await tree.getByRole("treeitem", { name: "com", exact: true }).click();
+    await tree.getByRole("treeitem", { name: "acme", exact: true }).click();
+    await tree.getByRole("treeitem", { name: "PetService.java", exact: true }).click();
+    const code = page.getByLabel("Content of mini-petshop/src/main/java/com/acme/PetService.java");
+    await expect(code).toContainText("«masked:AWS_ACCESS_KEY»");
+    await expect(code).not.toContainText("AKIAIOSFODNN7EXAMPLE");
+    await expectAccessible(page);
+
+    await page.goto("/import");
+    await page.locator('input[type="file"]').setInputFiles("e2e/archives/zip-slip.zip");
+    await page.getByRole("button", { name: /Import (project|anyway)/ }).click();
+    const alert = page.getByRole("alert").filter({ hasText: "Unsafe path in archive" });
+    await expect(alert).toBeVisible({ timeout: 30_000 });
+    await expect(alert).toContainText("Nothing from this archive was kept");
+  });
 });

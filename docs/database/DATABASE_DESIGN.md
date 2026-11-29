@@ -592,11 +592,11 @@ See §12 for conventions. Initial versions (M1–M9 add them as features land, n
 |---|---|---|
 | `V001__platform_init.sql` ✅ | P1 | Extension `vector` (no-op when the init script created it), `app_user` + seed, `idempotency_key`, `error_event`. UUIDs are generated in the app, so `pgcrypto` isn't needed |
 | `V002__jobs.sql` ✅ | P1 | `job` (incl. `params jsonb` for handler input), `job_event`. `job.project_id` gets its FK in `V020` |
-| `V021__modulith_event_publication.sql` | P3 | Spring Modulith JDBC schema, copied from the pinned Modulith version when the first domain events are introduced |
+| `V021__modulith_event_publication.sql` | P4 (moved from P3) | Spring Modulith JDBC schema. P3's events (`ProjectDeleting`, `ProjectDeleted`, `ProjectSourceReady`) are synchronous/after-commit and need no publication registry. It's added with the first asynchronous cross-module listener (analysis consuming `ProjectSourceReady`) |
 
 > **Changed 2026-11-29 (Phase 1):** the event-publication table moved from `V002` to `V021`. Flyway runs with `out-of-order=false`, so a version can't be reserved and filled in later. Phase 1 has no domain events yet.
 | `V010__ai_config.sql` ✅ | P2 | `ai_runtime_config`, `model_route`, `model_profile`, `ai_generation_log`. Default rows are inserted by the app (MODEL_ROUTING §7.9) |
-| `V020__project_inventory.sql` | P3 | `project`, `project_language`, `project_file`, `processing_diagnostic`, FK `job.project_id → project(id) ON DELETE CASCADE` |
+| `V020__project_inventory.sql` ✅ | P3 | `project`, `project_language`, `project_file`, `processing_diagnostic`, FK `job.project_id → project(id)` **ON DELETE SET NULL** (changed: a failed import deletes its project, but its job must keep the failure reason), `job.error_hint`. `project.archive_sha256` nullable for GITHUB until downloaded. `project.active_index_version_id` and `project_file.module_node_id` are added in P4 with their target tables |
 | `V030__analysis.sql` | M4 | `technology*`, `external_dependency`, `symbol`, `symbol_relation*`, `file_dependency`, `route`, `entry_point`, `module_*`, `file_analysis_cache` |
 | `V040__indexing.sql` | M5 | `index_version`, `file_index_state`, `chunk` (+ generated tsvectors), `chunk_embedding`, `embedding_cache`, `vector_index_registry` + 1024 HNSW index, FK `project.active_index_version_id` |
 | `V050__explanation_chat.sql` | M6 | `explanation`, `chat_message` |

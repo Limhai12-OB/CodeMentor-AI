@@ -14,8 +14,16 @@ vi.mock("next/navigation", () => ({
 
 describe("navigation config", () => {
   it("only lists implemented sections (no placeholders)", () => {
-    expect(PRIMARY_NAV.map((i) => i.label)).toEqual(["Dashboard"]);
+    expect(PRIMARY_NAV.map((i) => i.label)).toEqual(["Dashboard", "My Projects"]);
     expect(SECONDARY_NAV.map((i) => i.label)).toEqual(["Settings"]);
+  });
+
+  it("builds breadcrumbs for project files", () => {
+    expect(breadcrumbsFor("/projects/0190-abc/files").map((c) => c.label)).toEqual([
+      "My Projects",
+      "Files",
+    ]);
+    expect(breadcrumbsFor("/import").map((c) => c.label)).toEqual(["Import"]);
   });
 
   it("matches active items by exact path or prefix", () => {

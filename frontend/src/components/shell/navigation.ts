@@ -1,4 +1,4 @@
-import { LayoutDashboard, Settings, type LucideIcon } from "lucide-react";
+import { FolderKanban, LayoutDashboard, Settings, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   label: string;
@@ -13,7 +13,10 @@ export interface NavItem {
  * remaining global sections (My Projects, Learning Paths, Lessons, Practice Lab, Progress) are
  * added by the phases that build them, never as placeholders (MVP_SCOPE §1.4).
  */
-export const PRIMARY_NAV: NavItem[] = [{ label: "Dashboard", href: "/", icon: LayoutDashboard }];
+export const PRIMARY_NAV: NavItem[] = [
+  { label: "Dashboard", href: "/", icon: LayoutDashboard },
+  { label: "My Projects", href: "/projects", icon: FolderKanban, matchPrefix: "/projects" },
+];
 
 export const SECONDARY_NAV: NavItem[] = [
   { label: "Settings", href: "/settings/ai", icon: Settings, matchPrefix: "/settings" },
@@ -22,6 +25,8 @@ export const SECONDARY_NAV: NavItem[] = [
 /** Breadcrumb labels per route segment path. */
 const ROUTE_TITLES: Record<string, string> = {
   "/": "Dashboard",
+  "/import": "Import",
+  "/projects": "My Projects",
   "/settings": "Settings",
   "/settings/ai": "AI & models",
   "/settings/privacy": "Privacy & data",
@@ -44,6 +49,7 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
     const label = ROUTE_TITLES[path];
     if (label) crumbs.push({ label, href: path });
   }
+  if (/^\/projects\/[^/]+\/files$/.test(pathname)) crumbs.push({ label: "Files", href: pathname });
   return crumbs;
 }
 

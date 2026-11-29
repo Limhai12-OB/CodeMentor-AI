@@ -1,6 +1,6 @@
 # CodeMentor AI — Development Status Tracker
 
-Last updated: 2026-11-29 (Phase 2 complete, awaiting G2a/G2) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
+Last updated: 2026-11-29 (Phase 3 complete, awaiting G3; G2/G2a still open) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
 
 **Update rule:** every task commit updates its row here (status, date, commit, notes). Gates are recorded only with the owner's explicit approval.
 
@@ -12,8 +12,8 @@ Last updated: 2026-11-29 (Phase 2 complete, awaiting G2a/G2) · Source of task d
 |---|---|---|---|---|---|---|
 | P0 | Project preparation | 6 | 6 | ✅ Done | G0 | ✅ 2026-11-29 (owner approved roadmap and asked to start Phase 1) |
 | P1 | Application foundation | 22 | 22 | ✅ Done | G1 | ✅ 2026-11-29 (owner asked to implement the next milestone) |
-| P2 | Ollama integration | 16 | 16 | ✅ Implemented, awaiting review | G2a, G2 | Pending |
-| P3 | Project import | 18 | 0 | ⬜ Not started | G3 | — |
+| P2 | Ollama integration | 16 | 16 | ✅ Implemented, awaiting review | G2a, G2 | Pending (owner proceeded to P3 without a recorded G2 decision) |
+| P3 | Project import | 18 | 18 | ✅ Implemented, awaiting review | G3 | Pending |
 | P4 | Repository intelligence | 34 | 0 | ⬜ Not started | G4a, G4 | — |
 | P5 | Learning path | 14 | 0 | ⬜ Not started | G5 | — |
 | P6 | Code Deep Dive | 18 | 0 | ⬜ Not started | G6 (v0.1.0-alpha) | — |
@@ -22,7 +22,7 @@ Last updated: 2026-11-29 (Phase 2 complete, awaiting G2a/G2) · Source of task d
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 44 / 183 tasks done.
+**Overall:** 62 / 183 tasks done.
 
 ## 2. Pending owner decisions
 
@@ -30,7 +30,8 @@ Last updated: 2026-11-29 (Phase 2 complete, awaiting G2a/G2) · Source of task d
 |---|---|---|---|
 | D1 | Approve roadmap + Phase 0 (gate G0) | Start of P1 | ✅ Approved 2026-11-29 |
 | D7 | Gate G1: review Phase 1 (look & feel, CI, foundation) | Start of P2 | ✅ Treated as approved 2026-11-29 (owner: "implement the next approved milestone") |
-| D8 | Gate G2: review Phase 2 (AI module, settings UI) | Start of P3 | Open |
+| D8 | Gate G2: review Phase 2 (AI module, settings UI) | Start of P3 | Open (owner requested Phase 3 directly on 2026-11-29) |
+| D9 | Gate G3: review Phase 3 (import, security report) | Start of P4 | Open |
 | D2 | FR-157 global learning navigation (sidebar Learning Paths / Lessons / Practice / Progress indexes) | P5-10 | Open |
 | D3 | PRD open questions Q1–Q8 (pilot participants, UI language, Windows support, pass mark, pre/post test authoring, Phase 2 language, weak-area practice priority, progress export) | Before P8 (pilot) | Open |
 | D4 | 8 GB laptop support (currently Phase 2) | P10 | Open |
@@ -102,24 +103,24 @@ Last updated: 2026-11-29 (Phase 2 complete, awaiting G2a/G2) · Source of task d
 
 | ID | Task | Size | Status | Date | Commit | Notes |
 |---|---|---|---|---|---|---|
-| P3-01 | Flyway `V020`: `project`, `project_language`, `project_file`, `processing_diagnostic` | S | ⬜ | | | |
-| P3-02 | `workspace`: data dir layout (0700), `PathGuard` | M | ⬜ | | | |
-| P3-03 | `security`: `SecretScanner`, `SecretMasker`, filename rules. Plug patterns into log m… | M | ⬜ | | | |
-| P3-04 | `SafeZipExtractor` + adversarial fixtures (slip, absolute, drive, symlink, hardlink,… | L | ⬜ | | | |
-| P3-05 | ZIP intake: streamed multipart, signature check, SHA-256, limits. `POST /imports/zip`… | M | ⬜ | | | |
-| P3-06 | `GithubUrlValidator` + SSRF corpus | S | ⬜ | | | |
-| P3-07 | GitHub client: resolve ref→SHA, zipball streaming with redirect allow-list, limits, e… | M | ⬜ | | | |
-| P3-08 | Inventory & filtering: walk (`NOFOLLOW_LINKS`), DIR rows, default ignores, `.gitignor`… | M | ⬜ | | | |
-| P3-09 | Scan stage: sensitive flags, masked ranges, counters, diagnostics | S | ⬜ | | | |
-| P3-10 | Import pipeline: `IMPORT_PIPELINE` stages EXTRACTING → SCANNING (temporary terminal ``… | M | ⬜ | | | |
-| P3-11 | Projects API: list/get/patch/opened/delete (`confirmName`), workspace deletion listen… | M | ⬜ | | | |
-| P3-12 | Files API: lazy tree, content (masked, sensitive → null, ETag), metadata (pre-analysi… | M | ⬜ | | | |
-| P3-13 | Import UI (S2): ZIP/GitHub tabs, dropzone, client SHA-256 + duplicate warning, upload… | L | ⬜ | | | |
-| P3-14 | Processing view + jobs indicator: `JobProgress` with SSE + polling fallback, stage st… | M | ⬜ | | | |
-| P3-15 | My Projects (S1a): list, status badges, rename, delete dialog (typed confirmation) | M | ⬜ | | | |
-| P3-16 | `FileTree` component (ARIA tree, lazy, flags) + minimal project Files page (plain tex… | M | ⬜ | | | |
-| P3-17 | E2E smoke: import fixture ZIP → files visible. Malicious ZIP → clear error | S | ⬜ | | | |
-| P3-18 | Security test report (ZIP, PathGuard, SSRF, secrets) + docs/status update → gate G3 | S | ⬜ | | | |
+| P3-01 | Flyway `V020`: `project`, `project_language`, `project_file`, `processing_diagnostic` | S | ✅ | 2026-11-29 | phase-3 commit | V020 + error_hint. Deviations: job FK SET NULL, archive hash nullable for GitHub (SEC §16) |
+| P3-02 | `workspace`: data dir layout (0700), `PathGuard` | M | ✅ | 2026-11-29 | phase-3 commit | workspace module: data dir/projects 0700, PathRules, PathGuard (fs + inventory). PathGuardTest; 93.5 % lines |
+| P3-03 | `security`: `SecretScanner`, `SecretMasker`, filename rules. Plug patterns into log m… | M | ✅ | 2026-11-29 | phase-3 commit | SecretScanner + masking; Google/Stripe/JWT added to log masking. 41-case corpus |
+| P3-04 | `SafeZipExtractor` + adversarial fixtures (slip, absolute, drive, symlink, hardlink,… | L | ✅ | 2026-11-29 | phase-3 commit | SafeZipExtractor (Commons Compress): 30 adversarial cases, no residue; 93.3 % lines |
+| P3-05 | ZIP intake: streamed multipart, signature check, SHA-256, limits. `POST /imports/zip`… | M | ✅ | 2026-11-29 | phase-3 commit | POST /imports/zip (disk-buffered multipart, signature, SHA-256, 413/415), GET /imports/duplicates |
+| P3-06 | `GithubUrlValidator` + SSRF corpus | S | ✅ | 2026-11-29 | phase-3 commit | GithubUrlValidator: 28-payload SSRF corpus, zero network calls asserted in IT |
+| P3-07 | GitHub client: resolve ref→SHA, zipball streaming with redirect allow-list, limits, e… | M | ✅ | 2026-11-29 | phase-3 commit | GitHub resolve/import, manual redirects to codeload only, rate-limit/404 mapping. FakeGithub IT + real import (octocat/Hello-World) |
+| P3-08 | Inventory & filtering: walk (`NOFOLLOW_LINKS`), DIR rows, default ignores, `.gitignor`… | M | ✅ | 2026-11-29 | phase-3 commit | FileInventory: NOFOLLOW walk, DIR rows, configurable default ignores, .gitignore (JGit parse only), binary/encoding, language + role |
+| P3-09 | Scan stage: sensitive flags, masked ranges, counters, diagnostics | S | ✅ | 2026-11-29 | phase-3 commit | Sensitive flags, masked ranges, counters, diagnostics |
+| P3-10 | Import pipeline: `IMPORT_PIPELINE` stages EXTRACTING → SCANNING (temporary terminal ``… | M | ✅ | 2026-11-29 | phase-3 commit | IMPORT_PIPELINE: EXTRACTING → SCANNING → READY (temporary until P4); cleanup on failure/cancel; ProjectSourceReady |
+| P3-11 | Projects API: list/get/patch/opened/delete (`confirmName`), workspace deletion listen… | M | ✅ | 2026-11-29 | phase-3 commit | Projects API (list/sort/get/patch/opened/typed delete); ProjectDeleting cancels jobs; workspace deleted after commit |
+| P3-12 | Files API: lazy tree, content (masked, sensitive → null, ETag), metadata (pre-analysi… | M | ✅ | 2026-11-29 | phase-3 commit | Files API: lazy tree, guarded masked content (ETag/304), metadata subset, index |
+| P3-13 | Import UI (S2): ZIP/GitHub tabs, dropzone, client SHA-256 + duplicate warning, upload… | L | ✅ | 2026-11-29 | phase-3 commit | Import UI: ZIP/GitHub tabs, dropzone, client SHA-256 duplicate warning, XHR progress + cancel, per-code errors, privacy card |
+| P3-14 | Processing view + jobs indicator: `JobProgress` with SSE + polling fallback, stage st… | M | ✅ | 2026-11-29 | phase-3 commit | Processing view: SSE with polling fallback, stage stepper, notes, cancel, failure titles + hints |
+| P3-15 | My Projects (S1a): list, status badges, rename, delete dialog (typed confirmation) | M | ✅ | 2026-11-29 | phase-3 commit | My Projects: list, sort, status, rename, typed-name delete, E1 |
+| P3-16 | `FileTree` component (ARIA tree, lazy, flags) + minimal project Files page (plain tex… | M | ✅ | 2026-11-29 | phase-3 commit | Flat ARIA FileTree (lazy, keyboard), plain-text viewer, sensitive/binary/too-large notices |
+| P3-17 | E2E smoke: import fixture ZIP → files visible. Malicious ZIP → clear error | S | ✅ | 2026-11-29 | phase-3 commit | Playwright: mocked import/projects specs (3 viewports, axe) + live e2e: real ZIP import → files, zip-slip → clear error |
+| P3-18 | Security test report (ZIP, PathGuard, SSRF, secrets) + docs/status update → gate G3 | S | ✅ | 2026-11-29 | phase-3 commit | docs/qa/SECURITY_TEST_REPORT.md §4, SEC §16. JaCoCo gate ≥ 90 % on security classes (all met), 90.2 % overall |
 
 ### Phase 4 — Repository intelligence
 
@@ -300,4 +301,5 @@ Known defects and follow-ups discovered during implementation (severity: high / 
 | G0 | 2026-11-29 | Roadmap set + specs | Approved (owner instructed Phase 1 start) | |
 | G1 | 2026-11-29 | Phase 1 report, screenshots, test results | Treated as approved: owner asked to "implement the next approved milestone" | Please confirm or raise review findings |
 | G2a | | docs/MODEL_EVALUATION.md run #1 | Pending | Routing proposals 1–4 |
-| G2 | | Phase 2 report | Pending | |
+| G2 | | Phase 2 report | Pending | Owner asked for Phase 3 (secure import) without recording a G2 decision |
+| G3 | | Phase 3 report, SECURITY_TEST_REPORT §4 | Pending | |

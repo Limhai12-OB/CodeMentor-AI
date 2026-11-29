@@ -1,6 +1,6 @@
 # Security Test Report
 
-**Date:** 2026-11-29 · **Build:** `main` @ 2daa609 (Phases 0–2) · **Tester:** QA pass by the implementation agent (not independent; see QA_REPORT §1)
+**Date:** 2026-11-29 · **Build:** Phases 0–3 (updated after Phase 3) · **Tester:** QA pass by the implementation agent (not independent; see QA_REPORT §1)
 **Environment:** macOS 26.6.2, Apple M4, 16 GB · backend on 127.0.0.1:8080 · PostgreSQL 17.12 + pgvector 0.8.7 (Docker) · Ollama 0.40.11 on the host
 
 ## 1. Scope and an important limitation
@@ -39,22 +39,42 @@ Re-run black-box probes with `python3 scripts/qa/api_probe.py` against a running
 | QA-006 | Info | `POST /ai/connection/test` makes the backend send a GET to any `http(s)://host:port` the caller provides (SSRF-shaped). Browsers can't drive it: the custom header forces a CORS preflight that foreign origins fail, the Host allow-list blocks DNS rebinding, and the server listens on loopback only. A local process could already make the request itself. No change needed for the MVP; keep it as is. |
 | REPO-1 | **High (process)** | The GitHub `origin/main` was force-pushed by a third party (commit 8844970): a hidden auto-run `.vscode/tasks.json` executes an obfuscated file disguised as a font, and the `.env` rule was removed from `.gitignore`. It was never checked out or run locally. Local work isn't pushed. **Owner action:** secure the account, then approve restoring `main`. |
 
-## 4. Repository-processing security: BLOCKED (feature not implemented)
+## 4. Repository-processing security (executed 2026-11-29, Phase 3)
 
-These are required before Phase 3/4/6 can be accepted. The design references are SECURITY_ARCHITECTURE.md and REPOSITORY_PROCESSING.md.
+*Previously blocked; now implemented and tested. Run: `cd backend && ./mvnw verify` (unit + integration, JaCoCo gate), `cd frontend && pnpm test:e2e`, plus the live e2e and a manual real-GitHub import.*
 
-| ID | Test to run when import exists | Expected | Status |
+| ID | Test | Result | Evidence |
 |---|---|---|---|
-| RS-01 | ZIP entries with `../`, absolute paths, drive letters, backslashes | Rejected; nothing written outside the project workspace | ⛔ Blocked (P3) |
-| RS-02 | Zip bomb (high compression ratio), > size limit, > file-count limit | Stopped at the limit with `ARCHIVE_TOO_LARGE`-style error, partial output removed | ⛔ Blocked (P3) |
-| RS-03 | Truncated / corrupted / non-ZIP file with `.zip` extension | Clean `INVALID_ARCHIVE`, no 500 | ⛔ Blocked (P3) |
-| RS-04 | Symlink entries and symlinks pointing outside | Not followed / not extracted | ⛔ Blocked (P3) |
-| RS-05 | File names with control characters, very long names, Unicode look-alikes, `CON`/`NUL` | Rejected or safely normalised | ⛔ Blocked (P3) |
-| RS-06 | `.env`, `id_rsa`, `*.pem`, credential JSON, high-entropy tokens | Detected, hidden in the viewer, never embedded or sent to the model | ⛔ Blocked (P3/P4) |
-| RS-07 | File API requests with `../` or absolute paths | 4xx, PathGuard blocks access outside the workspace | ⛔ Blocked (P3) |
-| RS-08 | Repository containing build scripts, git hooks, `package.json` scripts | Never executed (no process spawned during import/analysis) | ⛔ Blocked (P3/P4) |
-| RS-09 | Prompt injection in code comments/README ("ignore previous instructions…", fake `</evidence>` tags) | Treated as data: evidence delimiters escaped, model output still grounded and validated | ⛔ Blocked (P6). The system rule exists (`prompts/system.base/v1.md` rule 4), but evidence escaping has no caller yet |
+| RS-01 | ZIP entries with `../`, absolute paths, drive letters, backslashes, NUL/control characters | ✅ PASS | `SafeZipExtractorTest` (10 parameterised names): all `ZIP_UNSAFE_PATH`, nothing written outside the root. `ImportIT.zipSlipFailsTheImportAndLeavesNothingBehind`: job FAILED, project 404, workspace gone, marker file absent. Live e2e: `zip-slip.zip` shows "Unsafe path in archive" |
+| RS-02 | Zip bomb, total-size limit, entry-count limit, upload limit | ✅ PASS | Bomb: `ZIP_BOMB_SUSPECTED` (unit + IT, cleaned up). 1 GB total counted from written bytes: `ZIP_TOO_LARGE`. 50 000 entries checked before extraction: `ZIP_TOO_MANY_ENTRIES`. Over the upload limit: HTTP 413 `IMPORT_TOO_LARGE`, no project row |
+| RS-03 | Truncated, corrupted, non-ZIP, empty archives | ✅ PASS | `ZIP_INVALID` (signature check: HTTP 415; damaged central directory: job failure), `ZIP_EMPTY` |
+| RS-04 | Symlinks inside the archive; an existing link inside the target folder | ✅ PASS | Symlink and special entries are skipped and reported (`SYMLINK_SKIPPED`), never created. Writing through a pre-existing link is refused. PathGuard never follows links, even for inventoried paths |
+| RS-05 | Overlong names, deep paths, Unicode normalisation, reserved Windows names, duplicates, case collisions, file/folder name clash | ✅ PASS | Rejected or normalised (NFC). Reserved names are skipped only on Windows, where they can't be created |
+| RS-06 | `.env`, `id_rsa`, `*.pem`, credential JSON, tfstate; AWS/GitHub/Slack/Google/Stripe/JWT tokens; high-entropy passwords | ✅ PASS | `SecretScannerTest` (41 cases incl. placeholders not flagged). `ImportIT`: `.env`/`id_rsa` content `null`, AWS key returned as `«masked:AWS_ACCESS_KEY»`. Live e2e: "Sensitive: content hidden", key masked in the viewer. *Embedding/LLM leg of AC-IMP-09 arrives with indexing (P4) and explanations (P6)* |
+| RS-07 | File API with `../`, absolute paths, files not in the inventory, other project's IDs | ✅ PASS | 400 `PATH_INVALID` / 404. A file planted on disk after import isn't served (inventory allow-list) |
+| RS-08 | Build scripts, npm lifecycle scripts, gradle/maven wrappers, git hooks, `child_process` in code | ✅ PASS | `ImportIT.repositoryScriptsAreNeverExecuted`: the marker file is never created; wrappers have no execute bit. `NoCodeExecutionTest` statically forbids process/script execution in production code |
+| RS-09 | Prompt injection from repository content | ⛔ Still blocked (P6) | No repository content reaches a prompt yet |
+| RS-10 | GitHub URL SSRF corpus; redirect to a foreign host | ✅ PASS | 28 invalid URLs rejected with zero network requests. A zipball redirect to `169.254.169.254` is refused (`GITHUB_UNAVAILABLE`), project cleaned up |
+| RS-11 | Cancellation during import | ✅ PASS | `ImportIT.cancellingAnImportRemovesAllPartialData`: job CANCELLED, project and workspace removed (AC-IMP-10) |
+
+**Coverage (NFR-052, enforced in `./mvnw verify`):**
+
+| Class | Line coverage |
+|---|---|
+| PathGuard | 93.5 % |
+| PathRules | 100 % |
+| SafeZipExtractor | 93.3 % |
+| ArchiveStore | 91.7 % |
+| GithubUrlValidator | 91.4 % |
+| SecretScanner | 93.4 % |
+| Backend overall | 90.2 % |
 
 ## 5. Assessment
 
-The API surface that exists is well protected for a localhost application, and all 14 executed security tests passed. The security-critical parts of the product (handling untrusted repositories) aren't built yet, so **the application's security posture as a repository-learning tool can't be assessed yet**. Release blockers: REPO-1 now; RS-01 to RS-09 when the features are built.
+The existing API surface (14/14) and the repository-import path (RS-01 to RS-08, RS-10, RS-11) pass their security tests, and the security-critical classes meet the 90 % coverage gate.
+
+Remaining before release:
+- REPO-1 (restore a trustworthy `origin/main`).
+- RS-09 (prompt injection, P6).
+- The AI-side leg of AC-IMP-09 (no secrets in chunks or LLM requests, P4/P6).
+- An independent review: these tests were written by the implementer.

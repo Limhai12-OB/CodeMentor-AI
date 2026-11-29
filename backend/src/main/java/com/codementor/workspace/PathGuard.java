@@ -39,6 +39,16 @@ public class PathGuard {
     this.inventory = inventory;
   }
 
+  /**
+   * Lexical confinement. {@link PathRules#normalize} already rejects every escaping path; this is
+   * the independent second check (defence in depth), tested directly.
+   */
+  static void requireWithin(Path root, Path candidate) {
+    if (!candidate.startsWith(root) || candidate.equals(root)) {
+      throw new Denied("OUTSIDE_ROOT", "Path is outside the project");
+    }
+  }
+
   public ResolvedPath resolve(UUID projectId, String relativePath) {
     String normalized;
     try {
@@ -47,18 +57,13 @@ public class PathGuard {
       throw new Denied(e.reason(), e.getMessage());
     }
     Path root = workspace.sourceDir(projectId).toAbsolutePath().normalize();
-    Path candidate = root.resolve(normalized).normalize();
-    if (!candidate.startsWith(root) || candidate.equals(root)) {
-      throw new Denied("OUTSIDE_ROOT", "Path is outside the project");
-    }
+    requireWithin(root, root.resolve(normalized).normalize());
     try {
       // Resolve the root once (the data dir itself may live under a link, e.g. /var on macOS),
       // then require that nothing below it is a link.
       Path realRoot = root.toRealPath();
       Path real = realRoot.resolve(normalized).normalize();
-      if (!real.startsWith(realRoot) || real.equals(realRoot)) {
-        throw new Denied("OUTSIDE_ROOT", "Path is outside the project");
-      }
+      requireWithin(realRoot, real);
       for (Path p = real; !p.equals(realRoot); p = p.getParent()) {
         if (Files.isSymbolicLink(p)) {
           throw new Denied("SYMLINK", "Links aren't followed");

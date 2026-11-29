@@ -243,6 +243,15 @@ Errors: 422 `GITHUB_URL_INVALID` (no network call made), 404 `GITHUB_NOT_FOUND`,
 
 **`POST /imports/github`**: `{ url: string; commitSha?: string; name?: string; focusPaths?: string[] }` → **202** `ImportStarted`. Supports `Idempotency-Key`.
 
+**Implementation notes (P3):**
+- `ProjectDetail` is returned flat (all `ProjectSummary` fields plus details), matching `extends`.
+- `source.archiveSha256` is `null` for a GitHub project until its archive has been downloaded.
+- Failed jobs include `error.hint` (the suggested fix, FR-018).
+- `GITHUB_RATE_LIMITED` carries `retryAfterSeconds` in the Problem body; there's no `Retry-After` header yet.
+- `Idempotency-Key` on `POST /imports/github` isn't implemented yet.
+- `TreeNode` also has `children` (filled when `depth > 1`) and `truncated`.
+- Files `metadata` returns the pre-analysis subset: `module`, `symbolsCount`, `imports`, `importedBy`, `taughtIn` and `indexState` arrive with Phase 4/5.
+
 **`GET /imports/duplicates?archiveSha256=`** or **`?githubUrl=&commitSha=`** → `{ duplicates: ProjectSummary[] }` (FR-020. The client computes SHA-256 before upload).
 
 **`GET /projects?page&size&sort&status`**: sort ∈ `lastOpenedAt, name, createdAt` → `Page<ProjectSummary>`.

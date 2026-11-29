@@ -5,11 +5,11 @@
 | **Version** | 1.0 (draft for owner review) |
 | **Date** | 2026-11-29 |
 | **Status** | Pre-implementation. Supersedes `docs/PRODUCT_SPEC.md` (M0 draft) |
-| **Companion docs** | [USER_PERSONAS.md](USER_PERSONAS.md) · [USER_STORIES.md](USER_STORIES.md) · [MVP_SCOPE.md](MVP_SCOPE.md) · [../ARCHITECTURE.md](../ARCHITECTURE.md) · [../ROADMAP.md](../ROADMAP.md) |
+| **Companion docs** | [USER_PERSONAS.md](USER_PERSONAS.md) · [USER_STORIES.md](USER_STORIES.md) · [MVP_SCOPE.md](MVP_SCOPE.md) · [../architecture/](../architecture/SYSTEM_ARCHITECTURE.md) · [../ROADMAP.md](../ROADMAP.md) |
 
 > **Don't just build with AI. Understand what you build.**
 
-**How to read this document.** The PRD defines *what* the product does and *how we know it works*. `ARCHITECTURE.md` defines *how* it is built. Requirement IDs (`FR-xxx`, `NFR-xxx`, `AC-xxx`, `US-xxx`, `RISK-xx`) are stable: tests, roadmap items, and commits reference them. IDs are never reused, and gaps between ranges are deliberate so requirements can be added inside a module.
+**How to read this document.** The PRD defines *what* the product does and *how we know it works*. The documents in `docs/architecture/` define *how* it is built. Requirement IDs (`FR-xxx`, `NFR-xxx`, `AC-xxx`, `US-xxx`, `RISK-xx`) are stable: tests, roadmap items, and commits reference them. IDs are never reused, and gaps between ranges are deliberate so requirements can be added inside a module.
 
 **Evidence convention.** This document uses no market statistics or user research, because none has been run for this product. Statements are labelled as follows:
 - **[Fact]**: verifiable without product-specific research (e.g. how Ollama or ZIP files work).
@@ -131,7 +131,7 @@ Full catalogue with priorities and requirement links: [USER_STORIES.md](USER_STO
 
 ## 6. Product Modules
 
-Eight user-facing modules, each mapped to backend modules in `ARCHITECTURE.md` §2.
+Eight user-facing modules, each mapped to backend modules in `architecture/BACKEND_ARCHITECTURE.md` §2.
 
 | # | Module | Purpose | Backend module(s) | Requirements |
 |---|---|---|---|---|
@@ -283,7 +283,7 @@ Priority: **M** = Must (MVP), **S** = Should (MVP if time allows, otherwise firs
 | FR-074 | Go-to-definition shall navigate from a reference to its declaration when the target is a resolved project symbol (from the index). Unresolved references do nothing and show no error. | S |
 | FR-075 | The user shall be able to request an explanation of a file, symbol, or line range at a chosen depth (beginner / intermediate / advanced, defaulting from the FR-051 level). | M |
 | FR-076 | An explanation shall contain: **Purpose** (what it does and *why it exists* in this project), **Step-by-step walkthrough** (referencing line ranges), **Concepts used** (each linkable), **Related code** (callers, callees, imports, and usages from the deterministic graph, not LLM-guessed), and **Watch out for** (pitfalls, edge cases). | M |
-| FR-077 | Every citation `[path:start-end]` in AI output shall be validated: path exists in the project, file isn't sensitive, range lies within the file. Invalid citations are removed before display and logged with the model name. Valid citations render as links to the viewer. A "Sources" panel lists all retrieved context used. | M |
+| FR-077 | Every citation in AI output shall be validated before display. Citations reference the evidence blocks given to the model (`[E3]`, `[E3:25-30]`) or a literal `[path:start-end]` (architecture ADR-8). The evidence ID must exist and the sub-range must lie within it, or the path must exist in the project, not be sensitive, and have the range within the file. Invalid citations are removed before display and logged with the model name. Valid citations render as links to the viewer. A "Sources" panel lists all retrieved context used. | M |
 | FR-078 | Explanations shall stream token by token and be cancellable. The first token is shown within NFR-003 limits. | M |
 | FR-079 | Selecting a concept shall show a short concept explanation, and link to the learning-path topic covering it if one exists. | S |
 | FR-080 | The user shall be able to ask follow-up questions in a project-scoped tutor chat. Context includes the current selection, retrieved chunks, and recent conversation turns. Conversation history persists per project. | M |
@@ -375,7 +375,7 @@ Reference machine: Apple Silicon, 10 CPU cores, 16 GB RAM, SSD, Ollama running n
 | ID | Requirement |
 |---|---|
 | NFR-020 | Imported content is untrusted. The system never executes, builds, installs, or runs scripts from imported projects. |
-| NFR-021 | All project file access goes through a single path guard that confines access to the project root and refuses symlinks. Verified by tests for every rule in ARCHITECTURE §6. |
+| NFR-021 | All project file access goes through a single path guard that confines access to the project root and refuses symlinks. Verified by tests for every rule in `architecture/SECURITY_ARCHITECTURE.md` §3–§4. |
 | NFR-022 | Database schema changes use versioned migrations, and never drop user data without an explicit migration reviewed by the owner. |
 | NFR-023 | The backend binds to `127.0.0.1` by default. CORS allows only the configured frontend origin. Mutating requests require a custom header (CSRF mitigation). |
 | NFR-024 | AI-generated and repository-derived Markdown is rendered with sanitisation (no raw HTML or scripts). |

@@ -4,7 +4,7 @@ Last updated: 2026-11-29
 
 | Milestone | Status | Notes |
 |---|---|---|
-| M0 Planning & specifications | ✅ Done (awaiting owner review) | PRD (+ personas, user stories, MVP scope), architecture, roadmap, testing strategy written |
+| M0 Planning & specifications | ✅ Done (awaiting owner review) | PRD (+ personas, user stories, MVP scope), architecture set (8 docs in `architecture/`), roadmap written |
 | M1 Foundation | ⏳ Not started | |
 | M2 Local AI | ⏳ Not started | |
 | M3 Secure import & explorer | ⏳ Not started | |

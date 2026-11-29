@@ -6,7 +6,7 @@ CodeMentor AI is a local-first learning platform. You import a software project 
 
 ## Status
 
-🚧 **Product requirements and architecture defined; implementation not started.** See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md).
+🚧 **PRD and full technical architecture defined; implementation not started.** See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md).
 
 ## Planned stack
 
@@ -22,9 +22,9 @@ CodeMentor AI is a local-first learning platform. You import a software project 
 |---|---|
 | [PRD](docs/product/PRD.md) | Problem, goals, modules, requirements (FR/NFR), acceptance criteria, risks |
 | [Personas](docs/product/USER_PERSONAS.md) · [User stories](docs/product/USER_STORIES.md) · [MVP scope](docs/product/MVP_SCOPE.md) | Who it's for, what they need, what's in and out of the MVP |
-| [Architecture](docs/ARCHITECTURE.md) | Modules, data model, AI grounding, security, ADRs |
+| [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) | Principles, containers, deployment, observability, ADRs, links to backend / frontend / AI / repository processing / security / API docs |
 | [Roadmap](docs/ROADMAP.md) | Milestones, acceptance criteria, risks, dependencies |
-| [Testing](docs/TESTING.md) | Test layers, fixtures, AI evaluation, definition of done |
+| [Testing strategy](docs/architecture/TESTING_STRATEGY.md) | Test layers, fixtures, AI evaluation, security tests, CI, definition of done |
 | [Status](docs/IMPLEMENTATION_STATUS.md) | What works today |
 | [Project instructions](docs/PROJECT_INSTRUCTIONS.md) | Master build instructions |
 

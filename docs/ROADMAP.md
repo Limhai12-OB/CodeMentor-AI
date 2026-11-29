@@ -23,7 +23,7 @@ Each milestone ends with: all checks green, docs updated, commit + push, a miles
 | M10 | Hardening, polish, E2E, model evaluation, release | 18 + all | M9 |
 
 ### M0 — Planning & specifications ✅ (this milestone)
-Deliverables: `product/PRD.md`, `product/USER_PERSONAS.md`, `product/USER_STORIES.md`, `product/MVP_SCOPE.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `TESTING.md`, `IMPLEMENTATION_STATUS.md`, `CLAUDE.md`, README.
+Deliverables: `product/PRD.md`, `product/USER_PERSONAS.md`, `product/USER_STORIES.md`, `product/MVP_SCOPE.md`, `architecture/*.md` (8 documents), `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `CLAUDE.md`, README.
 
 ### M1 — Foundation
 - Monorepo layout. `backend/`: Spring Boot, Java 21, Maven wrapper, Spring Modulith, Flyway, springdoc-openapi, Actuator, problem-details error handling, CORS/security baseline (loopback bind).
@@ -45,7 +45,7 @@ Deliverables: `product/PRD.md`, `product/USER_PERSONAS.md`, `product/USER_STORIE
 - **Accept when**: malicious fixtures (zip-slip, absolute path, symlink, zip bomb, oversized, too many entries) are rejected with clear errors and leave no residue. Secret fixtures are detected. The GitHub URL validator rejects non-GitHub/SSRF-style inputs. A real public repo imports end-to-end.
 
 ### M4 — Repository analysis & project overview
-- Parser spike (Tree-sitter JNI on macOS arm64 + Linux container) → decide primary vs fallback (record result in ARCHITECTURE ADR-2).
+- Parser spike (Tree-sitter JNI on macOS arm64 + Linux container) → decide primary vs fallback (record result in `architecture/SYSTEM_ARCHITECTURE.md` ADR-2 and `REPOSITORY_PROCESSING.md` §6).
 - Language/technology detection with evidence, Java (JavaParser) and JS/TS analyzers, import resolution, dependency graph, entry points, key component ranking.
 - Overview page: stack, structure, entry points, key components, React Flow graph. (AI narrative is added in M6 once the grounding contract exists.)
 - **Accept when**: golden-file tests on fixture projects (Spring Boot app, Express app, Next.js app, mixed monorepo) match expected symbols/dependencies/technologies. NFR-001 is measured and reported.

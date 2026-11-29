@@ -1,6 +1,6 @@
 # CodeMentor AI — Development Status Tracker
 
-Last updated: 2026-11-29 · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
+Last updated: 2026-11-29 (Phase 1 complete) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
 
 **Update rule:** every task commit updates its row here (status, date, commit, notes). Gates are recorded only with the owner's explicit approval.
 
@@ -10,8 +10,8 @@ Last updated: 2026-11-29 · Source of task definitions: [TASK_BACKLOG.md](TASK_B
 
 | Phase | Name | Tasks | Done | Status | Gate | Gate approved |
 |---|---|---|---|---|---|---|
-| P0 | Project preparation | 6 | 4 | 🔵 In progress (awaiting G0) | G0 | — |
-| P1 | Application foundation | 22 | 0 | ⬜ Not started | G1 | — |
+| P0 | Project preparation | 6 | 6 | ✅ Done | G0 | ✅ 2026-11-29 (owner approved roadmap and asked to start Phase 1) |
+| P1 | Application foundation | 22 | 22 | ✅ Implemented, awaiting review | G1 | Pending |
 | P2 | Ollama integration | 16 | 0 | ⬜ Not started | G2a, G2 | — |
 | P3 | Project import | 18 | 0 | ⬜ Not started | G3 | — |
 | P4 | Repository intelligence | 34 | 0 | ⬜ Not started | G4a, G4 | — |
@@ -22,13 +22,14 @@ Last updated: 2026-11-29 · Source of task definitions: [TASK_BACKLOG.md](TASK_B
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 4 / 183 tasks done.
+**Overall:** 28 / 183 tasks done.
 
 ## 2. Pending owner decisions
 
 | # | Decision | Needed by | Status |
 |---|---|---|---|
-| D1 | Approve roadmap + Phase 0 (gate G0) | Start of P1 | Open |
+| D1 | Approve roadmap + Phase 0 (gate G0) | Start of P1 | ✅ Approved 2026-11-29 |
+| D7 | Gate G1: review Phase 1 (look & feel, CI, foundation) | Start of P2 | Open |
 | D2 | FR-157 global learning navigation (sidebar Learning Paths / Lessons / Practice / Progress indexes) | P5-10 | Open |
 | D3 | PRD open questions Q1–Q8 (pilot participants, UI language, Windows support, pass mark, pre/post test authoring, Phase 2 language, weak-area practice priority, progress export) | Before P8 (pilot) | Open |
 | D4 | 8 GB laptop support (currently Phase 2) | P10 | Open |
@@ -44,36 +45,36 @@ Last updated: 2026-11-29 · Source of task definitions: [TASK_BACKLOG.md](TASK_B
 | P0-01 | Repository bootstrap (README, `.gitignore`, remote `main`) | S | ✅ | 2026-11-29 | see git log | |
 | P0-02 | Product docs: PRD, personas, stories, MVP scope | L | ✅ | 2026-11-29 | see git log | |
 | P0-03 | Technical specs: architecture, design, AI engine, database, API | L | ✅ | 2026-11-29 | see git log | |
-| P0-04 | `docs/DEVELOPMENT_STANDARDS.md`: Java/TS conventions, package layout per module, nami… | M | ⬜ | | | |
-| P0-05 | `docs/SETUP.md`: prerequisite versions (Java 21, Node 24, pnpm, Docker, Ollama ≥ 0.40… | S | ⬜ | | | |
+| P0-04 | `docs/DEVELOPMENT_STANDARDS.md`: Java/TS conventions, package layout per module, nami… | M | ✅ | 2026-11-29 | phase-1 commit | docs/DEVELOPMENT_STANDARDS.md + .editorconfig |
+| P0-05 | `docs/SETUP.md`: prerequisite versions (Java 21, Node 24, pnpm, Docker, Ollama ≥ 0.40… | S | ✅ | 2026-11-29 | phase-1 commit | docs/SETUP.md (verified on owner's machine) |
 | P0-06 | Roadmap, phase breakdown, backlog, DoD, status tracker | M | ✅ | 2026-11-29 | see git log | |
 
 ### Phase 1 — Application foundation
 
 | ID | Task | Size | Status | Date | Commit | Notes |
 |---|---|---|---|---|---|---|
-| P1-01 | Backend skeleton: Maven wrapper, latest stable Spring Boot (pinned), Java 21, `com.co`… | S | ⬜ | | | |
-| P1-02 | Build quality: Spotless, JaCoCo (gates configured but enforced from P3), Surefire/Fai… | S | ⬜ | | | |
-| P1-03 | Spring Modulith + platform modules (`shared`, `security`, `observability`, `jobs`, `w`… | M | ⬜ | | | |
-| P1-04 | Typed configuration `codementor.*` (`@ConfigurationProperties` + validation). Profile… | S | ⬜ | | | |
-| P1-05 | Error handling: Problem Details advice, `ErrorCode` catalogue enum, correlation-ID fi… | M | ⬜ | | | |
-| P1-06 | Logging: Logback console/JSON/file, MDC (correlationId, jobId), `MaskingConverter` ho… | S | ⬜ | | | |
-| P1-07 | Security baseline: loopback bind, Host allow-list filter, CORS, `X-CodeMentor-Client`… | M | ⬜ | | | |
-| P1-08 | Health & info: Actuator (`health`, `info`, `metrics`), DB health, `GET /system/info` | S | ⬜ | | | |
-| P1-09 | springdoc OpenAPI + build-time snapshot export (`backend/openapi.json`) + diff script | S | ⬜ | | | |
-| P1-10 | `docker-compose.yml`: pinned `pgvector/pgvector:pg17` digest on 127.0.0.1, init scrip… | S | ⬜ | | | |
-| P1-11 | Flyway `V001` platform, `V002` Modulith event publication, `V003` jobs. Startup asser… | M | ⬜ | | | |
-| P1-12 | Testcontainers base class (`AbstractIntegrationTest`, same image digest) + migration… | S | ⬜ | | | |
-| P1-13 | Jobs core: registry, executors, state machine, cancel tokens, SSE `/jobs/{id}/events`… | L | ⬜ | | | |
-| P1-14 | Frontend skeleton: Next.js (pinned), TS strict, ESLint, Vitest + Testing Library + MS… | S | ⬜ | | | |
-| P1-15 | Design tokens: `globals.css` (dark default + light), Tailwind mapping, self-hosted In… | M | ⬜ | | | |
-| P1-16 | shadcn/ui primitives installed and themed. Button/Input/Badge variants and states | M | ⬜ | | | |
-| P1-17 | App shell: sidebar (expanded / rail / drawer), top bar, breadcrumbs, theme toggle (no… | L | ⬜ | | | |
-| P1-18 | Common components: `EmptyState`, `ErrorState`, skeletons, `StatusBadge`, `ConfirmDial`… | M | ⬜ | | | |
-| P1-19 | API client: `openapi-typescript` generation, typed fetch (headers, correlation ID, Pr… | M | ⬜ | | | |
-| P1-20 | Backend connectivity: top-bar status + global "backend unreachable" banner with retry… | S | ⬜ | | | |
-| P1-21 | Dev-only component gallery `/__gallery` (excluded from prod build) + Playwright scree… | S | ⬜ | | | |
-| P1-22 | GitHub Actions: backend verify, frontend checks, OpenAPI diff + TS type check, gitlea… | M | ⬜ | | | |
+| P1-01 | Backend skeleton: Maven wrapper, latest stable Spring Boot (pinned), Java 21, `com.co`… | S | ✅ | 2026-11-29 | phase-1 commit | Spring Boot 4.2.0, Java 21, Maven wrapper 3.10.2 |
+| P1-02 | Build quality: Spotless, JaCoCo (gates configured but enforced from P3), Surefire/Fai… | S | ✅ | 2026-11-29 | phase-1 commit | Spotless (google-java-format 2.0.0), JaCoCo report (gates from P3), Surefire/Failsafe |
+| P1-03 | Spring Modulith + platform modules (`shared`, `security`, `observability`, `jobs`, `w`… | M | ✅ | 2026-11-29 | phase-1 commit | Modules shared, security, observability, jobs. `workspace` moves to P3 with PathGuard (no empty module) |
+| P1-04 | Typed configuration `codementor.*` (`@ConfigurationProperties` + validation). Profile… | S | ✅ | 2026-11-29 | phase-1 commit | CodeMentorPropertiesTest (fail-fast) |
+| P1-05 | Error handling: Problem Details advice, `ErrorCode` catalogue enum, correlation-ID fi… | M | ✅ | 2026-11-29 | phase-1 commit | GlobalExceptionHandler, ErrorCode, CorrelationIdFilter, error_event |
+| P1-06 | Logging: Logback console/JSON/file, MDC (correlationId, jobId), `MaskingConverter` ho… | S | ✅ | 2026-11-29 | phase-1 commit | Text logs + masking. JSON format deferred (optional) |
+| P1-07 | Security baseline: loopback bind, Host allow-list filter, CORS, `X-CodeMentor-Client`… | M | ✅ | 2026-11-29 | phase-1 commit | SecurityIT (10 tests) |
+| P1-08 | Health & info: Actuator (`health`, `info`, `metrics`), DB health, `GET /system/info` | S | ✅ | 2026-11-29 | phase-1 commit | PlatformIT |
+| P1-09 | springdoc OpenAPI + build-time snapshot export (`backend/openapi.json`) + diff script | S | ✅ | 2026-11-29 | phase-1 commit | OpenApiSnapshotIT + backend/openapi.json |
+| P1-10 | `docker-compose.yml`: pinned `pgvector/pgvector:pg17` digest on 127.0.0.1, init scrip… | S | ✅ | 2026-11-29 | phase-1 commit | pgvector image pinned by digest (PG 17.12, pgvector 0.8.7), non-superuser app role |
+| P1-11 | Flyway `V001` platform, `V002` Modulith event publication, `V003` jobs. Startup asser… | M | ✅ | 2026-11-29 | phase-1 commit | V001 platform, V002 jobs (event publication → V021 in P3). Startup pgvector ≥ 0.8 check |
+| P1-12 | Testcontainers base class (`AbstractIntegrationTest`, same image digest) + migration… | S | ✅ | 2026-11-29 | phase-1 commit | Singleton container shared across test classes |
+| P1-13 | Jobs core: registry, executors, state machine, cancel tokens, SSE `/jobs/{id}/events`… | L | ✅ | 2026-11-29 | phase-1 commit | JobsIT (10 tests): SSE, cancel, failures, recovery, resume |
+| P1-14 | Frontend skeleton: Next.js (pinned), TS strict, ESLint, Vitest + Testing Library + MS… | S | ✅ | 2026-11-29 | phase-1 commit | Next.js 16.4.6, React 19.3, TS strict, Vitest 5, MSW 3 |
+| P1-15 | Design tokens: `globals.css` (dark default + light), Tailwind mapping, self-hosted In… | M | ✅ | 2026-11-29 | phase-1 commit | tokens.test.ts verifies all DESIGN_SYSTEM §2.1 pairs. Fonts vendored (OFL) |
+| P1-16 | shadcn/ui primitives installed and themed. Button/Input/Badge variants and states | M | ✅ | 2026-11-29 | phase-1 commit | Button restyled to DS. 11 Radix primitives |
+| P1-17 | App shell: sidebar (expanded / rail / drawer), top bar, breadcrumbs, theme toggle (no… | L | ✅ | 2026-11-29 | phase-1 commit | Unit + Playwright at 1280/1024/768. Focus-to-heading handles Cache Components' hidden routes |
+| P1-18 | Common components: `EmptyState`, `ErrorState`, skeletons, `StatusBadge`, `ConfirmDial`… | M | ✅ | 2026-11-29 | phase-1 commit | + QueryState, PageHeader |
+| P1-19 | API client: `openapi-typescript` generation, typed fetch (headers, correlation ID, Pr… | M | ✅ | 2026-11-29 | phase-1 commit | openapi-fetch client, ApiError, SSE parser |
+| P1-20 | Backend connectivity: top-bar status + global "backend unreachable" banner with retry… | S | ✅ | 2026-11-29 | phase-1 commit | E23 banner with auto-retry |
+| P1-21 | Dev-only component gallery `/__gallery` (excluded from prod build) + Playwright scree… | S | ✅ | 2026-11-29 | phase-1 commit | /dev/gallery (404 in prod). Axe + screenshots both themes |
+| P1-22 | GitHub Actions: backend verify, frontend checks, OpenAPI diff + TS type check, gitlea… | M | ✅ | 2026-11-29 | phase-1 commit | .github/workflows/ci.yml (backend, frontend+e2e, gitleaks, audit). First run on push |
 
 ### Phase 2 — Ollama integration
 
@@ -287,4 +288,5 @@ Known defects and follow-ups discovered during implementation (severity: high / 
 
 | Gate | Date | Evidence | Owner decision | Notes |
 |---|---|---|---|---|
-| G0 | | Roadmap set + specs | Pending | |
+| G0 | 2026-11-29 | Roadmap set + specs | Approved (owner instructed Phase 1 start) | |
+| G1 | | Phase 1 report, screenshots, test results | Pending | |

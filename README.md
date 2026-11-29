@@ -6,9 +6,31 @@ CodeMentor AI is a local-first learning platform. You import a software project 
 
 ## Status
 
-🚧 **Specifications complete (PRD, architecture, UI/UX, AI engine, database, API); implementation not started.** See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md).
+🚧 **Phase 1 (Application foundation) implemented, awaiting review.** The app shell, design system, backend platform (modules, errors, logging, security, health, jobs) and PostgreSQL + pgvector run locally. Product features (import, analysis, AI) arrive in Phases 2–9. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) and the [status tracker](docs/roadmap/STATUS_TRACKER.md).
 
-## Planned stack
+## Quick start
+
+Prerequisites: Java 21, Node 24 with pnpm (`corepack enable`), Docker. Full guide: [`docs/SETUP.md`](docs/SETUP.md).
+
+```sh
+./scripts/setup-env.sh                       # .env with random local DB passwords (git-ignored)
+docker compose up -d db                      # PostgreSQL 17 + pgvector on 127.0.0.1:5432
+(cd backend && ./mvnw spring-boot:run)       # API on http://127.0.0.1:8080
+(cd frontend && pnpm install && pnpm dev)    # UI on http://localhost:3000   (separate terminal)
+```
+
+Or run everything in Docker: `docker compose --profile app up -d --build`.
+
+Checks: `cd backend && ./mvnw verify` (needs Docker) · `cd frontend && pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e`.
+
+## Stack (pinned versions)
+
+- **Backend:** Java 21, Spring Boot 4.2.0, Spring Modulith 2.2.0 (modular monolith), Spring Data JPA, Flyway, springdoc-openapi 3.2.1
+- **Frontend:** Next.js 16.4.6, React 19.3, TypeScript (strict), Tailwind CSS 4.3, shadcn/ui (Radix), TanStack Query 5
+- **Data:** PostgreSQL 17.12 + pgvector 0.8.7 (Docker image pinned by digest)
+- **Tests:** JUnit 5, Testcontainers, Vitest 5, Testing Library, MSW 3, Playwright 1.65, axe-core
+
+## Planned stack (later phases)
 
 - **Frontend:** Next.js, TypeScript, Tailwind CSS, shadcn/ui, Monaco Editor, React Flow
 - **Backend:** Java 21, Spring Boot (modular monolith, Spring Modulith), Spring Data JPA, Flyway
@@ -30,8 +52,5 @@ CodeMentor AI is a local-first learning platform. You import a software project 
 | [Implementation roadmap](docs/roadmap/IMPLEMENTATION_ROADMAP.md) · [Phases](docs/roadmap/PHASE_BREAKDOWN.md) · [Backlog](docs/roadmap/TASK_BACKLOG.md) · [Definition of done](docs/roadmap/DEFINITION_OF_DONE.md) · [**Status tracker**](docs/roadmap/STATUS_TRACKER.md) | Phases 0–10, gates and releases, 183 agent-sized tasks, done criteria, live progress |
 | [Testing strategy](docs/architecture/TESTING_STRATEGY.md) | Test layers, fixtures, AI evaluation, security tests, CI, definition of done |
 | [Status](docs/IMPLEMENTATION_STATUS.md) | What works today |
+| [Setup](docs/SETUP.md) · [Development standards](docs/DEVELOPMENT_STANDARDS.md) | Local setup, troubleshooting, coding conventions, commit rules |
 | [Project instructions](docs/PROJECT_INSTRUCTIONS.md) | Master build instructions |
-
-## Prerequisites (for upcoming milestones)
-
-Docker, Java 21, Node 24+ with pnpm, and [Ollama](https://ollama.com) with the models above pulled.

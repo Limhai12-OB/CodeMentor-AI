@@ -162,7 +162,7 @@ There's no global client-side store for server data. TanStack Query is the singl
 ## 8. API integration
 - **Types:** generated from the backend OpenAPI document with `openapi-typescript` (`pnpm gen:api`, run in CI against the committed `openapi.json` snapshot exported by the backend build). NFR-053.
 - **Client:** `lib/api/client.ts`, a typed wrapper over `fetch` (`openapi-fetch`) with:
-  - base URL from `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:8080/api/v1`),
+  - backend origin from `NEXT_PUBLIC_API_ORIGIN` (default `http://localhost:8080`; OpenAPI paths already include `/api/v1`). Inlined at build time, so the Docker image is built with the value it will use,
   - required header `X-CodeMentor-Client: web` on every request (SECURITY §8),
   - `X-Correlation-Id` generated per request and shown in error details,
   - Problem Details parsing into a typed `ApiError {code, title, detail, status, correlationId, errors[]}`,

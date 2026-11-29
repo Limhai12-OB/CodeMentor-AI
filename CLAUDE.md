@@ -12,11 +12,12 @@ Full instructions: `docs/PROJECT_INSTRUCTIONS.md` (authoritative). Requirements:
 - Commit messages: Conventional Commits with task and requirement IDs, e.g. `feat(ingestion): safe zip extraction [P3-04] FR-003`.
 
 ## Layout
-- `backend/` — Spring Boot (Java 21, Maven wrapper `./mvnw`), modular monolith (Spring Modulith).
-- `frontend/` — Next.js + TypeScript + Tailwind + shadcn/ui (pnpm).
-- `docker-compose.yml` — PostgreSQL + pgvector. Ollama runs on the host (GPU/Metal access).
-- `docs/` — specs, architecture, roadmap, testing, status.
+- `backend/` — Spring Boot 4.2 (Java 21, Maven wrapper `./mvnw`), modular monolith (Spring Modulith). Modules so far: `shared`, `security`, `observability`, `jobs`.
+- `frontend/` — Next.js 16 + TypeScript + Tailwind 4 + shadcn/ui (pnpm). Next.js 16 differs from older versions: read `frontend/node_modules/next/dist/docs/` before using unfamiliar APIs (Cache Components is on; previously visited routes stay mounted but hidden).
+- `docker-compose.yml` — PostgreSQL 17 + pgvector (digest-pinned) and an optional `app` profile. Ollama runs on the host.
+- `docs/` — specs, architecture, roadmap, testing, status. Setup: `docs/SETUP.md`. Conventions: `docs/DEVELOPMENT_STANDARDS.md`.
 
 ## Checks (run before every commit that touches code)
-- Backend: `cd backend && ./mvnw verify`
-- Frontend: `cd frontend && pnpm lint && pnpm typecheck && pnpm test`
+- Backend: `cd backend && ./mvnw spotless:apply && ./mvnw verify` (Docker must be running for Testcontainers)
+- Frontend: `cd frontend && pnpm format && pnpm lint && pnpm typecheck && pnpm test` (+ `pnpm test:e2e` for UI changes)
+- API change: `./mvnw verify -Dopenapi.update=true`, then `cd frontend && pnpm gen:api`, and commit both

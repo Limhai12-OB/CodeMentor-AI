@@ -677,6 +677,7 @@ interface JobView extends JobRef { projectId: string | null; stage: string | nul
 | `GENERATION_TIMEOUT` | 504 / stream `error` | Model too slow |
 | `INVALID_OUTPUT`, `CONTEXT_TOO_LARGE`, `MODEL_LOAD_FAILED`, `GENERATION_INTERRUPTED` | stream `error` / job error | AI failures (MODEL_ROUTING §7.7) |
 | `ZIP_UNSAFE_PATH`, `ZIP_TOO_MANY_ENTRIES`, `ZIP_BOMB_SUSPECTED`, `STORAGE_FULL` | job error | Import failures |
+| `RESOURCE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `NOT_ACCEPTABLE`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE` | 404 / 405 / 406 / 413 / 415 | Generic codes for framework-level errors (unknown route, wrong method, …) (added in Phase 1) |
 | `INTERNAL_ERROR` | 500 | Unexpected |
 
 ## 12. Endpoint ↔ module ↔ table ownership

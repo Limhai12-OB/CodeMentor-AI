@@ -1,6 +1,6 @@
 # CodeMentor AI — Architecture
 
-Status: draft v1 (Milestone 0), 2026-11-29. Decisions marked **ADR** are recorded at the end.
+Status: draft v1.1 (Milestone 0), 2026-11-29. Implements the requirements in [`product/PRD.md`](product/PRD.md). Decisions marked **ADR** are recorded at the end.
 
 ## 1. System overview
 
@@ -44,10 +44,10 @@ Package root: `com.codementor`. Each module exposes a small API (`*.api` package
 | `analysis` | Language detection, technology detection, `LanguageAnalyzer` SPI (Java, JS, TS), symbols, imports, dependency graph, entry points, overview facts | project (api), storage |
 | `indexing` | Chunking, embedding pipeline, chunk/vector persistence | analysis (api), ai, jobs |
 | `search` | Hybrid retrieval (FTS + vector + RRF), used by the UI and by the AI features | indexing (api), ai |
-| `tutor` | Deep Dive explanations, project chat, citation validation | search, analysis (api), ai |
-| `learning` | Learning paths, modules, topics, lessons, anchor validation | analysis (api), search, ai |
-| `assessment` | Quiz generation, validation, grading, attempts | learning (api), search, ai |
-| `progress` | Topic status, mastery, dashboard aggregates (listens to learning/assessment events) | learning (api), assessment (api) |
+| `tutor` | Deep Dive explanations (with cache, FR-082), project chat, citation validation, Overview narrative | search, analysis (api), ai |
+| `learning` | Concept catalogue (deterministic construct → concept rules, FR-052), learning paths (one active, others archived), modules, topics, lessons, anchor validation | analysis (api), search, ai |
+| `assessment` | Quiz generation, validation, deterministic + rubric grading, disputes, pending evaluations, attempts | learning (api), search, ai |
+| `progress` | Learning history, topic status, concept mastery, rule-based recommendations, dashboard (listens to learning/assessment events) | learning (api), assessment (api) |
 | `settings` | Persisted app settings (Ollama URL, model routing, limits) | common |
 
 Pipeline orchestration on import: `ProjectImported` event → analysis job → `ProjectAnalyzed` event → indexing job → `ProjectIndexed`. Each stage is a resumable job. Analysis results become usable before embeddings finish.
@@ -55,10 +55,10 @@ Pipeline orchestration on import: `ProjectImported` event → analysis job → `
 ## 3. Data model (initial)
 
 ```
-project(id, name, source_type[ZIP|GITHUB], source_ref, status, root_path, size_bytes,
-        file_count, created_at, analyzed_at, indexed_at)
-project_file(id, project_id, path, language, size_bytes, sha256, is_binary, is_ignored,
-             is_sensitive, sensitive_reason, line_count)
+project(id, name, source_type[ZIP|GITHUB], source_ref, commit_sha, archive_sha256, status,
+        root_path, size_bytes, file_count, created_at, analyzed_at, indexed_at, last_opened_at)
+project_file(id, project_id, path, language, role, size_bytes, sha256, is_binary, is_ignored,
+             ignore_reason, is_sensitive, sensitive_reason, line_count, diagnostic)
 technology(id, project_id, name, category, version, evidence_path, evidence_line)
 symbol(id, project_id, file_id, kind, name, qualified_name, parent_symbol_id,
        start_line, end_line, signature, modifiers jsonb, annotations jsonb, doc_comment)
@@ -68,16 +68,23 @@ chunk(id, project_id, file_id, symbol_id NULL, start_line, end_line, language, c
       content_tsv tsvector, embedding vector(1024) NULL, index_version)
 job(id, project_id, type, status, stage, progress, message, error, created_at, updated_at)
 app_setting(key, value jsonb)
-learning_path(id, project_id, user_id, goal, level_profile jsonb, model, created_at)
+learning_path(id, project_id, user_id, status[ACTIVE|ARCHIVED|GENERATING|FAILED], goal,
+              level_profile jsonb, focus_paths jsonb, model, created_at)
 learning_module(id, path_id, position, title, summary)
-topic(id, module_id, position, title, objectives jsonb, concepts jsonb, prerequisites jsonb)
+topic(id, module_id, position, title, description, objectives jsonb, difficulty, est_minutes,
+      concepts jsonb, prerequisites jsonb, is_optional, is_general_concept)
 topic_anchor(topic_id, file_id, symbol_id NULL, start_line, end_line, note)
 lesson(id, topic_id, content_md, citations jsonb, model, generated_at)
 quiz(id, topic_id, generated_at, model)
 quiz_question(id, quiz_id, position, type, prompt, options jsonb, correct jsonb, rubric jsonb, anchors jsonb)
 quiz_attempt(id, quiz_id, user_id, started_at, submitted_at, score)
-quiz_answer(id, attempt_id, question_id, answer jsonb, score, feedback, misconception)
-topic_progress(topic_id, user_id, status, updated_at)
+quiz_answer(id, attempt_id, question_id, answer jsonb, score NULL, status[GRADED|PENDING],
+            feedback, misconception, disputed, model)
+topic_progress(topic_id, user_id, status[NOT_STARTED|IN_PROGRESS|COMPLETED|SKIPPED], updated_at)
+learning_event(id, project_id, user_id, type, ref_id, payload jsonb, created_at)
+explanation_cache(id, project_id, target_key, content_hash, depth, model, content_md,
+                  citations jsonb, created_at)
+chat_message(id, project_id, user_id, role, content, sources jsonb, created_at)
 concept_mastery(project_id, user_id, concept, score, evidence_count, updated_at)
 ```
 

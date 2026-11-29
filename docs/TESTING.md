@@ -30,7 +30,7 @@ Status: draft v1 (Milestone 0), 2026-11-29.
 - Grounding invariant (automated): 100% of citations **displayed** to the user resolve to real files/ranges. Enforced by the validator, tested with hallucinated-reference fixtures.
 
 ## Definition of done (per feature)
-1. Implemented against the spec FR IDs.
+1. Implemented against the PRD requirement IDs (`FR-xxx`), with the matching PRD acceptance criteria (`AC-*`) automated (or marked *manual* in the PRD).
 2. Tests written and passing (unit + integration where applicable).
 3. `./mvnw verify` and `pnpm lint && pnpm typecheck && pnpm test` green.
 4. Loading/empty/error states present in the UI.

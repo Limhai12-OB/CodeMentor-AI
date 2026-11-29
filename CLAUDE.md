@@ -1,6 +1,6 @@
 # CLAUDE.md — CodeMentor AI
 
-Full instructions: `docs/PROJECT_INSTRUCTIONS.md` (authoritative). Read it, plus `docs/ROADMAP.md` and `docs/IMPLEMENTATION_STATUS.md`, before starting work.
+Full instructions: `docs/PROJECT_INSTRUCTIONS.md` (authoritative). Requirements: `docs/product/PRD.md` (FR/NFR/AC IDs). Scope: `docs/product/MVP_SCOPE.md`; don't build anything outside it without the owner's approval. Read these plus `docs/ROADMAP.md` and `docs/IMPLEMENTATION_STATUS.md` before starting work. Reference requirement IDs in tests and commits.
 
 ## Non-negotiables
 - Work one milestone at a time (see `docs/ROADMAP.md`). After each milestone, report: what was implemented, files changed, architecture decisions, tests run, results, known limitations, next milestone. **Stop and wait for the owner's approval before starting the next milestone.**

@@ -1,0 +1,18 @@
+; Module structure (REPOSITORY_PROCESSING §4.3) — JavaScript / JSX
+(import_statement source: (string) @import.source)
+(call_expression function: (identifier) @_req arguments: (arguments (string) @require.source) (#eq? @_req "require"))
+(export_statement declaration: (_) @export.declaration)
+(export_statement (export_clause (export_specifier name: (identifier) @export.name)))
+(class_declaration name: (identifier) @class.name)
+(method_definition name: (property_identifier) @method.name)
+(function_declaration name: (identifier) @function.name)
+(lexical_declaration (variable_declarator name: (identifier) @function.name value: [(arrow_function) (function_expression)]))
+(call_expression function: (identifier) @call.name)
+(call_expression function: (member_expression property: (property_identifier) @call.member))
+(jsx_opening_element name: (identifier) @jsx.element)
+(jsx_self_closing_element name: (identifier) @jsx.element)
+; Express-style routes: app.get("/path", handler)
+(call_expression
+  function: (member_expression object: (identifier) @route.object property: (property_identifier) @route.method)
+  arguments: (arguments . (string) @route.path)
+  (#match? @route.method "^(get|post|put|patch|delete|use)$"))

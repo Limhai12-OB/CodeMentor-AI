@@ -38,7 +38,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 - **Search screen:** Files and Search tabs on every project; hybrid/keyword/semantic modes, filters (language, path, role, symbol kind) kept in the URL, highlighted snippets, keyboard navigation, a preview with the matched lines, and "Open in Files" at the range. Banners say when semantic search is still building, unavailable, or needs "Resume indexing".
 - **Overview screen (4c):** each project opens on its Overview: technologies with clickable evidence lines, languages, an interactive module graph (or a Layers list), entry points, routes and key components, folder structure, analysis/index status with Re-index and Re-analyze, and size/complexity indicators. A stage stepper shows running jobs; an import stopped during analysis keeps the project.
 - **Measured performance:** a generated 1 000-file project imports and analyzes in 2.8 s (target 2 min); see `docs/PERFORMANCE.md` for caveats.
-- **Not yet:** JavaScript/TypeScript analysis (4d, after the Tree-sitter decision G4a).
+- **Not yet:** JavaScript/TypeScript analysis (4d). The Tree-sitter spike passed on all target platforms (`docs/spikes/TREE_SITTER_SPIKE.md`); building it waits for the owner's G4a decision.
 
 ## Working since Phase 2: local AI
 

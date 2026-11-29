@@ -14,7 +14,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P1 | Application foundation | 22 | 22 | ✅ Done | G1 | ✅ 2026-11-29 (owner asked to implement the next milestone) |
 | P2 | Ollama integration | 16 | 16 | ✅ Implemented, awaiting review | G2a, G2 | Pending (owner proceeded to P3 without a recorded G2 decision) |
 | P3 | Project import | 18 | 18 | ✅ Done | G3 | ✅ 2026-11-29 (owner: "approved, proceed to Phase 4") |
-| P4 | Repository intelligence | 34 | 27 | 🔵 In progress (4a–4c done; 4d waits for G4a) | G4a, G4 | — |
+| P4 | Repository intelligence | 34 | 28 | ⏸ Waiting for G4a (4a–4c + spike done) | G4a, G4 | — |
 | P5 | Learning path | 14 | 0 | ⬜ Not started | G5 | — |
 | P6 | Code Deep Dive | 18 | 0 | ⬜ Not started | G6 (v0.1.0-alpha) | — |
 | P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
@@ -22,7 +22,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 89 / 183 tasks done.
+**Overall:** 90 / 183 tasks done.
 
 ## 2. Pending owner decisions
 
@@ -153,7 +153,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P4-25 | Overview UI (S3): facts panels, React Flow module graph + layers toggle, analysis sta… | L | ✅ | 2026-11-29 | phase-4c commit | Overview page /projects/{id}: header + actions, technologies with evidence popovers → Files range, languages, React Flow module graph (@xyflow/react 13, dynamic) + accessible Layers view, module files drawer (AC-OV-02), where to start, structure, analysis status (re-index/re-analyze), complexity. 7 component tests + e2e at 3 viewports (axe) + live e2e. Learning/AI summary panels deferred to P5/P6 (no placeholders) |
 | P4-26 | Performance benchmark NFR-001 on generated Java fixtures → `docs/PERFORMANCE.md` | S | ✅ | 2026-11-29 | phase-4c commit | ImportPerformanceIT (-Pperf) on generated 1 000/2 000-file Spring projects: import 2.8 s, 2 000-file analysis 2.2 s, tree/content p95 ≤ 8 ms, keyword p95 ≤ 34 ms → docs/PERFORMANCE.md (caveats: small generated files) |
 | P4-27 | Project status integration: header stepper, PARTIAL state, resume indexing action | S | ✅ | 2026-11-29 | phase-4c commit | Overview stage stepper for running jobs (E2/E3), PARTIAL/E16 warning + Resume indexing; import progress shows 4 stages and keeps the project when stopped during Analyze/Index |
-| P4-28 | Tree-sitter spike (macOS arm64 native + linux/arm64 + linux/amd64 containers, through… | M | ⬜ | | | |
+| P4-28 | Tree-sitter spike (macOS arm64 native + linux/arm64 + linux/amd64 containers, through… | M | ✅ | 2026-11-29 | spike commit | Spike done: GO recommended with 5 conditions (pre-extracted natives + -Dtree-sitter-lib, single adapter, progress-callback timeouts + close trees, glibc image, pinned/audited natives). macOS arm64 / linux arm64 / linux amd64 all pass; 222–278 files/s per thread; 10k soak flat. Report docs/spikes/TREE_SITTER_SPIKE.md. **Awaiting owner decision G4a** |
 | P4-29 | JS/TS analyzer core (queries): modules, ESM/CJS imports/exports, classes, functions,… | L | ⬜ | | | |
 | P4-30 | JS/TS framework extractors: Express, Next.js App/Pages routes, NestJS, hooks/JSX | M | ⬜ | | | |
 | P4-31 | JS/TS import resolution (relative, index, tsconfig paths/extends, workspaces) + call… | L | ⬜ | | | |

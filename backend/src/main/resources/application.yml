@@ -1,0 +1,74 @@
+# CodeMentor AI backend configuration (SYSTEM_ARCHITECTURE.md §5.3).
+# Secrets (database password) come from the environment or the repository-root .env file.
+
+spring:
+  application:
+    name: codementor-backend
+  config:
+    # Lets `./mvnw spring-boot:run` pick up ../.env (created from .env.example) without exporting variables.
+    import: "optional:file:../.env[.properties],optional:file:./.env[.properties]"
+  datasource:
+    url: ${CODEMENTOR_DB_URL:jdbc:postgresql://localhost:5432/codementor}
+    username: ${CODEMENTOR_DB_USER:codementor_app}
+    password: ${CODEMENTOR_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    validate-on-migrate: true
+    baseline-on-migrate: false
+    out-of-order: false
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    java:
+      enabled: true
+
+springdoc:
+  api-docs:
+    path: /api/v1/openapi.json
+  packages-to-scan: com.codementor
+  paths-to-match: /api/**
+
+codementor:
+  data-dir: ${CODEMENTOR_DATA_DIR:${user.home}/.codementor/data}
+  server:
+    allowed-hosts: ${CODEMENTOR_ALLOWED_HOSTS:localhost,127.0.0.1,::1}
+  cors:
+    allowed-origins: ${CODEMENTOR_CORS_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
+  jobs:
+    pipeline-concurrency: 1
+    heartbeat-seconds: 15
+
+logging:
+  level:
+    root: INFO
+    com.codementor: INFO
+    org.flywaydb: INFO

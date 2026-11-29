@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logging (SYSTEM_ARCHITECTURE.md §7.1): console + rolling file under the data directory.
+  %maskedMsg masks secret-looking values as a last line of defence; never log file contents or prompts.
+-->
+<configuration>
+  <conversionRule conversionWord="maskedMsg" class="com.codementor.security.internal.logging.MaskingConverter"/>
+
+  <springProperty scope="context" name="DATA_DIR" source="codementor.data-dir" defaultValue="${user.home}/.codementor/data"/>
+
+  <property name="PATTERN"
+            value="%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] %logger{36} [cid=%X{correlationId:-} job=%X{jobId:-}] %maskedMsg%n%ex"/>
+
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>${PATTERN}</pattern>
+    </encoder>
+  </appender>
+
+  <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${DATA_DIR}/logs/codementor.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+      <fileNamePattern>${DATA_DIR}/logs/codementor.%i.log</fileNamePattern>
+      <minIndex>1</minIndex>
+      <maxIndex>10</maxIndex>
+    </rollingPolicy>
+    <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+      <maxFileSize>10MB</maxFileSize>
+    </triggeringPolicy>
+    <encoder>
+      <pattern>${PATTERN}</pattern>
+    </encoder>
+  </appender>
+
+  <root level="INFO">
+    <appender-ref ref="CONSOLE"/>
+    <appender-ref ref="FILE"/>
+  </root>
+</configuration>

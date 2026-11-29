@@ -1,0 +1,459 @@
+{
+  "components" : {
+    "schemas" : {
+      "CursorPageJobLogEntry" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/JobLogEntry"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ErrorEventView" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "correlationId" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "exceptionClass" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "JobLogEntry" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "level" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "stage" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "JobView" : {
+        "properties" : {
+          "counters" : {
+            "additionalProperties" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "object"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "elapsedMs" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "error" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
+          },
+          "etaMs" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "progress" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "projectId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "resultRef" : {
+            "$ref" : "#/components/schemas/ResultRef"
+          },
+          "resumable" : {
+            "type" : "boolean"
+          },
+          "stage" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "QUEUED", "RUNNING", "CANCELLING", "SUCCEEDED", "FAILED", "CANCELLED", "INTERRUPTED" ],
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "IMPORT_PIPELINE", "REANALYZE", "REINDEX", "GENERATE_PATH", "GENERATE_LESSON_PREFETCH", "GENERATE_QUIZ", "GRADE_ATTEMPT" ],
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "NetworkDestination" : {
+        "properties" : {
+          "host" : {
+            "type" : "string"
+          },
+          "purpose" : {
+            "type" : "string"
+          },
+          "when" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ResultRef" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SseEmitter" : {
+        "properties" : {
+          "timeout" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SystemInfo" : {
+        "properties" : {
+          "dataDir" : {
+            "type" : "string"
+          },
+          "databaseUrlRedacted" : {
+            "type" : "string"
+          },
+          "javaVersion" : {
+            "type" : "string"
+          },
+          "networkDestinations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NetworkDestination"
+            },
+            "type" : "array"
+          },
+          "pgvectorVersion" : {
+            "type" : "string"
+          },
+          "postgresVersion" : {
+            "type" : "string"
+          },
+          "telemetry" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      }
+    }
+  },
+  "info" : {
+    "description" : "Local REST/SSE API of CodeMentor AI. Mutating requests require the header X-CodeMentor-Client: web. Errors are RFC 9457 Problem Details with a stable `code`.",
+    "title" : "CodeMentor AI API",
+    "version" : "v1"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/v1/jobs" : {
+      "get" : {
+        "operationId" : "listJobs",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "active",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "projectId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/JobView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Recent jobs (max 100), optionally only active ones or for one project",
+        "tags" : [ "Jobs" ]
+      }
+    },
+    "/api/v1/jobs/{jobId}" : {
+      "get" : {
+        "operationId" : "getJob",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/JobView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Job status",
+        "tags" : [ "Jobs" ]
+      }
+    },
+    "/api/v1/jobs/{jobId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelJob",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/JobView"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Request cancellation (idempotent)",
+        "tags" : [ "Jobs" ]
+      }
+    },
+    "/api/v1/jobs/{jobId}/events" : {
+      "get" : {
+        "description" : "Events: progress, stage, warning, and a terminal completed / failed / cancelled / interrupted event. Heartbeat comments keep the connection open.",
+        "operationId" : "streamJobEvents",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SseEmitter"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Live progress (SSE)",
+        "tags" : [ "Jobs" ]
+      }
+    },
+    "/api/v1/jobs/{jobId}/log" : {
+      "get" : {
+        "operationId" : "getJobLog",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "maximum" : 200,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageJobLogEntry"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Job log (newest first, cursor-paginated)",
+        "tags" : [ "Jobs" ]
+      }
+    },
+    "/api/v1/jobs/{jobId}/resume" : {
+      "post" : {
+        "operationId" : "resumeJob",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/JobView"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Resume an interrupted or failed job, if its type supports it",
+        "tags" : [ "Jobs" ]
+      }
+    },
+    "/api/v1/system/errors" : {
+      "get" : {
+        "operationId" : "listSystemErrors",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "maximum" : 500,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ErrorEventView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Most recent unexpected errors (metadata only)",
+        "tags" : [ "System" ]
+      }
+    },
+    "/api/v1/system/info" : {
+      "get" : {
+        "operationId" : "getSystemInfo",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SystemInfo"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Version, data location, database and privacy facts",
+        "tags" : [ "System" ]
+      }
+    }
+  }
+}

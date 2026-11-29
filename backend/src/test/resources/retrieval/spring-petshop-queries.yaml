@@ -1,0 +1,36 @@
+# Retrieval query set for the spring-petshop fixture (AI_EVALUATION.md §4, TESTING_STRATEGY.md §8).
+# Relevance is file-level: a result is relevant if its path ends with one of `relevant`.
+# Paths are relative to src/main/java/com/acme/petshop/ unless they start with "spring-petshop/".
+# type: IDENTIFIER (code names), NATURAL (task phrased in words), CONCEPTUAL (what/why questions).
+fixture: spring-petshop
+queries:
+  - {id: q01, type: IDENTIFIER, query: "PetService", relevant: [service/PetService.java]}
+  - {id: q02, type: IDENTIFIER, query: "addPet", relevant: [service/PetService.java, model/Owner.java]}
+  - {id: q03, type: IDENTIFIER, query: "findByOwnerId", relevant: [repository/PetRepository.java]}
+  - {id: q04, type: IDENTIFIER, query: "OwnerController", relevant: [web/OwnerController.java]}
+  - {id: q05, type: IDENTIFIER, query: "NotFoundException", relevant: [service/NotFoundException.java, web/ApiExceptionHandler.java]}
+  - {id: q06, type: IDENTIFIER, query: "VisitService.book", relevant: [service/VisitService.java]}
+  - {id: q07, type: IDENTIFIER, query: "findByLastNameContainingIgnoreCase", relevant: [repository/OwnerRepository.java]}
+  - {id: q08, type: IDENTIFIER, query: "PetForm toPet", relevant: [web/dto/PetForm.java]}
+  - {id: q09, type: IDENTIFIER, query: "OwnerDto", relevant: [web/dto/OwnerDto.java]}
+  - {id: q10, type: IDENTIFIER, query: "BaseEntity isNew", relevant: [model/BaseEntity.java]}
+  - {id: q11, type: NATURAL, query: "register a new pet for an owner", relevant: [service/PetService.java, web/PetController.java]}
+  - {id: q12, type: NATURAL, query: "book a vet visit", relevant: [service/VisitService.java, web/VisitController.java]}
+  - {id: q13, type: NATURAL, query: "visit history of a pet", relevant: [service/VisitService.java, repository/VisitRepository.java, web/VisitController.java]}
+  - {id: q14, type: NATURAL, query: "search owners by last name", relevant: [service/OwnerService.java, repository/OwnerRepository.java, web/OwnerController.java]}
+  - {id: q15, type: NATURAL, query: "list the pets of an owner", relevant: [service/PetService.java, web/PetController.java, repository/PetRepository.java]}
+  - {id: q16, type: NATURAL, query: "return 404 when an owner does not exist", relevant: [web/ApiExceptionHandler.java, service/OwnerService.java, service/NotFoundException.java]}
+  - {id: q17, type: NATURAL, query: "create an owner through the REST API", relevant: [web/OwnerController.java]}
+  - {id: q18, type: NATURAL, query: "save a pet to the database", relevant: [repository/PetRepository.java, service/PetService.java]}
+  - {id: q19, type: NATURAL, query: "validate the data submitted for a pet", relevant: [web/dto/PetForm.java]}
+  - {id: q20, type: NATURAL, query: "which clock is used for visit dates", relevant: [config/ClockConfig.java, service/VisitService.java]}
+  - {id: q21, type: NATURAL, query: "kinds of animals the shop treats", relevant: [model/PetType.java]}
+  - {id: q22, type: NATURAL, query: "link a pet back to its owner", relevant: [model/Owner.java, model/Pet.java]}
+  - {id: q23, type: NATURAL, query: "start the application", relevant: [PetshopApplication.java]}
+  - {id: q24, type: NATURAL, query: "database connection settings", relevant: ["spring-petshop/src/main/resources/application.properties"]}
+  - {id: q25, type: CONCEPTUAL, query: "what does this service do", relevant: ["spring-petshop/README.md"]}
+  - {id: q26, type: CONCEPTUAL, query: "how are entities identified", relevant: [model/BaseEntity.java]}
+  - {id: q27, type: CONCEPTUAL, query: "how are owners and pets related", relevant: [model/Owner.java, model/Pet.java]}
+  - {id: q28, type: CONCEPTUAL, query: "why is addPet transactional", relevant: [service/PetService.java]}
+  - {id: q29, type: CONCEPTUAL, query: "how are domain errors mapped to HTTP status codes", relevant: [web/ApiExceptionHandler.java]}
+  - {id: q30, type: CONCEPTUAL, query: "how is the pet service tested", relevant: ["spring-petshop/src/test/java/com/acme/petshop/service/PetServiceTest.java"]}

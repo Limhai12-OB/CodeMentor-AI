@@ -43,9 +43,6 @@ class SearchService {
   static final int CANDIDATES = 40;
   static final int MAX_RESULTS = 100;
   static final int SNIPPET_LINES = 20;
-  static final double W_KEYWORD = 1.0;
-  static final double W_SEMANTIC = 1.0;
-  static final double W_SYMBOL = 1.5;
   static final int RRF_K = 60;
   private static final Set<String> STOP_WORDS =
       Set.of(
@@ -224,7 +221,7 @@ class SearchService {
                   .formatted(CANDIDATES));
       unions.add(
           "SELECT chunk_id, %s / (%d + r) AS score, 'KEYWORD' AS src FROM kw"
-              .formatted(W_KEYWORD, RRF_K));
+              .formatted(properties.weightKeyword(), RRF_K));
     }
     if (useVector) {
       int dim = version.dim(); // validated integer from the probe, never user input
@@ -255,7 +252,7 @@ class SearchService {
                   .formatted(distance, CANDIDATES));
       unions.add(
           "SELECT chunk_id, %s / (%d + r) AS score, 'SEMANTIC' AS src FROM vec"
-              .formatted(W_SEMANTIC, RRF_K));
+              .formatted(properties.weightSemantic(), RRF_K));
     }
     if (useSymbols) {
       params.addValue("ids", identifiers.toArray(String[]::new));
@@ -274,7 +271,7 @@ class SearchService {
               """);
       unions.add(
           "SELECT chunk_id, %s / (%d + r) AS score, 'SYMBOL' AS src FROM sym"
-              .formatted(W_SYMBOL, RRF_K));
+              .formatted(properties.weightSymbol(), RRF_K));
     }
     if (ctes.isEmpty()) return List.of();
     String sql =

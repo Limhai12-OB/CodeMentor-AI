@@ -18,7 +18,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** Integration tests that import a fixture project through the real API and wait for the job. */
 public abstract class AbstractFixtureIT extends AbstractIntegrationTest {
 
-  protected final JsonMapper json = JsonMapper.builder().build();
+  public final JsonMapper json = JsonMapper.builder().build();
 
   /**
    * Zips {@code src/test/resources/fixtures/{name}} with a top-level folder, like a user's archive.
@@ -83,7 +83,7 @@ public abstract class AbstractFixtureIT extends AbstractIntegrationTest {
     throw new AssertionError("job didn't finish");
   }
 
-  protected HttpResponse<String> send(
+  public HttpResponse<String> send(
       String method, String path, String jsonBody, java.util.Map<String, String> headers)
       throws IOException, InterruptedException {
     HttpRequest.Builder b =
@@ -95,7 +95,12 @@ public abstract class AbstractFixtureIT extends AbstractIntegrationTest {
     return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
   }
 
-  protected JsonNode getJson(String path) throws Exception {
+  /** A JSON string literal (quoted, escaped). */
+  public String jsonString(String value) {
+    return json.writeValueAsString(value);
+  }
+
+  public JsonNode getJson(String path) throws Exception {
     HttpResponse<String> r = get(path);
     assertThat(r.statusCode()).as(path + " " + r.body()).isEqualTo(200);
     return json.readTree(r.body());

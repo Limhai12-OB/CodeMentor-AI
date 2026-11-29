@@ -83,7 +83,7 @@ class EmbeddingJobTest {
         repository,
         mock(IndexBuilder.class),
         mock(VectorIndexes.class),
-        new IndexingProperties(32, retry, 20_000, 0.4));
+        new IndexingProperties(32, retry, 20_000, 0.4, 1.0, 1.0, 1.5));
   }
 
   JobContext ctx() {

@@ -78,3 +78,40 @@ The shipped routing defaults are **unchanged**. These are proposals, not applied
 
 - Quality is not yet measured (needs DS-EXP / DS-LES / DS-QZ).
 - One machine only (Apple M4, 16 GB). The 8 GB question (decision D4) isn't covered by this run.
+
+## Run #2 · 2026-11-29 · DS-RET retrieval (P4-21) · Ollama 0.40.11 · bge-m3:latest (1024-d) · Apple M4 · 16 GB
+
+**Setup.** Fixture `spring-petshop` (25 files → 25 chunks with chunker-1), 30 queries in `backend/src/test/resources/retrieval/spring-petshop-queries.yaml` (10 identifier-style, 14 natural-language, 6 conceptual), file-level relevance. Each query was run through `POST /search` in each mode (size 20). Command: `./mvnw verify -Plive-ai -Dit.test=RetrievalLiveAiIT` (report in `target/retrieval/live.md`). Embedding the index took 1.9–3.4 s. Mean HYBRID search latency was 617–719 ms, including the query embedding call.
+
+**Defaults** (similarity floor 0.40, RRF k = 60, weights keyword 1.0 / semantic 1.0 / symbol 1.5):
+
+| Mode | recall@5 | recall@10 | MRR |
+|---|---|---|---|
+| KEYWORD | 0.839 | 0.950 | 0.738 |
+| SEMANTIC | 0.956 | 1.000 | 0.914 |
+| HYBRID | 0.944 | **0.983** | 0.876 |
+
+HYBRID recall@10 0.983 ≥ the 0.80 target (AC-INT-06, M5) [Measured]. By query type, HYBRID scores recall@10 1.000 on identifier-style and natural-language queries and 0.917 on conceptual ones. The only HYBRID miss is q27 "how are owners and pets related": `Pet.java` falls outside the top 10 behind service and controller chunks that mention both words. Keyword-only misses q24 "database connection settings" entirely, because nothing lexically links it to `spring.datasource.url`; semantic retrieval finds it.
+
+**Ablations** (same query set; one parameter changed at a time):
+
+| Change | SEMANTIC r@10 / MRR | HYBRID r@10 / MRR |
+|---|---|---|
+| defaults | 1.000 / 0.914 | 0.983 / 0.876 |
+| `w_symbol` = 1.0 | 1.000 / 0.914 | 0.983 / 0.859 |
+| `w_symbol` = 2.0 | 1.000 / 0.914 | 0.983 / 0.859 |
+| floor 0.30 | 1.000 / 0.914 | 0.983 / 0.876 |
+| floor 0.50 | 0.922 / 0.847 | 1.000 / 0.911 |
+
+**Decision:** keep the defaults.
+- `w_symbol` = 1.5 is the best of the three tested values.
+- A floor of 0.50 improves HYBRID on this fixture but cuts SEMANTIC recall. 25 chunks is too small a basis to move the floor, so it is re-checked with a larger fixture in M5.
+
+Not run yet: the ablations without the header in the embedding input, and the HNSW `ef_search` sweep (this fixture always uses the exact path).
+
+**Stub regression baseline (every build, `RetrievalEvalIT`, deterministic bag-of-words vectors):**
+- KEYWORD r@10 0.950 / MRR 0.738
+- SEMANTIC 0.906 / 0.684
+- HYBRID 0.939 / 0.774
+
+Those values minus rounding are the floors the build enforces.

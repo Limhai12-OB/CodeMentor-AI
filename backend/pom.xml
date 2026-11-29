@@ -32,6 +32,9 @@
     <live-ai>false</live-ai>
     <!-- Rewrite golden files: ./mvnw verify -Dgolden.update=true (review the diff!) -->
     <golden.update>false</golden.update>
+    <!-- Retrieval ablations in RetrievalLiveAiIT: -Deval.min-similarity=0.3 -Deval.weight-symbol=2 -->
+    <eval.min-similarity>0.40</eval.min-similarity>
+    <eval.weight-symbol>1.5</eval.weight-symbol>
   </properties>
 
   <dependencies>
@@ -227,6 +230,8 @@
           <systemPropertyVariables>
             <live-ai>${live-ai}</live-ai>
             <golden.update>${golden.update}</golden.update>
+            <eval.min-similarity>${eval.min-similarity}</eval.min-similarity>
+            <eval.weight-symbol>${eval.weight-symbol}</eval.weight-symbol>
           </systemPropertyVariables>
         </configuration>
         <executions>

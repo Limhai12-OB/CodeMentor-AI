@@ -23,7 +23,7 @@ Wireframes are low-fidelity ASCII at the **1280×720 design target** with the si
 | S6 | Lesson | `/projects/[id]/learn/topics/[topicId]` | Reading | FR-059, FR-060 | M7 |
 | S6a | Lessons index / project lessons | `/lessons`, `/projects/[id]/lessons` | Index | FR-157 [Proposal] | M7 |
 | S7 | Practice Lab | `/projects/[id]/practice` | Index | FR-091, FR-098, FR-099 | M8 |
-| S7a | Quiz runner | `…/practice/quizzes/[quizId]` | Runner | FR-092–095, FR-102 [Proposal] | M8 |
+| S7a | Quiz runner | `…/practice/quizzes/[quizId]` | Runner | FR-092–095, FR-102 | M8 |
 | S7b | Attempt results | `…/practice/attempts/[attemptId]` | Reading | FR-096, FR-097, FR-100 | M8 |
 | S7c | Practice Lab index | `/practice` | Index | FR-157 [Proposal] | M8 |
 | S8 | Learning Progress | `/projects/[id]/progress` | Overview | FR-111–118 | M9 |
@@ -312,7 +312,7 @@ Reading-width thread, composer pinned at the bottom with a context chip selector
 │                                                              │ Check yourself          │
 │ ## The concept (beginner-friendly)                            │─────────────────────────│
 │ A transaction groups database changes so they …              │ SOURCES (4)             │
-│ ## Real-world analogy  [Proposal]                             │ PetService.java:31–40   │
+│ ## Real-world analogy                                         │ PetService.java:31–40   │
 │ Like a bank transfer: both steps happen or neither …         │ OwnerService.java:…     │
 │ ## In your project                                           │─────────────────────────│
 │ ┌ src/main/java/…/PetService.java  31–40    [Open in code] ┐ │ [ Ask tutor ]           │
@@ -321,7 +321,7 @@ Reading-width thread, composer pinned at the bottom with a context chip selector
 │ └──────────────────────────────────────────────────────────┘ │                         │
 │ ## Step-by-step walkthrough                                   │                         │
 │ 1. Spring starts a transaction when save() is called [E…]    │                         │
-│ ## Common mistakes  [Proposal]                                │                         │
+│ ## Common mistakes                                            │                         │
 │ • Calling a @Transactional method from the same class …      │                         │
 │ ## Check yourself                                             │                         │
 │ ▸ What happens if validate() throws?   [Reveal answer]       │                         │
@@ -335,10 +335,10 @@ Reading-width thread, composer pinned at the bottom with a context chip selector
 | Objectives | Bulleted list of the topic's learning objectives (display only, no self-ticking) |
 | Prerequisites | Inline status chips. Incomplete → "Review first?" link (advisory) |
 | Concept | Beginner-level explanation (depth follows the profile, switchable `Simpler / Deeper` → regenerate at another depth) |
-| Real-world analogy **[Proposal]** | Short analogy, visually de-emphasised (secondary text, `quote` style) |
+| Real-world analogy | Short analogy, visually de-emphasised (secondary text, `quote` style) |
 | In your project | `CodeExcerpt` blocks inserted verbatim from anchors, with path header and Open in code |
 | Walkthrough | Numbered steps with citations |
-| Common mistakes **[Proposal]** | Bullet list, each optionally citing project code where the risk applies |
+| Common mistakes | Bullet list, each optionally citing project code where the risk applies |
 | Check yourself | `KnowledgeCheck` items: reveal answer, not graded (quizzes are graded) |
 | Right rail | On-page nav (scroll-spy), sources, Ask tutor (opens Chat with the topic context), Regenerate |
 | Footer (sticky) | Previous / next topic in path order, Mark complete, Take quiz |
@@ -377,14 +377,14 @@ Reading-width thread, composer pinned at the bottom with a context chip selector
 │ (•) Nothing: the exception propagates and the transaction rolls…  │
 │ ( ) null                                                          │
 │ ( ) An empty Optional                                             │
-│ [ 💡 Show hint ]  [Proposal]                                       │
+│ [ 💡 Show hint ]                                                   │
 │                                   [ ← Previous ]  [ Next → ]       │
 │                         On the last question: [ Submit answers ]  │
 └───────────────────────────────────────────────────────────────────┘
 ```
 - One question per screen (focus), with a progress dots row (answered/unanswered, clickable). The `Review` step before submit lists unanswered questions.
 - Explanation questions: textarea with a character counter (≤ 4 000) and the guidance "Explain in your own words. 2–5 sentences is enough."
-- **Hint [Proposal]:** reveals one hint. The button changes to "Hint shown". Use is recorded and shown in feedback.
+- **Hint (FR-102):** reveals one hint. The button changes to "Hint shown". Use is recorded and shown in feedback.
 - Answers autosave to session storage. Leaving prompts confirmation.
 
 ### S7b Attempt results

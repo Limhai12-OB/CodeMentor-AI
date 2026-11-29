@@ -6,7 +6,7 @@ CodeMentor AI is a local-first learning platform. You import a software project 
 
 ## Status
 
-🚧 **PRD, technical architecture and UI/UX design specification defined; implementation not started.** See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md).
+🚧 **PRD, technical architecture, UI/UX design and AI engine specifications defined; implementation not started.** See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md).
 
 ## Planned stack
 
@@ -25,6 +25,7 @@ CodeMentor AI is a local-first learning platform. You import a software project 
 | [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) | Principles, containers, deployment, observability, ADRs, links to backend / frontend / AI / repository processing / security / API docs |
 | [Roadmap](docs/ROADMAP.md) | Milestones, acceptance criteria, risks, dependencies |
 | [Design system](docs/design/DESIGN_SYSTEM.md) · [UX](docs/design/UX_SPECIFICATION.md) · [Screens](docs/design/SCREEN_SPECIFICATION.md) · [Interactions](docs/design/INTERACTION_SPECIFICATION.md) | Visual language, navigation, screen-by-screen specs, interaction rules, screen inventory and UI checklist |
+| [AI engine](docs/ai/AI_PIPELINE.md) · [Model routing](docs/ai/MODEL_ROUTING.md) · [RAG](docs/ai/RAG_SPECIFICATION.md) · [Prompts](docs/ai/PROMPT_DESIGN.md) · [Lessons](docs/ai/LESSON_GENERATION.md) · [Assessment](docs/ai/ASSESSMENT_ENGINE.md) · [AI evaluation](docs/ai/AI_EVALUATION.md) | Local AI and learning engine: Ollama integration, routing on a 16 GB Mac, retrieval, prompts, lesson/quiz generation, grading, evaluation |
 | [Testing strategy](docs/architecture/TESTING_STRATEGY.md) | Test layers, fixtures, AI evaluation, security tests, CI, definition of done |
 | [Status](docs/IMPLEMENTATION_STATUS.md) | What works today |
 | [Project instructions](docs/PROJECT_INSTRUCTIONS.md) | Master build instructions |

@@ -385,12 +385,14 @@ interface LessonView extends GeneratedText { topicId: string; version: number }
 
 ```ts
 interface GenerateQuizRequest { questionCount?: number /* 3..10, default 5 */;
-  types?: ("MCQ" | "TRUE_FALSE" | "CODE_READING" | "EXPLANATION")[] }
+  types?: QuestionType[] }
 interface QuizView { id: string; topicId: string | null; kind: "TOPIC" | "WEAK_AREAS"; createdAt: string; model: string;
   questions: QuestionView[] }
-interface QuestionView { id: string; position: number; type: "MCQ" | "TRUE_FALSE" | "CODE_READING" | "EXPLANATION";
+type QuestionType = "MCQ" | "TRUE_FALSE" | "CODE_READING" | "EXPLANATION" | "SHORT_ANSWER" | "DEBUGGING";
+interface QuestionView { id: string; position: number; type: QuestionType; difficulty: Level;
   prompt: string;                                       // Markdown, sanitised client-side
-  excerpt: { path: string; startLine: number; endLine: number; code: string; language: string } | null;  // verbatim
+  excerpt: { path: string; startLine: number; endLine: number; code: string; language: string;
+             modified: { line: number; before: string; after: string; operator: string } | null } | null;  // verbatim; DEBUGGING shows a labelled modification
   options: string[] | null;                             // no correct answer before submission
   hasHint: boolean }                                    // [Proposal FR-102]; hint text via POST /attempts/{id}/questions/{qid}/hint
 interface AttemptView { id: string; quizId: string; status: "IN_PROGRESS"|"GRADING"|"GRADED"|"PARTIALLY_PENDING"; startedAt: string }
@@ -398,8 +400,11 @@ interface SubmitAttemptRequest { answers: { questionId: string; selectedIndex?: 
 interface AnswerResult { answerId: string; questionId: string; status: "GRADED" | "PENDING";
   score: 0 | 0.5 | 1 | null; correct: boolean | null;
   correctIndex?: number; correctBoolean?: boolean;
-  rubric?: { criterion: string; met: boolean | null }[]; modelAnswer?: string;
-  feedback: string | null; misconception: string | null; grader: string;
+  modelAnswer?: string;
+  feedback: { didWell: string; improve: string; keyIdea: string } | string | null; misconception: string | null; grader: string;
+  confidence: "HIGH" | "MEDIUM" | "LOW";               // deterministic grades are HIGH
+  criteria?: { id: string; criterion: string; judgement: "MET" | "PARTIAL" | "NOT_MET"; reason: string }[];
+  hintUsed: boolean; explanation: string | null;
   evidence: Citation[]; disputed: boolean }
 interface AttemptResult extends AttemptView { score: number | null; submittedAt: string | null;
   answers: AnswerResult[]; gradingJob: JobRef | null }
@@ -448,7 +453,7 @@ interface ResetProgressRequest { confirmName: string }
 | `GET /system/errors?limit=` | Recent error events (local troubleshooting) | `ErrorEvent[]` |
 
 ```ts
-type TaskType = "TUTOR_CHAT"|"EXPLANATION"|"LESSON_GENERATION"|"QUIZ_GENERATION"|"ANSWER_EVALUATION"|"QUICK_TASK"|"EMBEDDING";
+type TaskType = "TUTOR_CHAT"|"EXPLANATION"|"EXPLANATION_DEEP"|"LESSON_GENERATION"|"QUIZ_GENERATION"|"QUIZ_VERIFICATION"|"ANSWER_EVALUATION"|"QUICK_TASK"|"EMBEDDING";
 interface AiStatus { state: "READY" | "DEGRADED" | "UNAVAILABLE"; ollamaReachable: boolean; ollamaVersion: string | null;
   missingModels: { task: TaskType; model: string }[]; checkedAt: string }
 interface ModelInfo { name: string; sizeBytes: number; family: string | null; parameterSize: string | null;

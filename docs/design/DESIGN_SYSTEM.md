@@ -251,7 +251,7 @@ The design prompt introduced three elements not in PRD v1.0. They're designed he
 2. **Lesson sections "Real-world analogy" and "Common mistakes":** extends the FR-059 lesson structure. No new infrastructure. Proposed as an amendment to **FR-059**.
 3. **Global sidebar sections "Learning Paths" and "Lessons":** navigation that lists paths and lessons across projects, defaulting to the active project. Pure navigation, using existing APIs plus one list endpoint (`GET /projects/{id}/lessons`). Proposed as **FR-157 (Must, navigation)**.
 
-Until approved, the specifications mark these with **[Proposal]**.
+**Update 2026-11-29:** the owner's AI engine brief explicitly requires items 1 and 2 (hints on every question, and lessons with an analogy and common mistakes). They're now treated as requested scope (PRD FR-102, FR-059). Item 3 (FR-157) is still marked **[Proposal]** until approved.
 
 ## 6. Implementation notes (for the M1 visual foundation, after approval)
 - `frontend/src/styles/globals.css`: tokens for `:root` (light) and `.dark` (default class on `<html>`).

@@ -124,7 +124,7 @@ stateDiagram-v2
     Results --> Generating: New questions
 ```
 - **Answering:** selections save instantly to session storage. Progress dots update. Changing an answer is allowed until submit.
-- **Hint [Proposal]:** "Show hint" → inline reveal (no modal). Button becomes "Hint shown" (disabled). Hint use is saved with the answer.
+- **Hint (FR-102):** "Show hint" → inline reveal (no modal). Button becomes "Hint shown" (disabled). Hint use is saved with the answer.
 - **Review step:** lists all questions with answered/unanswered state. Submitting with unanswered questions asks "2 questions are unanswered. Submit anyway?" (AlertDialog).
 - **Submitting:** the submit button shows a spinner and is disabled (no double submit). Objective results appear immediately. Explanation answers show per-question "Evaluating… (qwen2.5:7b)" with an indeterminate bar, and results fill in as they finish (job SSE).
 - **Results:** focus moves to the summary heading. Screen readers hear "Results: 3 of 4 correct, 1 answer evaluated by AI".

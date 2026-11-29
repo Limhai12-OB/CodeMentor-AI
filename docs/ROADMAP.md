@@ -23,7 +23,7 @@ Each milestone ends with: all checks green, docs updated, commit + push, a miles
 | M10 | Hardening, polish, E2E, model evaluation, release | 18 + all | M9 |
 
 ### M0 — Planning & specifications ✅ (this milestone)
-Deliverables: `product/PRD.md`, `product/USER_PERSONAS.md`, `product/USER_STORIES.md`, `product/MVP_SCOPE.md`, `architecture/*.md` (8 documents), `design/*.md` (4 documents), `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `CLAUDE.md`, README.
+Deliverables: `product/PRD.md`, `product/USER_PERSONAS.md`, `product/USER_STORIES.md`, `product/MVP_SCOPE.md`, `architecture/*.md` (8 documents), `design/*.md` (4 documents), `ai/*.md` (7 documents), `ROADMAP.md`, `IMPLEMENTATION_STATUS.md`, `CLAUDE.md`, README.
 
 ### M1 — Foundation
 - Monorepo layout. `backend/`: Spring Boot, Java 21, Maven wrapper, Spring Modulith, Flyway, springdoc-openapi, Actuator, problem-details error handling, CORS/security baseline (loopback bind).
@@ -37,6 +37,7 @@ Deliverables: `product/PRD.md`, `product/USER_PERSONAS.md`, `product/USER_STORIE
 - Ollama client (chat, stream, structured JSON, embed, tags, ps), `ModelRouter`, settings persistence, generation concurrency limit.
 - Health endpoint + Settings page: URL config, installed model list, per-task model assignment, "Run health check" with per-model latency, global status pill, degraded-mode messaging.
 - Initial model smoke evaluation script (latency + JSON-schema compliance per model) → `docs/MODEL_EVALUATION.md`.
+- Verify every item marked **[Verify M2]** in `ai/MODEL_ROUTING.md` / `ai/AI_PIPELINE.md` §9 with tests against real Ollama: error body format, mid-stream errors, server-side stop on client disconnect, qwen3:4b thinking overhead, resident memory per model at 8k context. Record results and adjust routing defaults (`ai/AI_EVALUATION.md` §7).
 - **Accept when**: unit tests with WireMock cover success/timeouts/missing model/invalid JSON. A tagged live test passes against local Ollama. The UI changes and persists model assignments, and health reflects reality when Ollama is stopped or started.
 
 ### M3 — Secure project import & file explorer

@@ -60,6 +60,8 @@ IDE extension (VS Code/JetBrains) that opens CodeMentor at the current file · s
 | 2026-11-29 | Initial MVP scope defined | PRD v1.0 | Pending owner review |
 | 2026-11-29 | **Proposed:** quiz hints (FR-102, S), lesson analogy + common-mistakes sections (FR-059 amendment), global learning navigation sections (FR-157) | Requested in the UI/UX design brief. Low cost, no new infrastructure | **Pending owner approval** |
 | 2026-11-29 | Dark theme is the default (FR-156 wording) | UI/UX design brief | Owner (design brief) |
+| 2026-11-29 | Quiz hints (FR-102) and lesson analogy/common-mistakes/summary sections (FR-059) **confirmed**. Short-answer and debugging question types added (FR-092: debugging = questions about deterministic, labelled code modifications, not Phase 3 debugging labs). Deep-explanation and quiz-verification routing tasks added (FR-133). Blind quiz verification (FR-094). Per-criterion grading with confidence (FR-096) | Owner's AI engine brief | Owner (AI brief) |
+| 2026-11-29 | FR-157 (global learning navigation) | Still pending | **Pending owner approval** |
 
 ## 7. Guardrails against feature expansion
 

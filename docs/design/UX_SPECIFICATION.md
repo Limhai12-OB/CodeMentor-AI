@@ -147,7 +147,7 @@ AI isn't required to import and explore. The flow never blocks on Ollama except 
 `Dashboard: Continue learning` or `Learning Map: Recommended next` → **Lesson** (objectives, prerequisites check, explanation, code from your project, analogy, mistakes, knowledge checks) → **Mark complete** or **Take quiz** → **Results** (feedback, evidence) → back to the map, where the next topic is highlighted.
 
 ### 4.4 Practice & review
-`Practice Lab` → pick a topic quiz (or weak-areas practice) → answer (hints optional **[Proposal]**) → submit → feedback per question → dispute if needed → retry same quiz / new questions → Progress updates bands with evidence counts.
+`Practice Lab` → pick a topic quiz (or weak-areas practice) → answer (hints optional) → submit → feedback per question → dispute if needed → retry same quiz / new questions → Progress updates bands with evidence counts.
 
 ### 4.5 Configure AI
 `AI status pill → popover → "Open AI settings"` → connection test → model discovery (installed list) → routing per task → health check → fix hints (`ollama pull …` copy) → resource mode.

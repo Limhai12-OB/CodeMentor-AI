@@ -4,7 +4,7 @@ Last updated: 2026-11-29
 
 | Milestone | Status | Notes |
 |---|---|---|
-| M0 Planning & specifications | ✅ Done (awaiting owner review) | PRD (+ personas, user stories, MVP scope), architecture set (8 docs in `architecture/`), UI/UX design spec (4 docs in `design/`), roadmap written |
+| M0 Planning & specifications | ✅ Done (awaiting owner review) | PRD (+ personas, user stories, MVP scope), architecture set (8 docs in `architecture/`), UI/UX design spec (4 docs in `design/`), AI engine spec (7 docs in `ai/`), roadmap written |
 | M1 Foundation | ⏳ Not started | |
 | M2 Local AI | ⏳ Not started | |
 | M3 Secure import & explorer | ⏳ Not started | |
@@ -21,5 +21,5 @@ None yet. There's no application code in the repository.
 
 ## Known limitations / open items
 - Open questions for the owner are in `product/PRD.md` §12.2.
-- Design proposals awaiting approval: FR-102 (quiz hints), FR-059 amendment (lesson analogy + common mistakes), FR-157 (global learning navigation). See `product/MVP_SCOPE.md` §6.
-- Ollama was not running at inspection time (2026-11-29), so installed models haven't been verified via `ollama list` yet. They will be checked in M2.
+- Awaiting approval: FR-157 (global learning navigation). See `product/MVP_SCOPE.md` §6.
+- Ollama facts measured 2026-11-29: version 0.40.11, five models installed; `qwen3:4b` can't disable thinking (impact measured in M2). Items marked [Verify M2] in `ai/MODEL_ROUTING.md` need tests before use.

@@ -1,5 +1,7 @@
 # CodeMentor AI — AI Architecture
 
+> **Detailed implementation specs:** [`docs/ai/`](../ai/AI_PIPELINE.md) (2026-11-29). Where they differ, `docs/ai/` wins. It reflects the official Ollama API docs and the models measured on the owner's machine (e.g. `qwen3:4b` can't disable thinking, Ollama's default context is 4 096 tokens, error formats and disconnect behaviour are undocumented).
+
 Version 1.0 · 2026-11-29 · Part of the [architecture set](SYSTEM_ARCHITECTURE.md) · Implements PRD FR-034–038, FR-048, FR-051–062, FR-075–100, FR-131–142
 
 ## 1. Principles
@@ -92,12 +94,14 @@ Model download (`/api/pull`) is **not** used in the MVP (FR-139). The UI shows t
 {
   "ollama": { "baseUrl": "http://localhost:11434" },
   "routing": {
-    "TUTOR_CHAT":        { "model": "qwen3:4b",    "think": false, "temperature": 0.4, "numCtx": 8192 },
-    "EXPLANATION":       { "model": "qwen3:4b",    "think": false, "temperature": 0.3, "numCtx": 8192 },
-    "LESSON_GENERATION": { "model": "qwen3:4b",    "think": false, "temperature": 0.4, "numCtx": 8192 },
-    "QUIZ_GENERATION":   { "model": "qwen3:4b",    "think": false, "temperature": 0.5, "numCtx": 8192 },
-    "ANSWER_EVALUATION": { "model": "qwen2.5:7b",  "think": false, "temperature": 0.0, "numCtx": 6144, "seed": 42 },
-    "QUICK_TASK":        { "model": "llama3.2:3b", "think": false, "temperature": 0.2, "numCtx": 4096 },
+    "TUTOR_CHAT":        { "model": "qwen3:4b",    "temperature": 0.4, "numCtx": 8192 },
+    "EXPLANATION":       { "model": "qwen3:4b",    "temperature": 0.3, "numCtx": 8192 },
+    "EXPLANATION_DEEP":  { "model": "qwen2.5:7b",  "temperature": 0.3, "numCtx": 8192 },
+    "QUIZ_VERIFICATION": { "model": "qwen2.5:7b",  "temperature": 0.0, "numCtx": 6144, "seed": 11 },
+    "LESSON_GENERATION": { "model": "qwen3:4b",    "temperature": 0.4, "numCtx": 8192 },
+    "QUIZ_GENERATION":   { "model": "qwen3:4b",    "temperature": 0.5, "numCtx": 8192 },
+    "ANSWER_EVALUATION": { "model": "qwen2.5:7b",  "temperature": 0.0, "numCtx": 6144, "seed": 42 },
+    "QUICK_TASK":        { "model": "llama3.2:3b", "temperature": 0.2, "numCtx": 4096 },
     "EMBEDDING":         { "model": "bge-m3:latest", "dimension": 1024 }
   },
   "fallbackModel": "llama3.2:3b",
@@ -117,6 +121,8 @@ Model download (`/api/pull`) is **not** used in the MVP (FR-139). The UI shows t
 |---|---|---|
 | `TUTOR_CHAT` | Project chat (FR-080) | Streamed Markdown with citations |
 | `EXPLANATION` | Deep Dive (FR-075/076), Overview narrative (FR-048) | Streamed Markdown with citations |
+| `EXPLANATION_DEEP` | Advanced-depth, file, and architecture-concept explanations | Streamed Markdown with citations |
+| `QUIZ_VERIFICATION` | Blind answering of generated objective questions (FR-094) | Structured JSON |
 | `LESSON_GENERATION` | Learning path skeleton (FR-053), lessons (FR-059) | Structured JSON (path) · streamed Markdown with excerpt placeholders (lesson) |
 | `QUIZ_GENERATION` | Quiz questions (FR-091–094) | Structured JSON |
 | `ANSWER_EVALUATION` | Rubric grading (FR-096) | Structured JSON |
@@ -241,7 +247,7 @@ sequenceDiagram
     participant SO as StructuredOutputRunner
     participant O as Ollama
     C->>SO: run(template, vars, schema)
-    SO->>O: /api/chat stream=false, format=<JSON Schema>, think=false
+    SO->>O: /api/chat stream=false, format=<JSON Schema>, think per model capability
     O-->>SO: content (JSON text)
     SO->>SO: strip <think> blocks / code fences, parse JSON
     SO->>SO: validate (networknt JSON Schema)
@@ -260,7 +266,7 @@ sequenceDiagram
 ```
 - JSON Schemas live in `resources/schemas/*.schema.json` (`learning-path`, `quiz`, `grading`, `concept-quick`). The **same schema** is sent in Ollama's `format` field and used for validation.
 - After schema validation, **semantic validation** runs in the consuming module: anchors resolvable (FR-055, FR-093), one correct option (FR-094), prerequisite DAG (FR-056), distinct options, grading score ∈ {0, 0.5, 1}. Semantic failures trigger targeted regeneration of the failing items only (e.g. "regenerate question 3"), at most once.
-- Thinking is disabled for structured tasks (`think: false`) for latency and to avoid reasoning text in content. Any `<think>…</think>` that appears anyway is stripped.
+- `think: false` is sent only to models that support disabling thinking (per `/api/show` `thinking.values`). `qwen3:4b` on the owner's machine always thinks, so its reasoning arrives in `message.thinking` and content is read only from `message.content` (MODEL_ROUTING §4.1). Any inline `<think>…</think>` text is also stripped.
 
 ### 10.1 Key output shapes (abridged)
 ```jsonc
@@ -333,7 +339,7 @@ Streaming generations (explanations, chat, lessons, narrative) use **SSE** (ADR-
 ## 13. Cancellation
 - Each streaming generation has a `generationId` registered in an in-memory `GenerationRegistry` (with owner session + start time).
 - Cancel triggers: `POST /api/v1/generations/{id}/cancel`, the client closing the SSE connection (detected via emitter completion/timeout callbacks), or a job cancel.
-- On cancel: abort the Ollama HTTP exchange (dispose the reactive subscription / close the input stream, which makes Ollama stop generating), release the generation gate permit, emit `done` with `outcome: CANCELLED` (if the connection is still open), and persist nothing unless the caller opts to keep partial output (explanations keep partial text labelled "stopped", AC-DD-06).
+- On cancel: abort the Ollama HTTP exchange (close the input stream; whether Ollama stops generating on disconnect isn't documented and is verified in M2, with a contingency in `docs/ai/MODEL_ROUTING.md` §7.8), release the generation gate permit, emit `done` with `outcome: CANCELLED` (if the connection is still open), and persist nothing unless the caller opts to keep partial output (explanations keep partial text labelled "stopped", AC-DD-06).
 - Target: generation stops ≤ 2 s after the cancel request.
 
 ## 14. Error handling

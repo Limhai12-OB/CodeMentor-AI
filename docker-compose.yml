@@ -51,7 +51,11 @@ services:
       # bound to 127.0.0.1 on the host, and the Host allow-list still applies.
       SERVER_ADDRESS: 0.0.0.0
       CODEMENTOR_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      # Ollama runs natively on the host (ADR-4).
+      CODEMENTOR_AI_DEFAULT_OLLAMA_URL: http://host.docker.internal:11434
       JAVA_TOOL_OPTIONS: -Xmx1g -XX:+UseG1GC
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:8080:8080"
     volumes:

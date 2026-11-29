@@ -1,6 +1,143 @@
 {
   "components" : {
     "schemas" : {
+      "AiSettings" : {
+        "properties" : {
+          "connection" : {
+            "$ref" : "#/components/schemas/ConnectionSettings"
+          },
+          "routing" : {
+            "$ref" : "#/components/schemas/RoutingSettings"
+          },
+          "runtime" : {
+            "$ref" : "#/components/schemas/RuntimeSettings"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/AiStatus"
+          }
+        },
+        "required" : [ "connection", "routing", "runtime", "status" ],
+        "type" : "object"
+      },
+      "AiSettingsReset" : {
+        "properties" : {
+          "connection" : {
+            "$ref" : "#/components/schemas/ConnectionSettings"
+          },
+          "routing" : {
+            "$ref" : "#/components/schemas/RoutingSettings"
+          },
+          "runtime" : {
+            "$ref" : "#/components/schemas/RuntimeSettings"
+          }
+        },
+        "required" : [ "connection", "routing", "runtime" ],
+        "type" : "object"
+      },
+      "AiStatus" : {
+        "properties" : {
+          "baseUrl" : {
+            "type" : "string"
+          },
+          "checkedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "isLoopback" : {
+            "type" : "boolean"
+          },
+          "loadedModels" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "missingModels" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MissingModel"
+            },
+            "type" : "array"
+          },
+          "ollamaReachable" : {
+            "type" : "boolean"
+          },
+          "ollamaVersion" : {
+            "type" : [ "string", "null" ]
+          },
+          "state" : {
+            "enum" : [ "READY", "DEGRADED", "UNAVAILABLE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "baseUrl", "checkedAt", "isLoopback", "loadedModels", "missingModels", "ollamaReachable", "ollamaVersion", "state" ],
+        "type" : "object"
+      },
+      "ConnectionInput" : {
+        "properties" : {
+          "baseUrl" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "confirmNonLoopback" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "baseUrl" ],
+        "type" : "object"
+      },
+      "ConnectionSettings" : {
+        "properties" : {
+          "baseUrl" : {
+            "type" : "string"
+          },
+          "isLoopback" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "baseUrl", "isLoopback", "version" ],
+        "type" : "object"
+      },
+      "ConnectionTestInput" : {
+        "properties" : {
+          "baseUrl" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "baseUrl" ],
+        "type" : "object"
+      },
+      "ConnectionTestResult" : {
+        "properties" : {
+          "error" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : [ "object", "null" ]
+          },
+          "isLoopback" : {
+            "type" : "boolean"
+          },
+          "latencyMs" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "reachable" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "error", "isLoopback", "latencyMs", "reachable", "version" ],
+        "type" : "object"
+      },
       "CursorPageJobLogEntry" : {
         "properties" : {
           "items" : {
@@ -10,9 +147,10 @@
             "type" : "array"
           },
           "nextCursor" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
+        "required" : [ "items", "nextCursor" ],
         "type" : "object"
       },
       "ErrorEventView" : {
@@ -21,23 +159,133 @@
             "type" : "string"
           },
           "correlationId" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
           },
           "exceptionClass" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "format" : "uuid",
             "type" : "string"
           },
           "source" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
+        "required" : [ "code", "correlationId", "createdAt", "exceptionClass", "id", "source" ],
+        "type" : "object"
+      },
+      "HealthCheckInput" : {
+        "properties" : {
+          "tasks" : {
+            "items" : {
+              "enum" : [ "TUTOR_CHAT", "EXPLANATION", "EXPLANATION_DEEP", "LESSON_GENERATION", "QUIZ_GENERATION", "QUIZ_VERIFICATION", "ANSWER_EVALUATION", "QUICK_TASK", "EMBEDDING" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "HealthOllama" : {
+        "properties" : {
+          "latencyMs" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "reachable" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "latencyMs", "reachable", "version" ],
+        "type" : "object"
+      },
+      "HealthProbe" : {
+        "properties" : {
+          "embeddingDim" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "error" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : [ "object", "null" ]
+          },
+          "loadMs" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "ok" : {
+            "type" : "boolean"
+          },
+          "totalMs" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "embeddingDim", "error", "loadMs", "ok", "totalMs" ],
+        "type" : "object"
+      },
+      "HealthReport" : {
+        "properties" : {
+          "checkedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "ollama" : {
+            "$ref" : "#/components/schemas/HealthOllama"
+          },
+          "overall" : {
+            "enum" : [ "PASS", "WARN", "FAIL" ],
+            "type" : "string"
+          },
+          "tasks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HealthTaskResult"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "checkedAt", "ollama", "overall", "tasks" ],
+        "type" : "object"
+      },
+      "HealthTaskResult" : {
+        "properties" : {
+          "hint" : {
+            "type" : [ "string", "null" ]
+          },
+          "installed" : {
+            "type" : "boolean"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "probe" : {
+            "$ref" : "#/components/schemas/HealthProbe"
+          },
+          "task" : {
+            "enum" : [ "TUTOR_CHAT", "EXPLANATION", "EXPLANATION_DEEP", "LESSON_GENERATION", "QUIZ_GENERATION", "QUIZ_VERIFICATION", "ANSWER_EVALUATION", "QUICK_TASK", "EMBEDDING" ],
+            "type" : "string"
+          },
+          "warnings" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "hint", "installed", "label", "model", "probe", "task", "warnings" ],
         "type" : "object"
       },
       "JobLogEntry" : {
@@ -57,9 +305,10 @@
             "type" : "string"
           },
           "stage" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
+        "required" : [ "createdAt", "id", "level", "message", "stage" ],
         "type" : "object"
       },
       "JobView" : {
@@ -83,35 +332,39 @@
             "additionalProperties" : {
               "type" : "string"
             },
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "etaMs" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "id" : {
             "format" : "uuid",
             "type" : "string"
           },
           "message" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "progress" : {
             "format" : "double",
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "projectId" : {
             "format" : "uuid",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "resultRef" : {
-            "$ref" : "#/components/schemas/ResultRef"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ResultRef"
+            }, {
+              "type" : "null"
+            } ]
           },
           "resumable" : {
             "type" : "boolean"
           },
           "stage" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "status" : {
             "enum" : [ "QUEUED", "RUNNING", "CANCELLING", "SUCCEEDED", "FAILED", "CANCELLED", "INTERRUPTED" ],
@@ -126,12 +379,204 @@
             "type" : "string"
           }
         },
+        "required" : [ "counters", "createdAt", "elapsedMs", "error", "etaMs", "id", "message", "progress", "projectId", "resultRef", "resumable", "stage", "status", "type", "updatedAt" ],
+        "type" : "object"
+      },
+      "LoadedModel" : {
+        "properties" : {
+          "contextLength" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "expiresAt" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "sizeBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sizeVramBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "contextLength", "expiresAt", "name", "sizeBytes", "sizeVramBytes" ],
+        "type" : "object"
+      },
+      "MissingModel" : {
+        "properties" : {
+          "fallbackAvailable" : {
+            "type" : "boolean"
+          },
+          "fallbackModel" : {
+            "type" : [ "string", "null" ]
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "task" : {
+            "enum" : [ "TUTOR_CHAT", "EXPLANATION", "EXPLANATION_DEEP", "LESSON_GENERATION", "QUIZ_GENERATION", "QUIZ_VERIFICATION", "ANSWER_EVALUATION", "QUICK_TASK", "EMBEDDING" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "fallbackAvailable", "fallbackModel", "model", "task" ],
+        "type" : "object"
+      },
+      "ModelInfo" : {
+        "properties" : {
+          "assignedTo" : {
+            "items" : {
+              "enum" : [ "TUTOR_CHAT", "EXPLANATION", "EXPLANATION_DEEP", "LESSON_GENERATION", "QUIZ_GENERATION", "QUIZ_VERIFICATION", "ANSWER_EVALUATION", "QUICK_TASK", "EMBEDDING" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "capabilities" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "contextLength" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "digest" : {
+            "type" : "string"
+          },
+          "embeddingDim" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "estimatedResidentBytesAtDefaultCtx" : {
+            "format" : "int64",
+            "type" : [ "integer", "null" ]
+          },
+          "family" : {
+            "type" : [ "string", "null" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "parameterSize" : {
+            "type" : [ "string", "null" ]
+          },
+          "quantization" : {
+            "type" : [ "string", "null" ]
+          },
+          "sizeBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "thinking" : {
+            "enum" : [ "ALWAYS", "OPTIONAL", "NONE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "assignedTo", "capabilities", "contextLength", "digest", "embeddingDim", "estimatedResidentBytesAtDefaultCtx", "family", "name", "parameterSize", "quantization", "sizeBytes", "thinking" ],
+        "type" : "object"
+      },
+      "ModelRoute" : {
+        "properties" : {
+          "embeddingDim" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "fallbackModel" : {
+            "type" : [ "string", "null" ]
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "numCtx" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "numPredict" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "seed" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "status" : {
+            "enum" : [ "OK", "MISSING", "INCOMPATIBLE", "FALLBACK" ],
+            "type" : "string"
+          },
+          "taskType" : {
+            "enum" : [ "TUTOR_CHAT", "EXPLANATION", "EXPLANATION_DEEP", "LESSON_GENERATION", "QUIZ_GENERATION", "QUIZ_VERIFICATION", "ANSWER_EVALUATION", "QUICK_TASK", "EMBEDDING" ],
+            "type" : "string"
+          },
+          "temperature" : {
+            "format" : "double",
+            "type" : [ "number", "null" ]
+          },
+          "think" : {
+            "type" : [ "boolean", "null" ]
+          }
+        },
+        "required" : [ "embeddingDim", "fallbackModel", "label", "model", "numCtx", "numPredict", "seed", "status", "taskType", "temperature", "think" ],
+        "type" : "object"
+      },
+      "ModelRouteInput" : {
+        "properties" : {
+          "fallbackModel" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "model" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "numCtx" : {
+            "format" : "int32",
+            "maximum" : 131072,
+            "minimum" : 512,
+            "type" : "integer"
+          },
+          "numPredict" : {
+            "format" : "int32",
+            "maximum" : 8192,
+            "minimum" : 16,
+            "type" : "integer"
+          },
+          "seed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "taskType" : {
+            "enum" : [ "TUTOR_CHAT", "EXPLANATION", "EXPLANATION_DEEP", "LESSON_GENERATION", "QUIZ_GENERATION", "QUIZ_VERIFICATION", "ANSWER_EVALUATION", "QUICK_TASK", "EMBEDDING" ],
+            "type" : "string"
+          },
+          "temperature" : {
+            "format" : "double",
+            "maximum" : 2,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "think" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "model" ],
         "type" : "object"
       },
       "NetworkDestination" : {
         "properties" : {
           "host" : {
             "type" : "string"
+          },
+          "local" : {
+            "type" : "boolean"
           },
           "purpose" : {
             "type" : "string"
@@ -140,6 +585,16 @@
             "type" : "string"
           }
         },
+        "required" : [ "host", "local", "purpose", "when" ],
+        "type" : "object"
+      },
+      "ResetInput" : {
+        "properties" : {
+          "confirm" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "confirm" ],
         "type" : "object"
       },
       "ResultRef" : {
@@ -152,6 +607,149 @@
             "type" : "string"
           }
         },
+        "required" : [ "id", "type" ],
+        "type" : "object"
+      },
+      "RouteUpdate" : {
+        "properties" : {
+          "route" : {
+            "$ref" : "#/components/schemas/ModelRoute"
+          },
+          "warnings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SettingsWarning"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "route", "warnings" ],
+        "type" : "object"
+      },
+      "RoutingInput" : {
+        "properties" : {
+          "routes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ModelRouteInput"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "routes" ],
+        "type" : "object"
+      },
+      "RoutingSettings" : {
+        "properties" : {
+          "routes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ModelRoute"
+            },
+            "type" : "array"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "routes", "version" ],
+        "type" : "object"
+      },
+      "RuntimeInput" : {
+        "properties" : {
+          "coachNotesEnabled" : {
+            "type" : "boolean"
+          },
+          "keepAlive" : {
+            "pattern" : "0|-1|[0-9]{1,4}[smh]",
+            "type" : "string"
+          },
+          "maxConcurrentGenerations" : {
+            "format" : "int32",
+            "maximum" : 4,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "memoryCeilingBytes" : {
+            "format" : "int64",
+            "maximum" : 137438953472,
+            "minimum" : 1073741824,
+            "type" : "integer"
+          },
+          "memoryMode" : {
+            "pattern" : "BALANCED|LOW_MEMORY|PERFORMANCE",
+            "type" : "string"
+          },
+          "prefetchNextLesson" : {
+            "type" : "boolean"
+          },
+          "showThinking" : {
+            "type" : "boolean"
+          },
+          "thinkingAllowanceTokens" : {
+            "format" : "int32",
+            "maximum" : 8192,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "warmOnOpen" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "coachNotesEnabled", "keepAlive", "maxConcurrentGenerations", "memoryCeilingBytes", "memoryMode", "prefetchNextLesson", "showThinking", "thinkingAllowanceTokens", "warmOnOpen" ],
+        "type" : "object"
+      },
+      "RuntimeSettings" : {
+        "properties" : {
+          "coachNotesEnabled" : {
+            "type" : "boolean"
+          },
+          "keepAlive" : {
+            "type" : "string"
+          },
+          "maxConcurrentGenerations" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "memoryCeilingBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "memoryMode" : {
+            "enum" : [ "BALANCED", "LOW_MEMORY", "PERFORMANCE" ],
+            "type" : "string"
+          },
+          "prefetchNextLesson" : {
+            "type" : "boolean"
+          },
+          "showThinking" : {
+            "type" : "boolean"
+          },
+          "thinkingAllowanceTokens" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "warmOnOpen" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "coachNotesEnabled", "keepAlive", "maxConcurrentGenerations", "memoryCeilingBytes", "memoryMode", "prefetchNextLesson", "showThinking", "thinkingAllowanceTokens", "version", "warmOnOpen" ],
+        "type" : "object"
+      },
+      "SettingsWarning" : {
+        "properties" : {
+          "code" : {
+            "enum" : [ "REINDEX_REQUIRED", "NON_LOOPBACK_URL", "HIGH_CONCURRENCY", "MEMORY_CEILING_EXCEEDED", "MODEL_ALWAYS_THINKS" ],
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "message" ],
         "type" : "object"
       },
       "SseEmitter" : {
@@ -181,7 +779,7 @@
             "type" : "array"
           },
           "pgvectorVersion" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "postgresVersion" : {
             "type" : "string"
@@ -193,6 +791,52 @@
             "type" : "string"
           }
         },
+        "required" : [ "dataDir", "databaseUrlRedacted", "javaVersion", "networkDestinations", "pgvectorVersion", "postgresVersion", "telemetry", "version" ],
+        "type" : "object"
+      },
+      "UpdatedConnectionSettings" : {
+        "properties" : {
+          "settings" : {
+            "$ref" : "#/components/schemas/ConnectionSettings"
+          },
+          "warnings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SettingsWarning"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "settings", "warnings" ],
+        "type" : "object"
+      },
+      "UpdatedRoutingSettings" : {
+        "properties" : {
+          "settings" : {
+            "$ref" : "#/components/schemas/RoutingSettings"
+          },
+          "warnings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SettingsWarning"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "settings", "warnings" ],
+        "type" : "object"
+      },
+      "UpdatedRuntimeSettings" : {
+        "properties" : {
+          "settings" : {
+            "$ref" : "#/components/schemas/RuntimeSettings"
+          },
+          "warnings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SettingsWarning"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "settings", "warnings" ],
         "type" : "object"
       }
     }
@@ -204,6 +848,444 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/ai/connection" : {
+      "get" : {
+        "operationId" : "getConnection",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConnectionSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Configured Ollama address",
+        "tags" : [ "AI" ]
+      },
+      "put" : {
+        "operationId" : "updateConnection",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConnectionInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UpdatedConnectionSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change the Ollama address (non-local requires confirmation)",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/ai/connection/test" : {
+      "post" : {
+        "operationId" : "testConnection",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConnectionTestInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConnectionTestResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Test an Ollama address without saving it",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/ai/health-check" : {
+      "post" : {
+        "operationId" : "runHealthCheck",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HealthCheckInput"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HealthReport"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Probe Ollama and each assigned model, one at a time",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/ai/models" : {
+      "get" : {
+        "operationId" : "listModels",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModelInfo"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Installed models with capabilities and memory estimates",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/ai/models/loaded" : {
+      "get" : {
+        "operationId" : "listLoadedModels",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LoadedModel"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Models currently loaded in Ollama",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/ai/models/refresh" : {
+      "post" : {
+        "operationId" : "refreshModels",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModelInfo"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Re-discover models (and probe embedding dimensions)",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/ai/models/{model}/unload" : {
+      "post" : {
+        "operationId" : "unloadModel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "model",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Unload a model from memory",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/ai/routing" : {
+      "get" : {
+        "operationId" : "getRouting",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoutingSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Model assigned to each task",
+        "tags" : [ "AI" ]
+      },
+      "put" : {
+        "operationId" : "updateRouting",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RoutingInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UpdatedRoutingSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Assign models to tasks (models must be installed)",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/ai/routing/{taskType}" : {
+      "put" : {
+        "operationId" : "updateRoute",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "taskType",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "TUTOR_CHAT", "EXPLANATION", "EXPLANATION_DEEP", "LESSON_GENERATION", "QUIZ_GENERATION", "QUIZ_VERIFICATION", "ANSWER_EVALUATION", "QUICK_TASK", "EMBEDDING" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModelRouteInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RouteUpdate"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Assign the model for one task",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/ai/runtime" : {
+      "get" : {
+        "operationId" : "getRuntime",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RuntimeSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Memory mode, keep-alive, concurrency and limits",
+        "tags" : [ "AI" ]
+      },
+      "put" : {
+        "operationId" : "updateRuntime",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RuntimeInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UpdatedRuntimeSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change memory mode, keep-alive, concurrency and limits",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/ai/settings" : {
+      "get" : {
+        "operationId" : "getAiSettings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AiSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Connection, routing and runtime settings together",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/ai/settings/reset" : {
+      "post" : {
+        "operationId" : "resetAiSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResetInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AiSettingsReset"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Restore default AI settings",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/ai/status" : {
+      "get" : {
+        "operationId" : "getAiStatus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AiStatus"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ollama reachability, missing models, loaded models (cached 10 s)",
+        "tags" : [ "AI" ]
+      }
+    },
+    "/api/v1/generations/{generationId}/cancel" : {
+      "post" : {
+        "operationId" : "cancelGeneration",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "generationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Stop a running generation (404 if it already finished)",
+        "tags" : [ "AI" ]
+      }
+    },
     "/api/v1/jobs" : {
       "get" : {
         "operationId" : "listJobs",

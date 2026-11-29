@@ -1,6 +1,7 @@
 package com.codementor.observability.internal;
 
 import com.codementor.shared.CodeMentorProperties;
+import com.codementor.shared.NetworkDestination;
 import java.util.List;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.info.BuildProperties;
@@ -16,18 +17,21 @@ class SystemInfoService {
   private final ErrorEventStore errors;
   private final ObjectProvider<BuildProperties> build;
   private final Environment environment;
+  private final List<NetworkDestination.Provider> destinations;
 
   SystemInfoService(
       CodeMentorProperties properties,
       DatabaseInfo database,
       ErrorEventStore errors,
       ObjectProvider<BuildProperties> build,
-      Environment environment) {
+      Environment environment,
+      List<NetworkDestination.Provider> destinations) {
     this.properties = properties;
     this.database = database;
     this.errors = errors;
     this.build = build;
     this.environment = environment;
+    this.destinations = destinations;
   }
 
   SystemInfo info() {
@@ -40,9 +44,11 @@ class SystemInfoService {
         database.pgvectorVersion().orElse(null),
         Runtime.version().toString(),
         false,
-        // Outbound destinations are added here as features that use them ship (Ollama: Phase 2,
-        // GitHub import: Phase 3). Phase 1 makes no outbound network calls.
-        List.of());
+        // Each module that makes outbound connections contributes its destination (FR-140).
+        destinations.stream()
+            .map(NetworkDestination.Provider::networkDestination)
+            .map(d -> new SystemInfo.NetworkDestination(d.host(), d.purpose(), d.when(), d.local()))
+            .toList());
   }
 
   List<ErrorEventView> recentErrors(int limit) {

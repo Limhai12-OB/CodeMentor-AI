@@ -58,6 +58,28 @@ springdoc:
   paths-to-match: /api/**
 
 codementor:
+  ai:
+    # Initial Ollama address (editable in Settings › AI & models). Docker uses host.docker.internal.
+    default-ollama-url: ${CODEMENTOR_AI_DEFAULT_OLLAMA_URL:http://localhost:11434}
+    timeouts:
+      connect: 2s
+      status: 3s
+      show: 5s
+      embed: 120s
+      first-byte: 120s   # covers a cold model load plus prompt evaluation
+      idle: 60s
+      total: 240s        # used for tasks not listed below
+      gate-wait: 120s
+    # Total generation time per task (MODEL_ROUTING.md §7.7)
+    task-total-timeouts:
+      TUTOR_CHAT: 180s
+      EXPLANATION: 180s
+      EXPLANATION_DEEP: 240s
+      LESSON_GENERATION: 240s
+      QUIZ_GENERATION: 240s
+      QUIZ_VERIFICATION: 90s
+      ANSWER_EVALUATION: 90s
+      QUICK_TASK: 30s
   data-dir: ${CODEMENTOR_DATA_DIR:${user.home}/.codementor/data}
   server:
     allowed-hosts: ${CODEMENTOR_ALLOWED_HOSTS:localhost,127.0.0.1,::1}

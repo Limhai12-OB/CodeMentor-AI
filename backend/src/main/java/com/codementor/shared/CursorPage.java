@@ -5,12 +5,13 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Cursor-paginated response for append-only timelines (API_CONTRACTS.md §2.6). The cursor is an
  * opaque base64url encoding of {@code (createdAt, id)} of the last returned item.
  */
-public record CursorPage<T>(List<T> items, String nextCursor) {
+public record CursorPage<T>(List<T> items, @Nullable String nextCursor) {
 
   public CursorPage {
     items = List.copyOf(items);

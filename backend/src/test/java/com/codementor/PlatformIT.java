@@ -68,7 +68,10 @@ class PlatformIT extends AbstractIntegrationTest {
         .doesNotContain("password")
         .doesNotContain("?");
     assertThat((String) body.get("dataDir")).isNotBlank();
-    assertThat((List<?>) body.get("networkDestinations")).isEmpty();
+    // FR-140: the only outbound destination so far is the configured Ollama address.
+    List<?> destinations = (List<?>) body.get("networkDestinations");
+    assertThat(destinations).hasSize(1);
+    assertThat(((Map<?, ?>) destinations.getFirst()).get("purpose").toString()).contains("Ollama");
   }
 
   @Test

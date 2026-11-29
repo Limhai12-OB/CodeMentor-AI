@@ -3,6 +3,7 @@ package com.codementor.jobs;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Full job status (API_CONTRACTS.md §11.1). The single status contract for long-running work.
@@ -15,18 +16,18 @@ public record JobView(
     UUID id,
     JobType type,
     JobStatus status,
-    UUID projectId,
-    String stage,
-    Double progress,
+    @Nullable UUID projectId,
+    @Nullable String stage,
+    @Nullable Double progress,
     Map<String, Long> counters,
-    String message,
-    Map<String, String> error,
+    @Nullable String message,
+    @Nullable Map<String, String> error,
     boolean resumable,
     Instant createdAt,
     Instant updatedAt,
     long elapsedMs,
-    Long etaMs,
-    ResultRef resultRef) {
+    @Nullable Long etaMs,
+    @Nullable ResultRef resultRef) {
 
   /** Resource produced by a successful job, e.g. {@code LEARNING_PATH}. */
   public record ResultRef(String type, UUID id) {}

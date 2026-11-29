@@ -1,6 +1,7 @@
 package com.codementor.observability.internal;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Response of {@code GET /api/v1/system/info} (API_CONTRACTS.md §11.2).
@@ -19,10 +20,11 @@ record SystemInfo(
     String dataDir,
     String databaseUrlRedacted,
     String postgresVersion,
-    String pgvectorVersion,
+    @Nullable String pgvectorVersion,
     String javaVersion,
     boolean telemetry,
     List<NetworkDestination> networkDestinations) {
 
-  record NetworkDestination(String host, String purpose, String when) {}
+  /** {@code local}: the destination is this computer (loopback or the Docker host). */
+  record NetworkDestination(String host, String purpose, String when, boolean local) {}
 }

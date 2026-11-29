@@ -20,6 +20,8 @@ public enum ErrorCode {
   PROJECT_NOT_FOUND(HttpStatus.NOT_FOUND, "Project not found"),
   FILE_NOT_FOUND(HttpStatus.NOT_FOUND, "File not found"),
   JOB_NOT_FOUND(HttpStatus.NOT_FOUND, "Job not found"),
+  GENERATION_NOT_FOUND(HttpStatus.NOT_FOUND, "Generation not found"),
+  MODEL_NOT_FOUND(HttpStatus.NOT_FOUND, "Model not found"),
   // 405 / 406 / 413 / 415
   METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),
   NOT_ACCEPTABLE(HttpStatus.NOT_ACCEPTABLE, "Not acceptable"),
@@ -29,10 +31,24 @@ public enum ErrorCode {
   CONFIRMATION_REQUIRED(HttpStatus.CONFLICT, "Confirmation required"),
   JOB_ALREADY_RUNNING(HttpStatus.CONFLICT, "Job already running"),
   JOB_NOT_RESUMABLE(HttpStatus.CONFLICT, "Job not resumable"),
+  // 412
+  SETTINGS_VERSION_CONFLICT(HttpStatus.PRECONDITION_FAILED, "Settings changed meanwhile"),
   // 422
   IDEMPOTENCY_KEY_REUSED(HttpStatus.UNPROCESSABLE_CONTENT, "Idempotency key reused"),
+  MODEL_NOT_INSTALLED(HttpStatus.UNPROCESSABLE_CONTENT, "Model not installed"),
+  MODEL_INCOMPATIBLE(HttpStatus.UNPROCESSABLE_CONTENT, "Model not suitable for this task"),
+  OLLAMA_URL_INVALID(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid Ollama address"),
+  // 429
+  GENERATION_BUSY(HttpStatus.TOO_MANY_REQUESTS, "Another AI task is running", true),
   // 5xx
   AI_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "AI unavailable", true),
+  AI_BUSY(HttpStatus.SERVICE_UNAVAILABLE, "Ollama is busy", true),
+  AI_ERROR(HttpStatus.BAD_GATEWAY, "AI error", true),
+  GENERATION_TIMEOUT(HttpStatus.GATEWAY_TIMEOUT, "The model took too long", true),
+  GENERATION_INTERRUPTED(HttpStatus.BAD_GATEWAY, "Generation interrupted", true),
+  INVALID_OUTPUT(HttpStatus.BAD_GATEWAY, "Model output could not be verified", true),
+  CONTEXT_TOO_LARGE(HttpStatus.UNPROCESSABLE_CONTENT, "Request too large for the model"),
+  MODEL_LOAD_FAILED(HttpStatus.BAD_GATEWAY, "Model could not be loaded", true),
   STORAGE_FULL(HttpStatus.INSUFFICIENT_STORAGE, "Storage full"),
   INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error", true);
 

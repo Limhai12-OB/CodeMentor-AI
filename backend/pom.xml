@@ -24,8 +24,12 @@
     <spotless.version>3.12.0</spotless.version>
     <google-java-format.version>2.0.0</google-java-format.version>
     <jacoco.version>0.8.16</jacoco.version>
+    <jmustache.version>1.16</jmustache.version>
+    <json-schema-validator.version>3.0.9</json-schema-validator.version>
     <!-- Integration tests run in the Failsafe phase; -DskipITs skips them. -->
     <skipITs>false</skipITs>
+    <!-- Live tests against a real local Ollama (*LiveAiIT): ./mvnw verify -Plive-ai -->
+    <live-ai>false</live-ai>
   </properties>
 
   <dependencies>
@@ -77,6 +81,18 @@
       <groupId>org.springdoc</groupId>
       <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
       <version>${springdoc.version}</version>
+    </dependency>
+
+    <!-- AI: prompt templates (logic-less) and JSON Schema validation of structured LLM output -->
+    <dependency>
+      <groupId>com.samskivert</groupId>
+      <artifactId>jmustache</artifactId>
+      <version>${jmustache.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.networknt</groupId>
+      <artifactId>json-schema-validator</artifactId>
+      <version>${json-schema-validator.version}</version>
     </dependency>
 
     <dependency>
@@ -188,6 +204,9 @@
             <include>**/*IT.java</include>
           </includes>
           <skipITs>${skipITs}</skipITs>
+          <systemPropertyVariables>
+            <live-ai>${live-ai}</live-ai>
+          </systemPropertyVariables>
         </configuration>
         <executions>
           <execution>
@@ -252,4 +271,12 @@
       </plugin>
     </plugins>
   </build>
+  <profiles>
+    <profile>
+      <id>live-ai</id>
+      <properties>
+        <live-ai>true</live-ai>
+      </properties>
+    </profile>
+  </profiles>
 </project>

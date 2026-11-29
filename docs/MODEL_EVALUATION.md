@@ -134,3 +134,30 @@ Those values minus rounding are the floors the build enforces.
 - **The only miss is next-blog n14, "what does this project do".** Its README never says "project", and its semantic similarity stays below the 0.40 floor, so nothing is returned. This is the same floor trade-off as in Run #2.
 - **spring-petshop's HYBRID MRR** came out at 0.859 against 0.876 in Run #2. Same settings, different run; the cause wasn't investigated (top-10 recall is unchanged).
 - **Stub baselines enforced on every build (bag-of-words vectors), HYBRID r@10 / MRR:** next-blog 0.933 / 0.876, express-todo 1.000 / 0.875.
+
+## Run #4 · 2026-11-30 · Learning-path generation (P5-14, gate G5) · Ollama 0.40.11 · Apple M4 · 16 GB
+
+**Harness:** `LearningLiveAiIT` (`./mvnw verify -Plive-ai -Dit.test=LearningLiveAiIT [-Dlearning.model=…]`) imports each fixture, saves a Beginner profile (goal "Understand how this project works") and generates a path through the real job and API. It records the outcome, duration, modules/topics, General-concept topics, the number of deterministic repairs, and the full error for failures. The report goes to `target/learning/live.md`.
+
+| Model · prompt | Fixture | Outcome | Duration | Modules | Topics | General-concept | Repairs |
+|---|---|---|---|---|---|---|---|
+| qwen3:4b (current default) · v1 | spring-petshop | ❌ INVALID_OUTPUT (outline) | 137 s | — | — | — | — |
+| qwen3:4b · v1 | next-blog | ❌ INVALID_OUTPUT | 131 s | — | — | — | — |
+| qwen3:4b · v1 | express-todo | ❌ INVALID_OUTPUT | 140 s | — | — | — | — |
+| gemma3:4b · topics v1 | spring-petshop | ✅ | 137 s | 9 | 15 | 2 | 27 |
+| gemma3:4b · topics v1 | next-blog | ✅ | 117 s | 9 | 12 | 2 | 25 |
+| gemma3:4b · topics v1 | express-todo | ✅ | 50 s | 7 | 7 | 3 | 4 |
+| gemma3:4b · **topics v2** | spring-petshop | ✅ | 76 s | 8 | 15 | 2 | 7 |
+| gemma3:4b · **topics v2** | next-blog | ✅ | 80 s | 9 | 12 | 2 | 7 |
+| gemma3:4b · **topics v2** | express-todo | ✅ | 58 s | 7 | 7 | 3 | 12 |
+
+**Findings**
+- **qwen3:4b can't generate paths on this machine.** Every failure is the P2-14 pattern: the always-on reasoning used the whole output budget (2 500 + 1 024 thinking allowance) and returned no outline. The job fails cleanly; no partial path is stored (NFR-013), and the UI shows the reason and a hint to choose another model.
+- **gemma3:4b succeeds on all three fixtures** in 1–2.5 minutes. Every stored anchor is validated against the index (FR-055). Topics without a valid anchor are labelled General concept (2–3 per path, mostly the Beginner foundations, which have no code anchors by design).
+- **Repairs by kind, topics v1 → v2 (3 fixtures):** wrong-module topics 29 → 0; duplicate topics 9 → 0; unknown anchor ids 5 → 10; weak-objective regenerations 5 → 5; objectives completed deterministically 3 → 3; outline repairs 5 → 7. With v1 the model wrote topics for prerequisite keys, symbol names (`OwnerRepository`, `db.Post`) and second topics per concept. v2 lists the exact keys and count and forbids these. Total repairs fell from 56 to 26, and the larger fixtures generate about 40% faster.
+- **Remaining quality limits:**
+  - gemma3:4b plans many small modules (7–9 modules for 7–15 topics);
+  - it sometimes invents anchor ids (removed by the validator; the topic falls back to the concept's top deterministic anchor);
+  - each of the 5 weak-objective cases was resolved by the one allowed regeneration or deterministic completion.
+
+**Recommendation (owner decision at G5; tied to G2a):** route `LESSON_GENERATION` to **gemma3:4b** by default. Keep qwen3:4b selectable, with a warning that it is a reasoning model. Defaults are unchanged until the owner approves.

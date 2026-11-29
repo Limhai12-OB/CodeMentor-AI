@@ -121,7 +121,10 @@ class LearningController {
           "The project is " + p.status() + ".",
           "Wait until analysis has finished.");
     }
-    List<JobView> active = jobs.list(true, projectId);
+    // Embedding (REINDEX) may keep running; only jobs that change the facts or another path
+    // conflict.
+    List<JobView> active =
+        jobs.list(true, projectId).stream().filter(j -> j.type() != JobType.REINDEX).toList();
     if (!active.isEmpty()) {
       throw new ApiException(
           ErrorCode.JOB_ALREADY_RUNNING,

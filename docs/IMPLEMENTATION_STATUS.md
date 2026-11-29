@@ -45,6 +45,14 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - Covered by four fixture projects with reviewed golden files.
   - Search quality, live bge-m3 hybrid recall@10: next-blog 0.933, express-todo 1.000.
 
+## Working since Phase 5 (in progress): learning paths
+- **Onboarding** (one short form): experience level, familiarity with each detected technology, an optional goal and focus folders.
+- **Generation:** concepts are found deterministically in the code (29 catalogue rules for Spring, JPA, React, Next.js, Express, NestJS, TypeScript and testing). The local lesson model plans modules and writes topics as schema-checked JSON.
+- **Validation and repair:** unknown concepts are dropped, every anchor is checked against the index (or the topic is labelled a "General concept"), difficulty and time are clamped, prerequisite cycles are removed and the order respects prerequisites, topics about technologies you know well are optional, and focus folders come first. A failed generation never replaces your current path.
+- **Learning Map:** modules as lanes, prerequisites highlighted on hover, a details panel with objectives and links into your code, Mark complete / Skip / Reset with undo, a list view, and recommended next.
+- **Regenerating** asks for confirmation. The old path stays readable in Path history with its progress.
+- **Not yet:** lessons and quizzes for topics (Phases 7–8).
+
 ## Working since Phase 2: local AI
 
 Requires Ollama on the host (`ollama serve`) with the default models: `qwen3:4b`, `qwen2.5:7b`, `gemma3:4b`, `llama3.2:3b`, `bge-m3`.

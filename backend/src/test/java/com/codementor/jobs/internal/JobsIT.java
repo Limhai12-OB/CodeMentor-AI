@@ -50,6 +50,7 @@ class JobsIT extends AbstractIntegrationTest {
 
   static final AtomicReference<Mode> MODE = new AtomicReference<>(Mode.SUCCEED);
   static volatile CountDownLatch started = new CountDownLatch(1);
+  static volatile String worker;
 
   /**
    * Test-only handler on a type that has no production handler yet (REINDEX now has one; lesson
@@ -67,6 +68,7 @@ class JobsIT extends AbstractIntegrationTest {
 
         @Override
         public void run(JobContext ctx) throws Exception {
+          worker = Thread.currentThread().getName();
           ctx.stage("EXTRACTING");
           ctx.counter("filesTotal", 10);
           started.countDown();
@@ -147,6 +149,16 @@ class JobsIT extends AbstractIntegrationTest {
     assertThat(failed.error().get("detail")).doesNotContain("boom");
     assertThat(jdbc.sql("SELECT count(*) FROM error_event").query(Long.class).single())
         .isEqualTo(before + 1);
+  }
+
+  @Test
+  void aiGenerationJobsRunOnTheirOwnExecutorNotBehindPipelineJobs() throws Exception {
+    // BACKEND_ARCHITECTURE.md §6: a long REINDEX must not queue a path generation behind it.
+    assertThat(JobManager.PIPELINE)
+        .containsExactlyInAnyOrder(JobType.IMPORT_PIPELINE, JobType.REANALYZE, JobType.REINDEX);
+    JobRef ref = jobs.submit(JobType.GENERATE_LESSON_PREFETCH, null, Map.of());
+    assertThat(awaitTerminal(ref.id()).status()).isEqualTo(JobStatus.SUCCEEDED);
+    assertThat(worker).startsWith("job-generation-");
   }
 
   @Test

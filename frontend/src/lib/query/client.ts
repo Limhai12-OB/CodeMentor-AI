@@ -34,11 +34,16 @@ export const queryKeys = {
     content: (id: string, path: string) => ["projects", id, "content", path] as const,
     analysisStatus: (id: string) => ["projects", id, "analysis-status"] as const,
     overview: (id: string) => ["projects", id, "overview"] as const,
+    learnerProfile: (id: string) => ["projects", id, "learner-profile"] as const,
+    paths: (id: string) => ["projects", id, "learning-paths"] as const,
+    activePath: (id: string) => ["projects", id, "learning-paths", "active"] as const,
     moduleFiles: (id: string, moduleId: string) => ["projects", id, "modules", moduleId] as const,
     search: (id: string, request: Record<string, unknown>) =>
       ["projects", id, "search", request] as const,
   },
   job: (id: string) => ["jobs", id] as const,
+  learningPath: (id: string) => ["learning-paths", id] as const,
+  topic: (id: string) => ["topics", id] as const,
   ai: {
     all: ["ai"] as const,
     status: ["ai", "status"] as const,

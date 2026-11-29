@@ -95,6 +95,14 @@ Semantic validation & deterministic post-processing:
 
 Final path is persisted atomically: `GENERATING` → `ACTIVE`, previous path → `ARCHIVED` (FR-061). If any module fails twice, the job fails and the previous active path stays (NFR-013).
 
+### 3.3 Implemented (Phase 5), with the decisions taken
+- **Concept candidates:** `learning/src/main/resources/concepts/catalogue.yaml` (`concepts-1`) has 29 rules for Java/Spring and JS/TS/React/Next/Express/Nest, plus testing. It also defines foundational concepts (`java.basics`, `js.basics`, `http.basics`) that are added only for Beginner learners. Candidates are computed when a path is generated (always from the current analysis) and stored in `concept_candidate`.
+- **Foundations module:** foundational concepts the model didn't place get their own leading "Foundations" module. Merging them into the model's first module created false module dependencies (and cycles) that blocked prerequisite ordering.
+- **Missing topics:** if the model leaves out a concept assigned to a module, a deterministic topic is added: the catalogue label, two objectives, the top anchor and 15 minutes. The concept is never silently lost.
+- **Objectives:** if fewer than 2 valid objectives remain after the one regeneration the spec requires, deterministic objectives fill the gap instead of failing the whole path. The job fails only when a model call stays schema-invalid after its repair attempt and one retry (NFR-013: the previous path stays active).
+- **Anchors:** model-chosen anchor ids are restricted to the concept's own ids, and every anchor is validated against the index (`AnchorValidator`, FR-055) before saving. Topic views re-link anchors by symbol name after a re-analysis and mark them invalid if the symbol is gone.
+- **Repairs are logged** per path (job counter `repairs`, one log line each) for the evaluation.
+
 ## 4. Lesson generation (FR-059, FR-060)
 
 ### 4.1 Lesson content model

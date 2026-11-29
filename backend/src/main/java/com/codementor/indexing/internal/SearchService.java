@@ -207,7 +207,7 @@ class SearchService {
           kw AS (
             SELECT c.id AS chunk_id,
                    row_number() OVER (ORDER BY ts_rank_cd('{0.05, 0.2, 0.4, 1.0}', c.tsv, to_tsquery('simple', :tq), 32)
-                       + coalesce(ts_rank_cd(c.tsv_en, to_tsquery('english', :tq), 32), 0) * 0.8 DESC, c.id) AS r
+                       + coalesce(ts_rank_cd(c.tsv_en, to_tsquery('english', :tq), 32), 0) * 0.8 DESC, f.path, c.start_line, c.part) AS r
             FROM chunk c JOIN project_file f ON f.id = c.file_id LEFT JOIN symbol s ON s.id = c.symbol_id
             WHERE c.project_id = :p AND c.index_version_id = :v AND NOT f.is_sensitive
               AND (c.tsv @@ to_tsquery('simple', :tq) OR c.tsv_en @@ to_tsquery('english', :tq))\

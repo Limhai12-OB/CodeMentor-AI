@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 /** Sections of a project that exist today (no placeholders for later phases). */
 const SECTIONS = [
   { segment: "", label: "Overview" },
+  { segment: "learn", label: "Learn" },
   { segment: "files", label: "Files" },
   { segment: "search", label: "Search" },
 ];

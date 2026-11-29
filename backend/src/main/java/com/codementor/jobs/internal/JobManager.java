@@ -31,9 +31,12 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 /**
- * Runs jobs on a bounded pipeline executor (default one at a time, keeping memory predictable on a
- * laptop). Job state lives in the database, so status survives restarts; in-flight jobs become
- * {@code INTERRUPTED} at the next startup ({@link JobRecovery}).
+ * Runs pipeline jobs (import, re-analysis, re-index) on a bounded pipeline executor (default one at
+ * a time, keeping memory predictable on a laptop) and AI generation jobs (learning paths, quizzes,
+ * grading, prefetch) on their own single-thread executor, so a long embedding run never queues a
+ * path generation behind it (BACKEND_ARCHITECTURE.md §6; LLM concurrency stays bounded by the
+ * generation gate). Job state lives in the database, so status survives restarts; in-flight jobs
+ * become {@code INTERRUPTED} at the next startup ({@link JobRecovery}).
  */
 @Service
 class JobManager implements Jobs, DisposableBean {
@@ -46,6 +49,11 @@ class JobManager implements Jobs, DisposableBean {
   private final Clock clock;
   private final Map<JobType, JobHandler> handlers = new EnumMap<>(JobType.class);
   private final ExecutorService executor;
+  private final ExecutorService generationExecutor;
+
+  /** Jobs that process repository content; everything else is an AI generation job. */
+  static final java.util.Set<JobType> PIPELINE =
+      java.util.Set.of(JobType.IMPORT_PIPELINE, JobType.REANALYZE, JobType.REINDEX);
 
   JobManager(
       JobRepository repository,
@@ -81,6 +89,7 @@ class JobManager implements Jobs, DisposableBean {
     this.executor =
         Executors.newFixedThreadPool(
             properties.jobs().pipelineConcurrency(), namedThreads("job-pipeline-"));
+    this.generationExecutor = Executors.newSingleThreadExecutor(namedThreads("job-generation-"));
     broadcaster.setSnapshotSource(id -> find(id).orElse(null));
   }
 
@@ -90,7 +99,7 @@ class JobManager implements Jobs, DisposableBean {
       throw new IllegalArgumentException("No handler registered for job type " + type);
     }
     JobRow row = repository.insert(type, projectId, params == null ? Map.of() : params);
-    schedule(row.id());
+    schedule(row.id(), row.type());
     return new JobRef(row.id(), row.type(), row.status());
   }
 
@@ -132,13 +141,14 @@ class JobManager implements Jobs, DisposableBean {
           Map.of("status", row.status().name()));
     }
     repository.appendEvent(jobId, "INFO", row.stage(), "Resumed");
-    schedule(jobId);
+    schedule(jobId, require(jobId).type());
     return view(require(jobId));
   }
 
-  private void schedule(UUID jobId) {
+  private void schedule(UUID jobId, JobType type) {
     String correlationId = Correlation.current();
-    executor.execute(() -> execute(jobId, correlationId));
+    (PIPELINE.contains(type) ? executor : generationExecutor)
+        .execute(() -> execute(jobId, correlationId));
   }
 
   void execute(UUID jobId, String correlationId) {
@@ -206,6 +216,7 @@ class JobManager implements Jobs, DisposableBean {
   @Override
   public void destroy() {
     executor.shutdownNow();
+    generationExecutor.shutdownNow();
   }
 
   private static ThreadFactory namedThreads(String prefix) {

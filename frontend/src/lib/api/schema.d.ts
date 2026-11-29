@@ -418,6 +418,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning-paths/{pathId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A learning path (archived paths are read-only) */
+        get: operations["path"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning-paths/{pathId}/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Modules of a learning path */
+        get: operations["modules_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning-paths/{pathId}/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Topics of a learning path in path order */
+        get: operations["topics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/modules/{moduleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One module with its topics */
+        get: operations["module"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -650,6 +718,59 @@ export interface paths {
         };
         /** Children of a folder ('' = root), folders first */
         get: operations["getFileTree"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/learner-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The learner profile for this project (defaults if not set yet) */
+        get: operations["profile"];
+        /** Save the learner profile (onboarding) */
+        put: operations["saveProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/learning-paths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Learning paths of this project (newest first) */
+        get: operations["paths"];
+        put?: never;
+        /** Generate a learning path (confirmation required to replace the active one) */
+        post: operations["generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/learning-paths/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The active learning path with its modules and topics */
+        get: operations["active"];
         put?: never;
         post?: never;
         delete?: never;
@@ -896,6 +1017,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/topics/{topicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A topic with objectives, prerequisites and anchors */
+        get: operations["topic"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics/{topicId}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set a topic's status (manual) */
+        put: operations["progress"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1039,6 +1194,10 @@ export interface components {
             scope: string | null;
             version: string | null;
         };
+        Familiarity: {
+            rating: string;
+            technology: string;
+        };
         FileContent: {
             binary: boolean;
             content: string | null;
@@ -1094,6 +1253,9 @@ export interface components {
             /** Format: int32 */
             loc: number;
             path: string;
+        };
+        GeneratePathInput: {
+            replaceActive?: boolean;
         };
         GithubImportInput: {
             commitSha?: string;
@@ -1228,6 +1390,68 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        LearnerProfile: {
+            /** @description Read-only: technologies detected by analysis */
+            detectedTechnologies: string[];
+            familiarity: components["schemas"]["Familiarity"][];
+            focusPaths: string[];
+            goal: string | null;
+            /** @enum {string} */
+            level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+        };
+        LearnerProfileInput: {
+            familiarity?: components["schemas"]["Familiarity"][];
+            focusPaths?: string[];
+            goal?: string;
+            level: string;
+        };
+        LearningPathDetail: {
+            /** Format: date-time */
+            activatedAt: string | null;
+            /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: int32 */
+            completedTopics: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            estMinutesRemaining: number;
+            goal: string | null;
+            /** Format: uuid */
+            id: string;
+            model: string | null;
+            /** Format: int32 */
+            moduleCount: number;
+            modules: components["schemas"]["ModuleView"][];
+            /** Format: uuid */
+            recommendedTopicId: string | null;
+            /** @enum {string} */
+            status: "GENERATING" | "ACTIVE" | "ARCHIVED" | "FAILED";
+            /** Format: int32 */
+            topicCount: number;
+        };
+        LearningPathSummary: {
+            /** Format: date-time */
+            activatedAt: string | null;
+            /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: int32 */
+            completedTopics: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            generationJobId: string | null;
+            goal: string | null;
+            /** Format: uuid */
+            id: string;
+            model: string | null;
+            /** Format: int32 */
+            moduleCount: number;
+            /** @enum {string} */
+            status: "GENERATING" | "ACTIVE" | "ARCHIVED" | "FAILED";
+            /** Format: int32 */
+            topicCount: number;
+        };
         LoadedModel: {
             /** Format: int32 */
             contextLength: number | null;
@@ -1357,6 +1581,24 @@ export interface components {
             /** Format: int32 */
             loc: number;
         };
+        ModuleProgress: {
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            total: number;
+        };
+        ModuleView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            pathId: string;
+            /** Format: int32 */
+            position: number;
+            progress: components["schemas"]["ModuleProgress"];
+            summary: string | null;
+            title: string;
+            topics: components["schemas"]["TopicSummary"][];
+        };
         NetworkDestination: {
             host: string;
             local: boolean;
@@ -1407,6 +1649,11 @@ export interface components {
             totalItems: number;
             /** Format: int32 */
             totalPages: number;
+        };
+        PathGenerationStarted: {
+            job: components["schemas"]["JobRef"];
+            /** Format: uuid */
+            pathId: string;
         };
         ProcessingDiagnostic: {
             code: string;
@@ -1798,6 +2045,95 @@ export interface components {
             evidence: components["schemas"]["TechnologyEvidence"][];
             name: string;
             version: string | null;
+        };
+        TopicAnchorView: {
+            /** Format: int32 */
+            endLine: number;
+            /** Format: uuid */
+            fileId: string;
+            note: string | null;
+            path: string;
+            /** Format: int32 */
+            startLine: number;
+            symbol: string | null;
+            valid: boolean;
+        };
+        TopicLessonState: {
+            exists: boolean;
+            stale: boolean;
+            /** Format: int32 */
+            version: number | null;
+        };
+        TopicPracticeState: {
+            bestBand: string | null;
+            /** Format: int32 */
+            quizzes: number;
+        };
+        TopicProgressInput: {
+            status: string;
+        };
+        TopicProgressView: {
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: date-time */
+            firstOpenedAt: string | null;
+            /** @enum {string} */
+            source: "AUTO" | "MANUAL";
+            status: string;
+            /** Format: uuid */
+            topicId: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TopicSummary: {
+            /** @enum {string} */
+            difficulty: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+            /** Format: int32 */
+            estMinutes: number;
+            generalConcept: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            moduleId: string;
+            optional: boolean;
+            /** Format: int32 */
+            position: number;
+            prerequisiteIds: string[];
+            prerequisitesMet: boolean;
+            recommended: boolean;
+            /** @enum {string} */
+            status: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "SKIPPED";
+            title: string;
+        };
+        TopicView: {
+            anchors: components["schemas"]["TopicAnchorView"][];
+            concepts: string[];
+            description: string | null;
+            /** @enum {string} */
+            difficulty: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+            /** Format: int32 */
+            estMinutes: number;
+            generalConcept: boolean;
+            /** Format: uuid */
+            id: string;
+            lesson: components["schemas"]["TopicLessonState"];
+            /** Format: uuid */
+            moduleId: string;
+            objectives: string[];
+            optional: boolean;
+            /** Format: uuid */
+            pathId: string;
+            /** Format: int32 */
+            position: number;
+            practice: components["schemas"]["TopicPracticeState"];
+            prerequisites: components["schemas"]["TopicSummary"][];
+            prerequisitesMet: boolean;
+            readOnly: boolean;
+            recommended: boolean;
+            requiredBy: components["schemas"]["TopicSummary"][];
+            /** @enum {string} */
+            status: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "SKIPPED";
+            title: string;
         };
         TreeNode: {
             /** Format: int32 */
@@ -2463,6 +2799,98 @@ export interface operations {
             };
         };
     };
+    path: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pathId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LearningPathDetail"];
+                };
+            };
+        };
+    };
+    modules_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pathId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModuleView"][];
+                };
+            };
+        };
+    };
+    topics: {
+        parameters: {
+            query?: {
+                moduleId?: string | null;
+                status?: string | null;
+                difficulty?: string | null;
+            };
+            header?: never;
+            path: {
+                pathId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TopicSummary"][];
+                };
+            };
+        };
+    };
+    module: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                moduleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ModuleView"];
+                };
+            };
+        };
+    };
     listProjects: {
         parameters: {
             query?: {
@@ -2849,6 +3277,126 @@ export interface operations {
             };
         };
     };
+    profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LearnerProfile"];
+                };
+            };
+        };
+    };
+    saveProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearnerProfileInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LearnerProfile"];
+                };
+            };
+        };
+    };
+    paths: {
+        parameters: {
+            query?: {
+                status?: string | null;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LearningPathSummary"][];
+                };
+            };
+        };
+    };
+    generate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GeneratePathInput"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PathGenerationStarted"];
+                };
+            };
+        };
+    };
+    active: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LearningPathDetail"];
+                };
+            };
+        };
+    };
     modules: {
         parameters: {
             query?: never;
@@ -3170,6 +3718,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SystemInfo"];
+                };
+            };
+        };
+    };
+    topic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TopicView"];
+                };
+            };
+        };
+    };
+    progress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopicProgressInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TopicProgressView"];
                 };
             };
         };

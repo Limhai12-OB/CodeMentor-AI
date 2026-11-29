@@ -25,6 +25,8 @@ class LearningTemplatesTest {
     v.put("facts_json", "{\"candidates\":[{\"key\":\"jpa.entity\"}]}");
     v.put("schema_summary", "{\"modules\": [...]}");
     v.put("module_title", "Persistence");
+    v.put("concept_keys", "jpa.entity, spring.data.repository");
+    v.put("topic_count", 2);
     return v;
   }
 
@@ -43,7 +45,11 @@ class LearningTemplatesTest {
     var topics = registry.render("module.topics", vars());
     assertThat(topics.user())
         .contains("the module \"Persistence\"")
-        .contains("explain, identify, trace");
+        .contains("explain, identify, trace")
+        // v2 (P5-14): exact keys and count, no prerequisite/invented keys, one topic per concept.
+        .contains("Write exactly 2 topic(s)")
+        .contains("in this order: jpa.entity, spring.data.repository")
+        .contains("Never write two topics for the same concept");
     assertThat(topics.output()).isEqualTo("json:module-topics");
     Map<String, Object> missing = vars();
     missing.remove("facts_json");

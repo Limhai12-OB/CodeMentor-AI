@@ -60,7 +60,7 @@ final class LearningWeb {
   @Schema(name = "LearningPathDetail")
   record PathDetail(
       UUID id,
-      String status,
+      @Schema(allowableValues = {"GENERATING", "ACTIVE", "ARCHIVED", "FAILED"}) String status,
       @Nullable String goal,
       Instant createdAt,
       @Nullable Instant activatedAt,
@@ -125,11 +125,12 @@ final class LearningWeb {
       UUID pathId,
       int position,
       String title,
-      String difficulty,
+      @Schema(allowableValues = {"BEGINNER", "INTERMEDIATE", "ADVANCED"}) String difficulty,
       int estMinutes,
       boolean optional,
       boolean generalConcept,
-      String status,
+      @Schema(allowableValues = {"NOT_STARTED", "IN_PROGRESS", "COMPLETED", "SKIPPED"})
+          String status,
       boolean prerequisitesMet,
       boolean recommended,
       @Nullable String description,

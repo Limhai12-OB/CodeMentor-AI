@@ -1055,6 +1055,7 @@
             "type" : [ "string", "null" ]
           },
           "status" : {
+            "enum" : [ "GENERATING", "ACTIVE", "ARCHIVED", "FAILED" ],
             "type" : "string"
           },
           "topicCount" : {
@@ -2945,6 +2946,7 @@
             "type" : [ "string", "null" ]
           },
           "difficulty" : {
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "ADVANCED" ],
             "type" : "string"
           },
           "estMinutes" : {
@@ -3007,6 +3009,7 @@
             "type" : "array"
           },
           "status" : {
+            "enum" : [ "NOT_STARTED", "IN_PROGRESS", "COMPLETED", "SKIPPED" ],
             "type" : "string"
           },
           "title" : {

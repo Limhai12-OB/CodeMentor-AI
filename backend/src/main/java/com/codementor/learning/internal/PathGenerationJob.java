@@ -158,6 +158,10 @@ class PathGenerationJob implements JobHandler {
           "Writing topics for “" + m.title() + "” (" + (i + 1) + "/" + outline.size() + ")…");
       String facts = moduleFacts(m, byKey, earlier, profile);
       Map<String, Object> vars = variables(profile, facts, TOPICS_SUMMARY, m.title());
+      // module.topics v2: the exact keys and count, so the model doesn't write topics for
+      // prerequisites, invented keys or a second topic per concept (measured in P5-14).
+      vars.put("concept_keys", String.join(", ", m.concepts()));
+      vars.put("topic_count", m.concepts().size());
       ModuleCheck check =
           PathPlanner.validateTopics(
               topics(projectId, vars), m.concepts(), byKey, profile, true, repairs);

@@ -1,0 +1,290 @@
+# CodeMentor AI — Development Status Tracker
+
+Last updated: 2026-11-29 · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
+
+**Update rule:** every task commit updates its row here (status, date, commit, notes). Gates are recorded only with the owner's explicit approval.
+
+**Status legend:** ⬜ To do · 🔵 In progress · ✅ Done · ⏸ Blocked · ⏭ Skipped (conditional, with reason) · 🔁 Reopened
+
+## 1. Phase summary
+
+| Phase | Name | Tasks | Done | Status | Gate | Gate approved |
+|---|---|---|---|---|---|---|
+| P0 | Project preparation | 6 | 4 | 🔵 In progress (awaiting G0) | G0 | — |
+| P1 | Application foundation | 22 | 0 | ⬜ Not started | G1 | — |
+| P2 | Ollama integration | 16 | 0 | ⬜ Not started | G2a, G2 | — |
+| P3 | Project import | 18 | 0 | ⬜ Not started | G3 | — |
+| P4 | Repository intelligence | 34 | 0 | ⬜ Not started | G4a, G4 | — |
+| P5 | Learning path | 14 | 0 | ⬜ Not started | G5 | — |
+| P6 | Code Deep Dive | 18 | 0 | ⬜ Not started | G6 (v0.1.0-alpha) | — |
+| P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
+| P8 | Practice Lab | 17 | 0 | ⬜ Not started | G8 (v0.2.0-beta) | — |
+| P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
+| P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
+
+**Overall:** 4 / 183 tasks done.
+
+## 2. Pending owner decisions
+
+| # | Decision | Needed by | Status |
+|---|---|---|---|
+| D1 | Approve roadmap + Phase 0 (gate G0) | Start of P1 | Open |
+| D2 | FR-157 global learning navigation (sidebar Learning Paths / Lessons / Practice / Progress indexes) | P5-10 | Open |
+| D3 | PRD open questions Q1–Q8 (pilot participants, UI language, Windows support, pass mark, pre/post test authoring, Phase 2 language, weak-area practice priority, progress export) | Before P8 (pilot) | Open |
+| D4 | 8 GB laptop support (currently Phase 2) | P10 | Open |
+| D5 | G2a: routing changes from the model evaluation (e.g. qwen3:4b thinking cost) | During P2 | Not yet due |
+| D6 | G4a: Tree-sitter go / fallback | P4d | Not yet due |
+
+## 3. Tasks
+
+### Phase 0 — Project preparation
+
+| ID | Task | Size | Status | Date | Commit | Notes |
+|---|---|---|---|---|---|---|
+| P0-01 | Repository bootstrap (README, `.gitignore`, remote `main`) | S | ✅ | 2026-11-29 | see git log | |
+| P0-02 | Product docs: PRD, personas, stories, MVP scope | L | ✅ | 2026-11-29 | see git log | |
+| P0-03 | Technical specs: architecture, design, AI engine, database, API | L | ✅ | 2026-11-29 | see git log | |
+| P0-04 | `docs/DEVELOPMENT_STANDARDS.md`: Java/TS conventions, package layout per module, nami… | M | ⬜ | | | |
+| P0-05 | `docs/SETUP.md`: prerequisite versions (Java 21, Node 24, pnpm, Docker, Ollama ≥ 0.40… | S | ⬜ | | | |
+| P0-06 | Roadmap, phase breakdown, backlog, DoD, status tracker | M | ✅ | 2026-11-29 | see git log | |
+
+### Phase 1 — Application foundation
+
+| ID | Task | Size | Status | Date | Commit | Notes |
+|---|---|---|---|---|---|---|
+| P1-01 | Backend skeleton: Maven wrapper, latest stable Spring Boot (pinned), Java 21, `com.co`… | S | ⬜ | | | |
+| P1-02 | Build quality: Spotless, JaCoCo (gates configured but enforced from P3), Surefire/Fai… | S | ⬜ | | | |
+| P1-03 | Spring Modulith + platform modules (`shared`, `security`, `observability`, `jobs`, `w`… | M | ⬜ | | | |
+| P1-04 | Typed configuration `codementor.*` (`@ConfigurationProperties` + validation). Profile… | S | ⬜ | | | |
+| P1-05 | Error handling: Problem Details advice, `ErrorCode` catalogue enum, correlation-ID fi… | M | ⬜ | | | |
+| P1-06 | Logging: Logback console/JSON/file, MDC (correlationId, jobId), `MaskingConverter` ho… | S | ⬜ | | | |
+| P1-07 | Security baseline: loopback bind, Host allow-list filter, CORS, `X-CodeMentor-Client`… | M | ⬜ | | | |
+| P1-08 | Health & info: Actuator (`health`, `info`, `metrics`), DB health, `GET /system/info` | S | ⬜ | | | |
+| P1-09 | springdoc OpenAPI + build-time snapshot export (`backend/openapi.json`) + diff script | S | ⬜ | | | |
+| P1-10 | `docker-compose.yml`: pinned `pgvector/pgvector:pg17` digest on 127.0.0.1, init scrip… | S | ⬜ | | | |
+| P1-11 | Flyway `V001` platform, `V002` Modulith event publication, `V003` jobs. Startup asser… | M | ⬜ | | | |
+| P1-12 | Testcontainers base class (`AbstractIntegrationTest`, same image digest) + migration… | S | ⬜ | | | |
+| P1-13 | Jobs core: registry, executors, state machine, cancel tokens, SSE `/jobs/{id}/events`… | L | ⬜ | | | |
+| P1-14 | Frontend skeleton: Next.js (pinned), TS strict, ESLint, Vitest + Testing Library + MS… | S | ⬜ | | | |
+| P1-15 | Design tokens: `globals.css` (dark default + light), Tailwind mapping, self-hosted In… | M | ⬜ | | | |
+| P1-16 | shadcn/ui primitives installed and themed. Button/Input/Badge variants and states | M | ⬜ | | | |
+| P1-17 | App shell: sidebar (expanded / rail / drawer), top bar, breadcrumbs, theme toggle (no… | L | ⬜ | | | |
+| P1-18 | Common components: `EmptyState`, `ErrorState`, skeletons, `StatusBadge`, `ConfirmDial`… | M | ⬜ | | | |
+| P1-19 | API client: `openapi-typescript` generation, typed fetch (headers, correlation ID, Pr… | M | ⬜ | | | |
+| P1-20 | Backend connectivity: top-bar status + global "backend unreachable" banner with retry… | S | ⬜ | | | |
+| P1-21 | Dev-only component gallery `/__gallery` (excluded from prod build) + Playwright scree… | S | ⬜ | | | |
+| P1-22 | GitHub Actions: backend verify, frontend checks, OpenAPI diff + TS type check, gitlea… | M | ⬜ | | | |
+
+### Phase 2 — Ollama integration
+
+| ID | Task | Size | Status | Date | Commit | Notes |
+|---|---|---|---|---|---|---|
+| P2-01 | Flyway `V010`: `ai_runtime_config` (+seed), `model_route` (+default routes), `model_p`… | S | ⬜ | | | |
+| P2-02 | `OllamaClient` read APIs: `/api/version`, `/api/tags`, `/api/show`, `/api/ps`. Timeou… | M | ⬜ | | | |
+| P2-03 | `OllamaClient` chat: NDJSON streaming (content/thinking channels, stats), non-streami… | M | ⬜ | | | |
+| P2-04 | `OllamaClient` embed + load/unload (`/api/generate` with `keep_alive`) | S | ⬜ | | | |
+| P2-05 | Connection management: status probe, circuit breaker, `GET /ai/status` | S | ⬜ | | | |
+| P2-06 | Model discovery: `model_profile` upsert, capabilities/thinking/context parsing, embed… | M | ⬜ | | | |
+| P2-07 | `ModelRouter`: resolution, availability check, fallback (never for EMBEDDING), option… | M | ⬜ | | | |
+| P2-08 | `GenerationGate` (priority queue + permits) + `GenerationRegistry` + `POST /generatio`… | M | ⬜ | | | |
+| P2-09 | Load policy + memory guard (`/api/ps`, CodeMentor-loaded tracking, unload before swit… | M | ⬜ | | | |
+| P2-10 | `PromptTemplateRegistry` (JMustache, front-matter, versions) + `StructuredOutputRunne`… | M | ⬜ | | | |
+| P2-11 | Settings APIs: `/ai/connection` (+test), `/ai/routing` (bulk + per task), `/ai/runtim`… | M | ⬜ | | | |
+| P2-12 | Health check service: sequential probes, unload after, `POST /ai/health-check` | S | ⬜ | | | |
+| P2-13 | Live verification (`-Plive-ai`): error body format, mid-stream error, disconnect stop… | M | ⬜ | | | |
+| P2-14 | Model evaluation run #1 (DS-PERF): load/TTFT/tokens/s, thinking overhead, resident me… | M | ⬜ | | | |
+| P2-15 | AI Settings UI (S9): connection, installed models, routing table, resources, loaded m… | L | ⬜ | | | |
+| P2-16 | Global AI status pill + popover, degraded-mode hook (`useAiAvailability`), Privacy pa… | M | ⬜ | | | |
+
+### Phase 3 — Project import
+
+| ID | Task | Size | Status | Date | Commit | Notes |
+|---|---|---|---|---|---|---|
+| P3-01 | Flyway `V020`: `project`, `project_language`, `project_file`, `processing_diagnostic` | S | ⬜ | | | |
+| P3-02 | `workspace`: data dir layout (0700), `PathGuard` | M | ⬜ | | | |
+| P3-03 | `security`: `SecretScanner`, `SecretMasker`, filename rules. Plug patterns into log m… | M | ⬜ | | | |
+| P3-04 | `SafeZipExtractor` + adversarial fixtures (slip, absolute, drive, symlink, hardlink,… | L | ⬜ | | | |
+| P3-05 | ZIP intake: streamed multipart, signature check, SHA-256, limits. `POST /imports/zip`… | M | ⬜ | | | |
+| P3-06 | `GithubUrlValidator` + SSRF corpus | S | ⬜ | | | |
+| P3-07 | GitHub client: resolve ref→SHA, zipball streaming with redirect allow-list, limits, e… | M | ⬜ | | | |
+| P3-08 | Inventory & filtering: walk (`NOFOLLOW_LINKS`), DIR rows, default ignores, `.gitignor`… | M | ⬜ | | | |
+| P3-09 | Scan stage: sensitive flags, masked ranges, counters, diagnostics | S | ⬜ | | | |
+| P3-10 | Import pipeline: `IMPORT_PIPELINE` stages EXTRACTING → SCANNING (temporary terminal ``… | M | ⬜ | | | |
+| P3-11 | Projects API: list/get/patch/opened/delete (`confirmName`), workspace deletion listen… | M | ⬜ | | | |
+| P3-12 | Files API: lazy tree, content (masked, sensitive → null, ETag), metadata (pre-analysi… | M | ⬜ | | | |
+| P3-13 | Import UI (S2): ZIP/GitHub tabs, dropzone, client SHA-256 + duplicate warning, upload… | L | ⬜ | | | |
+| P3-14 | Processing view + jobs indicator: `JobProgress` with SSE + polling fallback, stage st… | M | ⬜ | | | |
+| P3-15 | My Projects (S1a): list, status badges, rename, delete dialog (typed confirmation) | M | ⬜ | | | |
+| P3-16 | `FileTree` component (ARIA tree, lazy, flags) + minimal project Files page (plain tex… | M | ⬜ | | | |
+| P3-17 | E2E smoke: import fixture ZIP → files visible. Malicious ZIP → clear error | S | ⬜ | | | |
+| P3-18 | Security test report (ZIP, PathGuard, SSRF, secrets) + docs/status update → gate G3 | S | ⬜ | | | |
+
+### Phase 4 — Repository intelligence
+
+| ID | Task | Size | Status | Date | Commit | Notes |
+|---|---|---|---|---|---|---|
+| P4-01 | Flyway `V030`: analysis tables (technology*, external_dependency, symbol, symbol_rela… | M | ⬜ | | | |
+| P4-02 | `codeintel`: `LanguageAnalyzer` SPI, `FileAnalysis` model, registry, per-file timeout… | S | ⬜ | | | |
+| P4-03 | Java analyzer (JavaParser): types, members, imports, annotations, modifiers, Javadoc,… | L | ⬜ | | | |
+| P4-04 | Java framework extractors: stereotypes, routes, injection, beans, JPA, Spring Data, L… | L | ⬜ | | | |
+| P4-05 | Java references: calls (scope text, arity), instantiations, type uses | M | ⬜ | | | |
+| P4-06 | ANALYZING stage: parallel parse, `file_analysis_cache`, batch persist, parse_status,… | L | ⬜ | | | |
+| P4-07 | Java import + inheritance resolution | M | ⬜ | | | |
+| P4-08 | Java call resolution with confidence (EXACT / NAME_MATCH / AMBIGUOUS / UNRESOLVED) | L | ⬜ | | | |
+| P4-09 | Technology detection (Maven/Gradle/package.json/config) + external dependencies + evi… | M | ⬜ | | | |
+| P4-10 | Entry points + routes persistence. File roles finalised | S | ⬜ | | | |
+| P4-11 | Module graph, metrics (fan-in/out, centrality), layers, complexity indicators | M | ⬜ | | | |
+| P4-12 | Fixture `spring-petshop` + golden files + determinism test | M | ⬜ | | | |
+| P4-13 | Code-intelligence APIs: outline, symbols, symbol detail, relations, definition | M | ⬜ | | | |
+| P4-14 | Flyway `V040`: index_version, file_index_state, chunk (generated tsvectors), chunk_em… | M | ⬜ | | | |
+| P4-15 | Chunker: symbol-based units, statement-boundary splitting, class headers, doc/config/… | L | ⬜ | | | |
+| P4-16 | FTS fields (identifier splitter) + keyword search repository | M | ⬜ | | | |
+| P4-17 | Index version lifecycle + INDEXING stage (chunks before embeddings), atomic swap, STA… | M | ⬜ | | | |
+| P4-18 | Embedding pipeline: batches, cache (digest-aware), adaptive batch size, resume, cance… | L | ⬜ | | | |
+| P4-19 | Vector search: exact (≤ 20k) vs HNSW iterative scan, dimension-aware query builder | M | ⬜ | | | |
+| P4-20 | Hybrid retrieval (RRF SQL, symbol hits, filters) + `POST /search` + `POST /analysis`,… | M | ⬜ | | | |
+| P4-21 | Retrieval evaluation suite (stub in CI + live) for `spring-petshop`. Tune weights → ``… | M | ⬜ | | | |
+| P4-22 | Search UI (S5a): query, modes, filters, results, preview (simple code viewer until Mo… | M | ⬜ | | | |
+| P4-23 | Related symbols endpoint (structural first, then similar code) | S | ⬜ | | | |
+| P4-24 | Overview APIs: overview, technologies, structure, modules (+files), entry points, rou… | M | ⬜ | | | |
+| P4-25 | Overview UI (S3): facts panels, React Flow module graph + layers toggle, analysis sta… | L | ⬜ | | | |
+| P4-26 | Performance benchmark NFR-001 on generated Java fixtures → `docs/PERFORMANCE.md` | S | ⬜ | | | |
+| P4-27 | Project status integration: header stepper, PARTIAL state, resume indexing action | S | ⬜ | | | |
+| P4-28 | Tree-sitter spike (macOS arm64 native + linux/arm64 + linux/amd64 containers, through… | M | ⬜ | | | |
+| P4-29 | JS/TS analyzer core (queries): modules, ESM/CJS imports/exports, classes, functions,… | L | ⬜ | | | |
+| P4-30 | JS/TS framework extractors: Express, Next.js App/Pages routes, NestJS, hooks/JSX | M | ⬜ | | | |
+| P4-31 | JS/TS import resolution (relative, index, tsconfig paths/extends, workspaces) + call… | L | ⬜ | | | |
+| P4-32 | Fixtures `express-todo`, `next-blog`, `nest-shop`, `mixed-monorepo` + goldens | M | ⬜ | | | |
+| P4-33 | Conditional (only if G4a = fallback): TS compiler-API extractor worker behind `Langua`… | L | ⬜ | | | |
+| P4-34 | Retrieval evaluation for JS/TS fixtures + chunker coverage for TS/TSX | S | ⬜ | | | |
+
+### Phase 5 — Learning path
+
+| ID | Task | Size | Status | Date | Commit | Notes |
+|---|---|---|---|---|---|---|
+| P5-01 | Flyway `V060` (path part): learner_profile/familiarity, concept_candidate(+anchor), l… | M | ⬜ | | | |
+| P5-02 | `grounding` module: `ContextAssembler` (facts, evidence blocks, escaping, budgets), ``… | L | ⬜ | | | |
+| P5-03 | Concept catalogue (YAML) + `ConceptRule` engine + candidates/anchors (Java rules. JS/… | M | ⬜ | | | |
+| P5-04 | Learner profile API + onboarding form UI | M | ⬜ | | | |
+| P5-05 | Templates `path.outline`, `module.topics` + schemas | S | ⬜ | | | |
+| P5-06 | `GENERATE_PATH` job: outline + per-module calls, semantic validation, DAG repair, cla… | L | ⬜ | | | |
+| P5-07 | Learning path APIs: paths, active, modules, topics, topic detail | M | ⬜ | | | |
+| P5-08 | Topic progress minimal: `PUT /topics/{id}/progress`, status in topic responses | S | ⬜ | | | |
+| P5-09 | Learning Map UI (S4): lanes, nodes, prerequisite highlighting, details panel, recomme… | L | ⬜ | | | |
+| P5-10 | Conditional (FR-157 approved): global `/learning-paths` index | S | ⬜ | | | |
+| P5-11 | Path history (archived, read-only) UI | S | ⬜ | | | |
+| P5-12 | Path generation progress + failure/retry UI | S | ⬜ | | | |
+| P5-13 | Prompt/validation hardening from stub adversarial cases (invalid anchors, cycles, sch… | S | ⬜ | | | |
+| P5-14 | Live evaluation: paths for fixtures, validation stats, latency → gate G5 | M | ⬜ | | | |
+
+### Phase 6 — Code Deep Dive
+
+| ID | Task | Size | Status | Date | Commit | Notes |
+|---|---|---|---|---|---|---|
+| P6-01 | Flyway `V050`: explanation, chat_message | S | ⬜ | | | |
+| P6-02 | `CitationParser`/`CitationValidator` + streaming citation filter | M | ⬜ | | | |
+| P6-03 | Context recipes for SYMBOL/RANGE/FILE/CONCEPT targets | M | ⬜ | | | |
+| P6-04 | Templates `explanation.*`, `chat.answer`, `chat.rewrite_query`, `overview.narrative`… | M | ⬜ | | | |
+| P6-05 | Explanation service + SSE endpoint, cache, limited evidence, section validation | L | ⬜ | | | |
+| P6-06 | Cancellation wiring (endpoint + disconnect), using the P2-13 result | S | ⬜ | | | |
+| P6-07 | Tutor chat service (query rewrite, history window) + endpoints | M | ⬜ | | | |
+| P6-08 | Overview narrative endpoint + Overview card | S | ⬜ | | | |
+| P6-09 | Concept quick-explain endpoint | S | ⬜ | | | |
+| P6-10 | Monaco `CodeViewer`: themes, read-only, decorations (masked/cited/selection/diagnosti… | M | ⬜ | | | |
+| P6-11 | Workspace layout: resizable panes, tabs, breadcrumb, URL state, responsive segments | L | ⬜ | | | |
+| P6-12 | Explorer integration: FileTree + outline + go-to-definition | M | ⬜ | | | |
+| P6-13 | Target selection: selection toolbar, code lenses, context menu | M | ⬜ | | | |
+| P6-14 | Deep Dive Explain tab: streaming view, sections, citation chips, sources, related cod… | L | ⬜ | | | |
+| P6-15 | Chat tab + Tutor page (S5b) + Info tab (deterministic facts) | M | ⬜ | | | |
+| P6-16 | Learning links: concept chips → topic, "Find in learning path", return-path pill | S | ⬜ | | | |
+| P6-17 | Grounding evaluation (DS-EXP, DS-CIT) + manual quality review | M | ⬜ | | | |
+| P6-18 | E2E journeys (explore → explain → citation → stop. Sensitive file) + docs → gate G6,… | M | ⬜ | | | |
+
+### Phase 7 — Lessons
+
+| ID | Task | Size | Status | Date | Commit | Notes |
+|---|---|---|---|---|---|---|
+| P7-01 | Flyway `V060b`: lesson, lesson_reference | S | ⬜ | | | |
+| P7-02 | `ExcerptRenderer` + lesson section parser + validation rules | M | ⬜ | | | |
+| P7-03 | Templates `lesson.generate`, `lesson-addon` schema | S | ⬜ | | | |
+| P7-04 | Lesson service: streamed generation, versioning (keep old), add-ons, references, view… | L | ⬜ | | | |
+| P7-05 | Prefetch next lesson (background, idle-only, cancellable) | S | ⬜ | | | |
+| P7-06 | Lesson APIs: get, project list, recent | S | ⬜ | | | |
+| P7-07 | Lesson UI (S6): reading layout, sections, excerpts, knowledge checks, right rail, foo… | L | ⬜ | | | |
+| P7-08 | Topic progress integration: auto IN_PROGRESS/COMPLETED, undo toasts, map updates | S | ⬜ | | | |
+| P7-09 | Project lessons list. Conditional global `/lessons` index (FR-157) | S | ⬜ | | | |
+| P7-10 | Adversarial stub tests (invalid excerpts, failure keeps old version) | S | ⬜ | | | |
+| P7-11 | Live evaluation DS-LES → gate G7 | M | ⬜ | | | |
+
+### Phase 8 — Practice Lab
+
+| ID | Task | Size | Status | Date | Commit | Notes |
+|---|---|---|---|---|---|---|
+| P8-01 | Flyway `V070`: quiz, quiz_question(+concept, reference), quiz_attempt, quiz_answer, a… | M | ⬜ | | | |
+| P8-02 | Mutation operators (Java first. JS/TS/React/Express after P4d) | M | ⬜ | | | |
+| P8-03 | Templates `quiz.generate`, `quiz.verify` + schemas | S | ⬜ | | | |
+| P8-04 | `GENERATE_QUIZ` job: context, generate, schema, semantic validation, blind verificati… | L | ⬜ | | | |
+| P8-05 | Quiz APIs: generate, list, get (no answers) | S | ⬜ | | | |
+| P8-06 | Attempts: start/resume, answer upsert, hint reveal, submit with deterministic grading | M | ⬜ | | | |
+| P8-07 | Short-answer deterministic positive match + pre-checks | S | ⬜ | | | |
+| P8-08 | Rubric grading: template, schema, aggregation, confidence, second opinion | L | ⬜ | | | |
+| P8-09 | `GRADE_ATTEMPT` job + `POST /evaluate` + pending when AI down | M | ⬜ | | | |
+| P8-10 | Disputes API | S | ⬜ | | | |
+| P8-11 | Attempt history APIs (per quiz, per project) | S | ⬜ | | | |
+| P8-12 | Practice home UI (S7) | M | ⬜ | | | |
+| P8-13 | Quiz runner UI (S7a): all types, hints, review step, autosave, leave guard | L | ⬜ | | | |
+| P8-14 | Attempt results UI (S7b): feedback, criteria, confidence, dispute, pending, retry/new | M | ⬜ | | | |
+| P8-15 | Topic auto-complete on pass ≥ 70% | S | ⬜ | | | |
+| P8-16 | DS-GRD labelled set (owner + 1 rater) + grading evaluation (agreement, consistency, i… | M | ⬜ | | | |
+| P8-17 | DS-QZ evaluation + E2E quiz journey → gate G8, release `v0.2.0-beta` | M | ⬜ | | | |
+
+### Phase 9 — Learning analytics
+
+| ID | Task | Size | Status | Date | Commit | Notes |
+|---|---|---|---|---|---|---|
+| P9-01 | Flyway `V080`: learning_session, learning_event, concept_mastery | S | ⬜ | | | |
+| P9-02 | Event recording (listeners on lesson/explanation/assessment/learning events) + sessio… | M | ⬜ | | | |
+| P9-03 | Mastery calculator (weights, bands) + recompute on grading/dispute | M | ⬜ | | | |
+| P9-04 | Recommendation engine (scoring, reason codes, templates) | M | ⬜ | | | |
+| P9-05 | Progress APIs: summary, mastery, history, sessions, recommendations, reset | M | ⬜ | | | |
+| P9-06 | Dashboard API + Dashboard UI (S1) | M | ⬜ | | | |
+| P9-07 | Progress UI (S8): topic progress, knowledge-estimate bands, history, assessments, rec… | L | ⬜ | | | |
+| P9-08 | Weak-areas quiz (S) | S | ⬜ | | | |
+| P9-09 | Optional coach note (S, off by default) | S | ⬜ | | | |
+| P9-10 | Conditional (FR-157): global `/practice`, `/progress` indexes | S | ⬜ | | | |
+| P9-11 | AC coverage report (all MVP ACs → passing tests) → gate G9, release `v0.3.0-rc` | S | ⬜ | | | |
+
+### Phase 10 — Hardening & release
+
+| ID | Task | Size | Status | Date | Commit | Notes |
+|---|---|---|---|---|---|---|
+| P10-01 | Security review (SEC checklist, egress test, injection fixtures, dependency audit, gi… | M | ⬜ | | | |
+| P10-02 | Performance vs NFR-001…004, 070…073 + fixes → `PERFORMANCE.md` | M | ⬜ | | | |
+| P10-03 | Resource tuning: memory modes measured, final default routing, JVM/PG settings | S | ⬜ | | | |
+| P10-04 | Accessibility audit (axe all pages, keyboard flows, VoiceOver pass) + fixes | M | ⬜ | | | |
+| P10-05 | Responsive audit 1280/1024/768 + fixes | S | ⬜ | | | |
+| P10-06 | Error-state audit: S10 catalogue E1–E26 each verified | M | ⬜ | | | |
+| P10-07 | Full E2E suite (13 journeys) in CI with stub Ollama | M | ⬜ | | | |
+| P10-08 | Live smoke checklist with real Ollama (journeys 1, 4, 7, 8) | S | ⬜ | | | |
+| P10-09 | Full AI evaluation re-run + README summary | M | ⬜ | | | |
+| P10-10 | Full-stack Docker profile (app images, standalone Next, host.docker.internal) | M | ⬜ | | | |
+| P10-11 | Retention & maintenance jobs verified (pruning, LRU caches, ANALYZE) | S | ⬜ | | | |
+| P10-12 | Migration upgrade test from `v0.3.0-rc` schema with seed data | S | ⬜ | | | |
+| P10-13 | User guide (`docs/USER_GUIDE.md`) + README final (setup, models, limitations) | M | ⬜ | | | |
+| P10-14 | "About analysis" limitations page + Privacy page final review | S | ⬜ | | | |
+| P10-15 | UX polish from pilot feedback (bounded list approved by the owner) | M | ⬜ | | | |
+| P10-16 | Release `v1.0.0`: changelog, tag, final report → gate G10 | S | ⬜ | | | |
+
+## 4. Issue log
+
+Known defects and follow-ups discovered during implementation (severity: high / medium / low).
+
+| # | Date | Phase/Task | Severity | Description | Status |
+|---|---|---|---|---|---|
+| — | | | | No issues logged yet | |
+
+## 5. Gate log
+
+| Gate | Date | Evidence | Owner decision | Notes |
+|---|---|---|---|---|
+| G0 | | Roadmap set + specs | Pending | |

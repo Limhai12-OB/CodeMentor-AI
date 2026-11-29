@@ -366,7 +366,7 @@ class ProjectRepository {
     return jdbc.sql(
             """
             SELECT id, path, language, role, size_bytes, loc, sha256, encoding, is_binary, ignore_reason, sensitive_reason,
-                   masked_ranges::text AS masked
+                   masked_ranges::text AS masked, parse_status
             FROM project_file WHERE project_id = :p AND kind = 'FILE' ORDER BY path
             """)
         .param("p", projectId)
@@ -383,7 +383,8 @@ class ProjectRepository {
                 rs.getBoolean("is_binary"),
                 rs.getString("ignore_reason"),
                 rs.getString("sensitive_reason"),
-                json.readValue(rs.getString("masked"), RANGES)))
+                json.readValue(rs.getString("masked"), RANGES),
+                rs.getString("parse_status")))
         .list();
   }
 

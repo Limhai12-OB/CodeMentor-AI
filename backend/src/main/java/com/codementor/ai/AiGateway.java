@@ -28,6 +28,18 @@ public interface AiGateway {
   /** Embeds texts with the model routed to {@link TaskType#EMBEDDING}; one vector per input. */
   List<float[]> embed(List<String> inputs);
 
+  /**
+   * The model routed to {@link TaskType#EMBEDDING} with its verified dimension (probed with a real
+   * embed call if not yet known). Throws {@code AI_UNAVAILABLE}/{@code MODEL_NOT_INSTALLED}.
+   */
+  EmbeddingModelInfo embeddingModel();
+
+  /**
+   * True while an interactive generation runs or waits. Background embedding yields to it
+   * (MODEL_ROUTING.md §8).
+   */
+  boolean interactiveGenerationActive();
+
   /** Cancels a running generation; returns false if it already finished. */
   boolean cancel(String generationId);
 }

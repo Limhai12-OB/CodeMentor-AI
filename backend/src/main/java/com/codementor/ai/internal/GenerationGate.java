@@ -22,6 +22,11 @@ class GenerationGate {
   /** Held while generating; release exactly once. */
   final class Permit implements AutoCloseable {
     private boolean released;
+    private final boolean interactive;
+
+    Permit(boolean interactive) {
+      this.interactive = interactive;
+    }
 
     @Override
     public void close() {
@@ -30,6 +35,7 @@ class GenerationGate {
         if (!released) {
           released = true;
           active--;
+          if (interactive) activeInteractive--;
           available.signalAll();
         }
       } finally {
@@ -44,6 +50,7 @@ class GenerationGate {
   private final Deque<Object> backgroundQueue = new ArrayDeque<>();
   private final IntSupplier maxPermits;
   private int active;
+  private int activeInteractive;
 
   @Autowired
   GenerationGate(AiSettingsStore settings) {
@@ -81,7 +88,8 @@ class GenerationGate {
         available.signalAll();
       }
       active++;
-      return new Permit();
+      if (interactive) activeInteractive++;
+      return new Permit(interactive);
     } finally {
       lock.unlock();
     }
@@ -105,6 +113,16 @@ class GenerationGate {
       return interactiveQueue.peekFirst() == ticket;
     }
     return interactiveQueue.isEmpty() && backgroundQueue.peekFirst() == ticket;
+  }
+
+  /** Interactive requests waiting, or any generation running (background embedding yields). */
+  boolean interactiveBusy() {
+    lock.lock();
+    try {
+      return !interactiveQueue.isEmpty() || activeInteractive > 0;
+    } finally {
+      lock.unlock();
+    }
   }
 
   int active() {

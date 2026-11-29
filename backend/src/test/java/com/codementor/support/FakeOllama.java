@@ -292,6 +292,28 @@ public final class FakeOllama implements AutoCloseable {
     }
   }
 
+  /**
+   * Deterministic test embedding: hashed bag of lower-cased words (camelCase split), L2-normalised.
+   * Texts sharing words are close, so vector-search tests are meaningful without a real model.
+   */
+  public static float[] bagOfWords(String text, int dim) {
+    float[] v = new float[dim];
+    String spaced = text.replaceAll("([a-z0-9])([A-Z])", "$1 $2");
+    for (String w : spaced.toLowerCase(java.util.Locale.ROOT).split("[^a-z0-9]+")) {
+      if (w.length() < 2) continue;
+      v[Math.floorMod(w.hashCode(), dim)] += 1f;
+    }
+    double norm = 0;
+    for (float x : v) norm += x * x;
+    if (norm == 0) {
+      v[0] = 1f;
+      return v;
+    }
+    float inv = (float) (1 / Math.sqrt(norm));
+    for (int i = 0; i < dim; i++) v[i] *= inv;
+    return v;
+  }
+
   private void embed(HttpExchange ex, JsonNode body) throws IOException {
     String model = body.path("model").asString();
     if (!models.containsKey(model)) {
@@ -299,10 +321,8 @@ public final class FakeOllama implements AutoCloseable {
       return;
     }
     List<float[]> vectors = new ArrayList<>();
-    for (JsonNode ignored : body.path("input")) {
-      float[] v = new float[embeddingDim];
-      v[0] = 1f;
-      vectors.add(v);
+    for (JsonNode input : body.path("input")) {
+      vectors.add(bagOfWords(input.asString(), embeddingDim));
     }
     if (!isZero(body.path("keep_alive"))) {
       markLoaded(model);

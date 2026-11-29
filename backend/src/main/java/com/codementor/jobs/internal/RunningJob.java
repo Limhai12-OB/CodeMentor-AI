@@ -18,6 +18,7 @@ final class RunningJob implements JobContext {
   static final long PERSIST_INTERVAL_MS = 300;
 
   private final UUID jobId;
+  private final com.codementor.jobs.JobType type;
   private final UUID projectId;
   private final Map<String, Object> params;
   private final Map<String, Object> initialResumeState;
@@ -38,6 +39,7 @@ final class RunningJob implements JobContext {
 
   RunningJob(JobRow row, JobRepository repository, JobBroadcaster broadcaster, Clock clock) {
     this.jobId = row.id();
+    this.type = row.type();
     this.projectId = row.projectId();
     this.params = Map.copyOf(row.params());
     this.initialResumeState = Map.copyOf(row.resumeState());
@@ -50,6 +52,11 @@ final class RunningJob implements JobContext {
     this.broadcaster = broadcaster;
     this.clock = clock;
     this.stageStartedAt = clock.instant();
+  }
+
+  @Override
+  public com.codementor.jobs.JobType type() {
+    return type;
   }
 
   @Override

@@ -12,6 +12,9 @@ public interface JobContext {
 
   UUID jobId();
 
+  /** The job's type (a stage can run in several types, e.g. IMPORT_PIPELINE and REANALYZE). */
+  JobType type();
+
   /** Project the job belongs to, or {@code null} for global jobs. */
   UUID projectId();
 

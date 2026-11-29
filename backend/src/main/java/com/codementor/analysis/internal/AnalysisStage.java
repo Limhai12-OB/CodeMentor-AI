@@ -95,6 +95,11 @@ class AnalysisStage implements JobStage {
   }
 
   @Override
+  public Set<JobType> jobTypes() {
+    return Set.of(JobType.IMPORT_PIPELINE, JobType.REANALYZE);
+  }
+
+  @Override
   public String name() {
     return "ANALYZING";
   }
@@ -116,6 +121,8 @@ class AnalysisStage implements JobStage {
             .filter(f -> analyzers.forLanguage(f.language()).isPresent())
             .toList();
     ctx.counter("filesToAnalyze", parseable.size());
+    // A FULL re-analysis ignores the content-addressed cache (API_CONTRACTS.md §4).
+    boolean useCache = !"FULL".equals(ctx.params().get("mode"));
 
     // Parse in parallel (the analyzer pool bounds CPU); results come back in path order.
     List<AnalyzedFile> analyzed = new ArrayList<>();
@@ -125,7 +132,7 @@ class AnalysisStage implements JobStage {
     try (ExecutorService callers = Executors.newVirtualThreadPerTaskExecutor()) {
       List<Future<AnalyzedFile>> futures = new ArrayList<>();
       for (InventoryFile f : parseable) {
-        futures.add(callers.submit(() -> analyzeFile(projectId, f)));
+        futures.add(callers.submit(() -> analyzeFile(projectId, f, useCache)));
       }
       int done = 0;
       for (Future<AnalyzedFile> future : futures) {
@@ -174,11 +181,11 @@ class AnalysisStage implements JobStage {
     events.publishEvent(new ProjectAnalyzed(projectId, ctx.jobId(), analysisVersion));
   }
 
-  private AnalyzedFile analyzeFile(UUID projectId, InventoryFile f) {
+  private AnalyzedFile analyzeFile(UUID projectId, InventoryFile f, boolean useCache) {
     String language = f.language();
     LanguageAnalyzer analyzer = analyzers.forLanguage(language).orElseThrow();
     Optional<FileAnalysis> cached =
-        f.sha256() == null
+        f.sha256() == null || !useCache
             ? Optional.empty()
             : repository.cached(f.sha256(), language, analyzer.version());
     FileAnalysis analysis;
@@ -279,6 +286,13 @@ class AnalysisStage implements JobStage {
 
   @Override
   public void aborted(JobContext ctx, Throwable cause, boolean cancelled) {
+    if (ctx.type() == JobType.REANALYZE) {
+      // Facts are replaced in one transaction, so the previous analysis is still intact.
+      if (!cancelled) log.error("Re-analysis of project {} failed", ctx.projectId(), cause);
+      if (projects.exists(ctx.projectId()))
+        projects.setStatus(ctx.projectId(), ProjectStatus.READY);
+      return;
+    }
     if (cancelled) {
       // Extraction and scan succeeded: the files stay browsable, analysis can be re-run.
       if (projects.exists(ctx.projectId()))

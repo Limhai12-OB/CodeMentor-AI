@@ -22,6 +22,16 @@ import org.testcontainers.utility.DockerImageName;
  * Base class for integration tests: the real application on a random port against PostgreSQL +
  * pgvector in Docker, using the same pinned image as docker-compose.yml (TESTING_STRATEGY.md §6).
  */
+// Never reach a real local Ollama from tests: classes that need AI start a FakeOllama and register
+// its URL (a @DynamicPropertySource overrides these). Background embedding gives up immediately
+// instead of retrying for 5 min. FakeOllama's bag-of-words vectors have lower cosine values than a
+// real model, hence the lower similarity floor.
+@org.springframework.test.context.TestPropertySource(
+    properties = {
+      "codementor.ai.default-ollama-url=http://127.0.0.1:9",
+      "codementor.indexing.ai-retry-max-wait=0s",
+      "codementor.indexing.semantic-min-similarity=0.05"
+    })
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class AbstractIntegrationTest {
 

@@ -1,5 +1,6 @@
 package com.codementor.analysis.internal;
 
+import com.codementor.analysis.SymbolSummary;
 import com.codementor.shared.ApiException;
 import com.codementor.shared.ApiPaths;
 import com.codementor.shared.ErrorCode;
@@ -44,20 +45,6 @@ import tools.jackson.databind.json.JsonMapper;
 @Tag(name = "Code intelligence")
 @RequestMapping(ApiPaths.V1 + "/projects/{projectId}")
 class CodeIntelController {
-
-  @Schema(name = "SymbolSummary")
-  record SymbolSummary(
-      UUID id,
-      String kind,
-      String name,
-      String qualifiedName,
-      @Nullable String signature,
-      UUID fileId,
-      String path,
-      int startLine,
-      int endLine,
-      List<String> roles,
-      boolean synthetic) {}
 
   @Schema(name = "SymbolNode")
   record SymbolNode(
@@ -142,7 +129,7 @@ class CodeIntelController {
           "COMPONENT",
           "VARIABLE",
           "MODULE");
-  private static final String COLUMNS =
+  static final String COLUMNS =
       "s.id, s.kind, s.name, s.qualified_name, s.signature, s.file_id, f.path, s.start_line, s.end_line, s.roles, s.synthetic";
   private static final TypeReference<List<Annotation>> ANNOTATIONS = new TypeReference<>() {};
 

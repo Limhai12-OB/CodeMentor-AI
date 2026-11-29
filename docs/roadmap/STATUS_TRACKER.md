@@ -14,7 +14,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P1 | Application foundation | 22 | 22 | ✅ Done | G1 | ✅ 2026-11-29 (owner asked to implement the next milestone) |
 | P2 | Ollama integration | 16 | 16 | ✅ Implemented, awaiting review | G2a, G2 | Pending (owner proceeded to P3 without a recorded G2 decision) |
 | P3 | Project import | 18 | 18 | ✅ Done | G3 | ✅ 2026-11-29 (owner: "approved, proceed to Phase 4") |
-| P4 | Repository intelligence | 34 | 13 | 🔵 In progress (4a done) | G4a, G4 | — |
+| P4 | Repository intelligence | 34 | 21 | 🔵 In progress (4a done, 4b backend done) | G4a, G4 | — |
 | P5 | Learning path | 14 | 0 | ⬜ Not started | G5 | — |
 | P6 | Code Deep Dive | 18 | 0 | ⬜ Not started | G6 (v0.1.0-alpha) | — |
 | P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
@@ -22,7 +22,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 75 / 183 tasks done.
+**Overall:** 83 / 183 tasks done.
 
 ## 2. Pending owner decisions
 
@@ -139,16 +139,16 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P4-11 | Module graph, metrics (fan-in/out, centrality), layers, complexity indicators | M | ✅ | 2026-11-29 | phase-4a commit | Module graph (collapse depth 3 under common root), layers, fan-in/out, PageRank centrality, complexity per method |
 | P4-12 | Fixture `spring-petshop` + golden files + determinism test | M | ✅ | 2026-11-29 | phase-4a commit | spring-petshop fixture (25 files) + 8 reviewed golden files; determinism + cache-hit test |
 | P4-13 | Code-intelligence APIs: outline, symbols, symbol detail, relations, definition | M | ✅ | 2026-11-29 | phase-4a commit | Code-intel API: outline, symbols (search/kind/role/path), detail, relations (direction/kind/minConfidence), definition |
-| P4-14 | Flyway `V040`: index_version, file_index_state, chunk (generated tsvectors), chunk_em… | M | ⬜ | | | |
-| P4-15 | Chunker: symbol-based units, statement-boundary splitting, class headers, doc/config/… | L | ⬜ | | | |
-| P4-16 | FTS fields (identifier splitter) + keyword search repository | M | ⬜ | | | |
-| P4-17 | Index version lifecycle + INDEXING stage (chunks before embeddings), atomic swap, STA… | M | ⬜ | | | |
-| P4-18 | Embedding pipeline: batches, cache (digest-aware), adaptive batch size, resume, cance… | L | ⬜ | | | |
-| P4-19 | Vector search: exact (≤ 20k) vs HNSW iterative scan, dimension-aware query builder | M | ⬜ | | | |
-| P4-20 | Hybrid retrieval (RRF SQL, symbol hits, filters) + `POST /search` + `POST /analysis`,… | M | ⬜ | | | |
+| P4-14 | Flyway `V040`: index_version, file_index_state, chunk (generated tsvectors), chunk_em… | M | ✅ | 2026-11-29 | phase-4b commit | V040 (model/dim nullable until embedding; READY check). EXPLAIN test: HNSW form uses ix_ce_hnsw_1024, exact form doesn't, FTS uses GIN |
+| P4-15 | Chunker: symbol-based units, statement-boundary splitting, class headers, doc/config/… | L | ✅ | 2026-11-29 | phase-4b commit | Chunker (chunker-1): small types whole (member names in weight A), class header + methods, statement-boundary split (3-line overlap), Markdown by heading, config, 60/10 windows. ChunkerTest; no chunk from sensitive files (SearchIT) |
+| P4-16 | FTS fields (identifier splitter) + keyword search repository | M | ✅ | 2026-11-29 | phase-4b commit | IdentifierSplitter + weighted FTS (A 1.0 / B 0.4 / C 0.2 / D 0.05), OR query plus joined-word terms, stemmed prose for docs. AC-INT-05 ('pets of' finds petsOf) |
+| P4-17 | Index version lifecycle + INDEXING stage (chunks before embeddings), atomic swap, STA… | M | ✅ | 2026-11-29 | phase-4b commit | INDEXING stage (order 40, also REANALYZE); BUILDING version searchable by keyword; atomic swap; obsolete versions deleted; STALE on EmbeddingModelChanged |
+| P4-18 | Embedding pipeline: batches, cache (digest-aware), adaptive batch size, resume, cance… | L | ✅ | 2026-11-29 | phase-4b commit | REINDEX job: batches 32→16→8 on timeout, digest-aware cache, yields to interactive, resumable, AI retry/backoff. EmbeddingJobTest + SearchIT (cache reuse, Ollama down) |
+| P4-19 | Vector search: exact (≤ 20k) vs HNSW iterative scan, dimension-aware query builder | M | ✅ | 2026-11-29 | phase-4b commit | Exact (uncast) up to 20k embedded chunks, else HNSW cast form with SET LOCAL iterative scan; dimension from the version; similarity floor (0.40 default, tune in P4-21). Project isolation (AC-INT-07) |
+| P4-20 | Hybrid retrieval (RRF SQL, symbol hits, filters) + `POST /search` + `POST /analysis`,… | M | ✅ | 2026-11-29 | phase-4b commit | RRF in SQL (keyword 1.0 / semantic 1.0 / symbol 1.5, k=60), filters inside each CTE, snippets + highlights, KEYWORD_ONLY fallback; POST /search, POST /analysis, GET /analysis/status |
 | P4-21 | Retrieval evaluation suite (stub in CI + live) for `spring-petshop`. Tune weights → ``… | M | ⬜ | | | |
 | P4-22 | Search UI (S5a): query, modes, filters, results, preview (simple code viewer until Mo… | M | ⬜ | | | |
-| P4-23 | Related symbols endpoint (structural first, then similar code) | S | ⬜ | | | |
+| P4-23 | Related symbols endpoint (structural first, then similar code) | S | ✅ | 2026-11-29 | phase-4b commit | GET /symbols/{id}/related: structural (EXACT/NAME_MATCH by kind priority) then SIMILAR_CODE (own or enclosing chunk) |
 | P4-24 | Overview APIs: overview, technologies, structure, modules (+files), entry points, rou… | M | ⬜ | | | |
 | P4-25 | Overview UI (S3): facts panels, React Flow module graph + layers toggle, analysis sta… | L | ⬜ | | | |
 | P4-26 | Performance benchmark NFR-001 on generated Java fixtures → `docs/PERFORMANCE.md` | S | ⬜ | | | |

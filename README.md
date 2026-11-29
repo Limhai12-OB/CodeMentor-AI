@@ -6,7 +6,7 @@ CodeMentor AI is a local-first learning platform. You import a software project 
 
 ## Status
 
-🚧 **Phase 3 (secure project import) implemented, awaiting review.** Import a project from a ZIP or a public GitHub URL, safely: archives are validated entry by entry, nothing is executed, and secrets are hidden. Then browse its files. Phase 2 added the local AI integration (Ollama status, routing, health, settings). Parsing, search and AI-generated learning content arrive in Phases 4–9. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md), the [status tracker](docs/roadmap/STATUS_TRACKER.md), and the [security test report](docs/qa/SECURITY_TEST_REPORT.md).
+🚧 **Phase 4 (repository intelligence) in progress.** Imports are now analyzed: Java symbols, relationships with confidence levels, technologies and the module graph, plus a search index with hybrid keyword + semantic search (backend; the Search screen is next). Phase 3 added secure import from a ZIP or a public GitHub URL (nothing is executed, secrets are hidden) and Phase 2 the local AI integration. AI-generated learning content arrives in Phases 5–9. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md), the [status tracker](docs/roadmap/STATUS_TRACKER.md), and the [security test report](docs/qa/SECURITY_TEST_REPORT.md).
 
 ## Quick start
 

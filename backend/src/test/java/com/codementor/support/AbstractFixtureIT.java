@@ -24,6 +24,12 @@ public abstract class AbstractFixtureIT extends AbstractIntegrationTest {
    * Zips {@code src/test/resources/fixtures/{name}} with a top-level folder, like a user's archive.
    */
   protected static byte[] zipFixture(String name) throws IOException {
+    return zipFixture(name, java.util.Map.of());
+  }
+
+  /** The fixture plus extra entries (path below the top folder → text content). */
+  protected static byte[] zipFixture(String name, java.util.Map<String, String> extra)
+      throws IOException {
     Path root = Path.of("src/test/resources/fixtures", name);
     ZipFixtures zip = ZipFixtures.zip();
     try (Stream<Path> files = Files.walk(root)) {
@@ -32,6 +38,8 @@ public abstract class AbstractFixtureIT extends AbstractIntegrationTest {
             name + "/" + root.relativize(f).toString().replace('\\', '/'), Files.readAllBytes(f));
       }
     }
+    extra.forEach((path, text) ->
+        zip.file(name + "/" + path, text.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     return zip.bytes();
   }
 
@@ -73,6 +81,18 @@ public abstract class AbstractFixtureIT extends AbstractIntegrationTest {
       Thread.sleep(100);
     }
     throw new AssertionError("job didn't finish");
+  }
+
+  protected HttpResponse<String> send(
+      String method, String path, String jsonBody, java.util.Map<String, String> headers)
+      throws IOException, InterruptedException {
+    HttpRequest.Builder b =
+        HttpRequest.newBuilder(url(path))
+            .header("Content-Type", "application/json")
+            .header("X-CodeMentor-Client", "web")
+            .method(method, HttpRequest.BodyPublishers.ofString(jsonBody));
+    headers.forEach(b::header);
+    return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
   }
 
   protected JsonNode getJson(String path) throws Exception {

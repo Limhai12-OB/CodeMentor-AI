@@ -454,6 +454,40 @@ export interface paths {
         patch: operations["updateProject"];
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-run analysis and indexing, or only rebuild the search index */
+        post: operations["trigger"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/analysis/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Analysis, index and diagnostics status of a project */
+        get: operations["status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/definition": {
         parameters: {
             query?: never;
@@ -573,6 +607,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hybrid code search (keyword + semantic + symbol), with filters */
+        post: operations["search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/symbols": {
         parameters: {
             query?: never;
@@ -599,6 +650,23 @@ export interface paths {
         };
         /** Symbol details: annotations, doc, parent, routes, relation counts */
         get: operations["getSymbol"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/symbols/{symbolId}/related": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Related symbols: structural neighbours first, then similar code */
+        get: operations["related"];
         put?: never;
         post?: never;
         delete?: never;
@@ -691,6 +759,37 @@ export interface components {
             /** @enum {string} */
             state: "READY" | "DEGRADED" | "UNAVAILABLE";
         };
+        AnalysisFileCounts: {
+            /** Format: int64 */
+            failed: number;
+            /** Format: int64 */
+            parsed: number;
+            /** Format: int64 */
+            partial: number;
+            /** Format: int64 */
+            skipped: number;
+            /** Format: int64 */
+            timeout: number;
+        };
+        AnalysisStarted: {
+            job: components["schemas"]["JobRef"];
+        };
+        AnalysisState: {
+            /** Format: date-time */
+            analyzedAt: string | null;
+            analyzerVersion: string | null;
+            files: components["schemas"]["AnalysisFileCounts"];
+            /** @enum {string} */
+            state: "NOT_STARTED" | "RUNNING" | "DONE" | "FAILED";
+        };
+        AnalysisStatus: {
+            activeJob: components["schemas"]["JobView"] | null;
+            analysis: components["schemas"]["AnalysisState"];
+            diagnostics: components["schemas"]["DiagnosticSummary"];
+            index: components["schemas"]["IndexStatus"];
+            /** @enum {string} */
+            projectStatus: "IMPORTING" | "ANALYZING" | "INDEXING" | "READY" | "PARTIAL" | "FAILED";
+        };
         ConnectionInput: {
             baseUrl: string;
             confirmNonLoopback?: boolean;
@@ -717,6 +816,18 @@ export interface components {
         CursorPageJobLogEntry: {
             items: components["schemas"]["JobLogEntry"][];
             nextCursor: string | null;
+        };
+        DiagnosticCodeCount: {
+            code: string;
+            /** Format: int64 */
+            count: number;
+        };
+        DiagnosticSummary: {
+            byCode: components["schemas"]["DiagnosticCodeCount"][];
+            /** Format: int64 */
+            errors: number;
+            /** Format: int64 */
+            warnings: number;
         };
         Duplicates: {
             duplicates: components["schemas"]["ProjectSummary"][];
@@ -841,6 +952,30 @@ export interface components {
         ImportStarted: {
             job: components["schemas"]["JobRef"];
             project: components["schemas"]["ProjectSummary"];
+        };
+        IndexStatus: {
+            /** Format: int64 */
+            chunksEmbedded: number;
+            /** Format: int64 */
+            chunksTotal: number;
+            /** Format: int32 */
+            embeddingDim: number | null;
+            embeddingModel: string | null;
+            /** Format: int64 */
+            ignoredFiles: number;
+            /** Format: int64 */
+            indexedFiles: number;
+            /** Format: date-time */
+            lastIndexedAt: string | null;
+            semanticAvailable: boolean;
+            /** Format: double */
+            semanticCoverage: number;
+            /** Format: int64 */
+            sensitiveFiles: number;
+            /** @enum {string} */
+            state: "NOT_STARTED" | "BUILDING" | "READY" | "STALE" | "FAILED";
+            /** Format: uuid */
+            versionId: string | null;
         };
         JobLogEntry: {
             /** Format: date-time */
@@ -1095,6 +1230,20 @@ export interface components {
             /** @enum {string} */
             status: "IMPORTING" | "ANALYZING" | "INDEXING" | "READY" | "PARTIAL" | "FAILED";
         };
+        RelatedReason: {
+            confidence: string | null;
+            /** @enum {string} */
+            kind: "STRUCTURAL" | "SIMILAR_CODE";
+            relation: string | null;
+            /** Format: double */
+            similarity: number | null;
+        };
+        RelatedSymbol: {
+            reason: components["schemas"]["RelatedReason"];
+            /** Format: double */
+            score: number;
+            symbol: components["schemas"]["SymbolSummary"];
+        };
         Relation: {
             confidence: string;
             direction: string;
@@ -1168,6 +1317,69 @@ export interface components {
             /** Format: int32 */
             version: number;
             warmOnOpen: boolean;
+        };
+        SearchFilters: {
+            languages: string[] | null;
+            pathPrefix: string | null;
+            roles: string[] | null;
+            symbolKinds: string[] | null;
+        };
+        SearchHighlight: {
+            /** Format: int32 */
+            endCol: number;
+            /** Format: int32 */
+            line: number;
+            /** Format: int32 */
+            startCol: number;
+        };
+        SearchRequest: {
+            filters: components["schemas"]["SearchFilters"] | null;
+            mode: string | null;
+            /** Format: int32 */
+            page: number | null;
+            query: string;
+            /** Format: int32 */
+            size: number | null;
+        };
+        SearchResponse: {
+            /** @enum {string} */
+            effectiveMode: "HYBRID" | "KEYWORD" | "SEMANTIC" | "KEYWORD_ONLY";
+            items: components["schemas"]["SearchResult"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: double */
+            semanticCoverage: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        SearchResult: {
+            /** Format: uuid */
+            chunkId: string;
+            /** Format: int32 */
+            endLine: number;
+            /** Format: uuid */
+            fileId: string;
+            highlights: components["schemas"]["SearchHighlight"][];
+            language: string;
+            /** @enum {string} */
+            matchType: "KEYWORD" | "SEMANTIC" | "BOTH" | "SYMBOL";
+            path: string;
+            /** Format: double */
+            score: number;
+            snippet: string;
+            /** Format: int32 */
+            startLine: number;
+            symbol: components["schemas"]["SearchSymbolRef"] | null;
+        };
+        SearchSymbolRef: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            name: string;
         };
         SettingsWarning: {
             /** @enum {string} */
@@ -1282,6 +1494,10 @@ export interface components {
             ignored: string | null;
             parseStatus: string;
             sensitive: string | null;
+        };
+        TriggerAnalysisRequest: {
+            mode: string;
+            scope: string;
         };
         UpdatedConnectionSettings: {
             settings: components["schemas"]["ConnectionSettings"];
@@ -2015,6 +2231,54 @@ export interface operations {
             };
         };
     };
+    trigger: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TriggerAnalysisRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AnalysisStarted"];
+                };
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AnalysisStatus"];
+                };
+            };
+        };
+    };
     getDefinition: {
         parameters: {
             query: {
@@ -2183,6 +2447,32 @@ export interface operations {
             };
         };
     };
+    search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SearchResponse"];
+                };
+            };
+        };
+    };
     searchSymbols: {
         parameters: {
             query?: {
@@ -2231,6 +2521,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SymbolDetail"];
+                };
+            };
+        };
+    };
+    related: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+                symbolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RelatedSymbol"][];
                 };
             };
         };

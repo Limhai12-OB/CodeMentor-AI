@@ -32,6 +32,7 @@ public enum ErrorCode {
   // 409
   CONFIRMATION_REQUIRED(HttpStatus.CONFLICT, "Confirmation required"),
   JOB_ALREADY_RUNNING(HttpStatus.CONFLICT, "Job already running"),
+  PROJECT_NOT_READY(HttpStatus.CONFLICT, "Project not ready"),
   JOB_NOT_RESUMABLE(HttpStatus.CONFLICT, "Job not resumable"),
   // 412
   SETTINGS_VERSION_CONFLICT(HttpStatus.PRECONDITION_FAILED, "Settings changed meanwhile"),

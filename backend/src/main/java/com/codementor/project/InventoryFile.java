@@ -18,7 +18,8 @@ public record InventoryFile(
     boolean binary,
     @Nullable String ignoreReason,
     @Nullable String sensitiveReason,
-    List<MaskedRange> maskedRanges) {
+    List<MaskedRange> maskedRanges,
+    String parseStatus) {
 
   public boolean ignored() {
     return ignoreReason != null;

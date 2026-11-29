@@ -256,6 +256,7 @@ PK `(content_sha256, language, analyzer_version)`. **Not project-scoped**, so de
 | error_code | text | |
 | created_at, completed_at | timestamptz | |
 Constraints: partial unique `(project_id) WHERE status = 'BUILDING'` (one build at a time).
+**Implemented (V040):** `embedding_model` and `embedding_dim` are nullable until embedding starts (the probe result is written then), so chunks and keyword search exist before Ollama is reachable; `ck_index_version_ready_model` requires both for `READY`/`STALE`. Search reads the active version, else the newest `BUILDING` version with chunks (keyword-first availability; semantic results only from its embedded chunks).
 **Lifecycle:** `BUILDING → READY` (becomes `project.active_index_version_id` in the same transaction, and the previous version → `SUPERSEDED`). `READY → STALE` when the embedding model changes (still searchable with its own model). `BUILDING → FAILED`. **Deletion:** `SUPERSEDED`/`FAILED` versions are deleted asynchronously after the swap (cascades to chunks and embeddings).
 
 ### 5.2 `file_index_state`

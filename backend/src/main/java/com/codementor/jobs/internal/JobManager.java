@@ -68,7 +68,9 @@ class JobManager implements Jobs, DisposableBean {
     // Types built from stages contributed by several modules run as one staged job.
     Map<JobType, List<JobStage>> byType = new EnumMap<>(JobType.class);
     for (JobStage stage : stageBeans) {
-      byType.computeIfAbsent(stage.jobType(), t -> new java.util.ArrayList<>()).add(stage);
+      for (JobType type : stage.jobTypes()) {
+        byType.computeIfAbsent(type, t -> new java.util.ArrayList<>()).add(stage);
+      }
     }
     byType.forEach((type, stages) -> {
       if (handlers.containsKey(type)) {

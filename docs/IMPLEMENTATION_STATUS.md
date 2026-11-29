@@ -29,7 +29,12 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - **My Projects**: list, rename, delete with typed confirmation.
   - **Project files**: keyboard-accessible tree and a plain-text viewer.
   - Dashboard: recent projects and the Import action.
-- **Not yet:** parsing, symbols, relationships, chunks and embeddings (Phase 4). Imported projects go straight to READY, browseable but not yet analyzed.
+- Since Phase 4, every import also runs analysis and indexing (below).
+
+## Working since Phase 4 (in progress): repository intelligence
+- **Java analysis (4a):** symbols, imports, inheritance, calls with confidence (EXACT / NAME_MATCH / AMBIGUOUS with candidates / UNRESOLVED, never guessed), Spring roles, routes, injection, JPA and Spring Data relations, technologies with evidence lines, entry points, module graph with layers and centrality. Files that fail to parse get a diagnostic and the import continues. API: outline, symbol search/detail, relations, go-to-definition.
+- **Search index (4b, backend):** syntax-aware chunks (sensitive files never; secrets masked first), weighted full-text search with identifier splitting, embeddings computed in a background job (cache, adaptive batches, pauses for interactive AI, resumable), atomic index swap, hybrid search (keyword + semantic + symbol, RRF), related symbols, re-analysis / index rebuild, analysis status. Without Ollama, search works keyword-only and says so.
+- **Not yet:** Search UI, retrieval-quality evaluation, Overview screen (4c), JavaScript/TypeScript analysis (4d, after the Tree-sitter decision G4a).
 
 ## Working since Phase 2: local AI
 
@@ -117,12 +122,16 @@ Requires Ollama on the host (`ollama serve`) with the default models: `qwen3:4b`
   - No analysis yet, so projects show files only: no overview, symbols or search.
   - Not yet implemented: GitHub `Idempotency-Key`; following API redirects for renamed repositories; the `Retry-After` header.
   - Private repositories aren't supported (MVP decision; SEC §5.3).
-  - Re-analysis after changing focus folders arrives with Phase 4.
+  - Re-analysis exists (`POST /analysis`); changing focus folders before it is not built yet.
 - **Phase 2:**
   - **Routing defaults are under review (G2a).** qwen3:4b, the default for chat, explanations, lessons and quizzes, reasons before every answer. Its first answer token takes 15.5 s, and it produced no valid JSON within the routed budget. Proposals are in MODEL_EVALUATION.md; defaults are unchanged until the owner decides.
   - Quality of AI output isn't measured yet (datasets arrive with Phases 6–8).
-  - Embedding requests don't yet pause while an interactive generation runs; this arrives with indexing (P4).
+  - Background embedding pauses while an interactive generation runs or waits (P4-18).
   - The Privacy page has no "clear caches" or per-project sizes yet (nothing to clear before P3/P4).
+- **Phase 4:**
+  - Embedding runs as its own background job after the import; the pipeline runs one job at a time, so a long embedding run queues the next import behind it.
+  - The semantic similarity floor (0.40) and fusion weights are estimates until the retrieval evaluation (P4-21) runs with the real model.
+  - `POST /analysis` has no Idempotency-Key yet (a duplicate gets 409 while the first runs).
 - **No learning features yet:** import, analysis and learning arrive in Phases 3–9. The sidebar lists only implemented sections (Dashboard, Settings) by design, with no placeholders.
 - **Deferred from Phase 1:**
   - JSON log format (optional, SYSTEM_ARCHITECTURE §7.1). Logs are human-readable text.

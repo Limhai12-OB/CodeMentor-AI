@@ -10,6 +10,11 @@ public interface JobStage {
 
   JobType jobType();
 
+  /** All job types this stage takes part in (default: {@link #jobType()} only). */
+  default java.util.Set<JobType> jobTypes() {
+    return java.util.Set.of(jobType());
+  }
+
   /** Stage name shown to the user and stored on the job (e.g. {@code ANALYZING}). */
   String name();
 

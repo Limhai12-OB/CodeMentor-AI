@@ -191,6 +191,28 @@ class DefaultAiGateway implements AiGateway {
   }
 
   @Override
+  public com.codementor.ai.EmbeddingModelInfo embeddingModel() {
+    failFastIfUnavailable();
+    ModelRouter.Selection selection = router.select(TaskType.EMBEDDING);
+    ModelProfile profile = catalog.profile(selection.model()).orElse(null);
+    Integer dim = profile == null ? null : profile.verifiedEmbeddingDim();
+    if (dim == null) {
+      try {
+        dim = catalog.probeEmbeddingDimension(selection.model());
+      } catch (OllamaCallException e) {
+        throw AiErrors.map(e);
+      }
+    }
+    return new com.codementor.ai.EmbeddingModelInfo(
+        selection.model(), profile == null ? null : profile.digest(), dim);
+  }
+
+  @Override
+  public boolean interactiveGenerationActive() {
+    return gate.interactiveBusy();
+  }
+
+  @Override
   public boolean cancel(String generationId) {
     CancelToken token = running.get(generationId);
     if (token == null) {

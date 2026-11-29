@@ -1,6 +1,6 @@
 # CodeMentor AI — Development Status Tracker
 
-Last updated: 2026-11-29 (Phase 1 complete) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
+Last updated: 2026-11-29 (Phase 2 complete, awaiting G2a/G2) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
 
 **Update rule:** every task commit updates its row here (status, date, commit, notes). Gates are recorded only with the owner's explicit approval.
 
@@ -11,8 +11,8 @@ Last updated: 2026-11-29 (Phase 1 complete) · Source of task definitions: [TASK
 | Phase | Name | Tasks | Done | Status | Gate | Gate approved |
 |---|---|---|---|---|---|---|
 | P0 | Project preparation | 6 | 6 | ✅ Done | G0 | ✅ 2026-11-29 (owner approved roadmap and asked to start Phase 1) |
-| P1 | Application foundation | 22 | 22 | ✅ Implemented, awaiting review | G1 | Pending |
-| P2 | Ollama integration | 16 | 0 | ⬜ Not started | G2a, G2 | — |
+| P1 | Application foundation | 22 | 22 | ✅ Done | G1 | ✅ 2026-11-29 (owner asked to implement the next milestone) |
+| P2 | Ollama integration | 16 | 16 | ✅ Implemented, awaiting review | G2a, G2 | Pending |
 | P3 | Project import | 18 | 0 | ⬜ Not started | G3 | — |
 | P4 | Repository intelligence | 34 | 0 | ⬜ Not started | G4a, G4 | — |
 | P5 | Learning path | 14 | 0 | ⬜ Not started | G5 | — |
@@ -22,18 +22,19 @@ Last updated: 2026-11-29 (Phase 1 complete) · Source of task definitions: [TASK
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 28 / 183 tasks done.
+**Overall:** 44 / 183 tasks done.
 
 ## 2. Pending owner decisions
 
 | # | Decision | Needed by | Status |
 |---|---|---|---|
 | D1 | Approve roadmap + Phase 0 (gate G0) | Start of P1 | ✅ Approved 2026-11-29 |
-| D7 | Gate G1: review Phase 1 (look & feel, CI, foundation) | Start of P2 | Open |
+| D7 | Gate G1: review Phase 1 (look & feel, CI, foundation) | Start of P2 | ✅ Treated as approved 2026-11-29 (owner: "implement the next approved milestone") |
+| D8 | Gate G2: review Phase 2 (AI module, settings UI) | Start of P3 | Open |
 | D2 | FR-157 global learning navigation (sidebar Learning Paths / Lessons / Practice / Progress indexes) | P5-10 | Open |
 | D3 | PRD open questions Q1–Q8 (pilot participants, UI language, Windows support, pass mark, pre/post test authoring, Phase 2 language, weak-area practice priority, progress export) | Before P8 (pilot) | Open |
 | D4 | 8 GB laptop support (currently Phase 2) | P10 | Open |
-| D5 | G2a: routing changes from the model evaluation (e.g. qwen3:4b thinking cost) | During P2 | Not yet due |
+| D5 | G2a: routing changes from the model evaluation: qwen3:4b fails structured output within budget and its first answer token is 15.5 s ([MODEL_EVALUATION.md](../MODEL_EVALUATION.md) run #1 proposals 1–4, incl. NFR-003 interpretation) | Before P6 | **Open, input ready** |
 | D6 | G4a: Tree-sitter go / fallback | P4d | Not yet due |
 
 ## 3. Tasks
@@ -80,22 +81,22 @@ Last updated: 2026-11-29 (Phase 1 complete) · Source of task definitions: [TASK
 
 | ID | Task | Size | Status | Date | Commit | Notes |
 |---|---|---|---|---|---|---|
-| P2-01 | Flyway `V010`: `ai_runtime_config` (+seed), `model_route` (+default routes), `model_p`… | S | ⬜ | | | |
-| P2-02 | `OllamaClient` read APIs: `/api/version`, `/api/tags`, `/api/show`, `/api/ps`. Timeou… | M | ⬜ | | | |
-| P2-03 | `OllamaClient` chat: NDJSON streaming (content/thinking channels, stats), non-streami… | M | ⬜ | | | |
-| P2-04 | `OllamaClient` embed + load/unload (`/api/generate` with `keep_alive`) | S | ⬜ | | | |
-| P2-05 | Connection management: status probe, circuit breaker, `GET /ai/status` | S | ⬜ | | | |
-| P2-06 | Model discovery: `model_profile` upsert, capabilities/thinking/context parsing, embed… | M | ⬜ | | | |
-| P2-07 | `ModelRouter`: resolution, availability check, fallback (never for EMBEDDING), option… | M | ⬜ | | | |
-| P2-08 | `GenerationGate` (priority queue + permits) + `GenerationRegistry` + `POST /generatio`… | M | ⬜ | | | |
-| P2-09 | Load policy + memory guard (`/api/ps`, CodeMentor-loaded tracking, unload before swit… | M | ⬜ | | | |
-| P2-10 | `PromptTemplateRegistry` (JMustache, front-matter, versions) + `StructuredOutputRunne`… | M | ⬜ | | | |
-| P2-11 | Settings APIs: `/ai/connection` (+test), `/ai/routing` (bulk + per task), `/ai/runtim`… | M | ⬜ | | | |
-| P2-12 | Health check service: sequential probes, unload after, `POST /ai/health-check` | S | ⬜ | | | |
-| P2-13 | Live verification (`-Plive-ai`): error body format, mid-stream error, disconnect stop… | M | ⬜ | | | |
-| P2-14 | Model evaluation run #1 (DS-PERF): load/TTFT/tokens/s, thinking overhead, resident me… | M | ⬜ | | | |
-| P2-15 | AI Settings UI (S9): connection, installed models, routing table, resources, loaded m… | L | ⬜ | | | |
-| P2-16 | Global AI status pill + popover, degraded-mode hook (`useAiAvailability`), Privacy pa… | M | ⬜ | | | |
+| P2-01 | Flyway `V010`: `ai_runtime_config` (+seed), `model_route` (+default routes), `model_p`… | S | ✅ | 2026-11-29 | phase-2 commit | V010 tables. Default rows inserted by the app, not migration seeds (MODEL_ROUTING §7.9, documented change) |
+| P2-02 | `OllamaClient` read APIs: `/api/version`, `/api/tags`, `/api/show`, `/api/ps`. Timeou… | M | ✅ | 2026-11-29 | phase-2 commit | JDK HttpClient, timeouts per MR §7.7. Tested against a JDK HttpServer fake of the documented API instead of WireMock (no extra dependency) |
+| P2-03 | `OllamaClient` chat: NDJSON streaming (content/thinking channels, stats), non-streami… | M | ✅ | 2026-11-29 | phase-2 commit | Always streams internally (TTFT + cancel); idle/total watchdog; thinking/content channels; `format` schema |
+| P2-04 | `OllamaClient` embed + load/unload (`/api/generate` with `keep_alive`) | S | ✅ | 2026-11-29 | phase-2 commit | Embed (verified dim probe), load/unload via keep_alive |
+| P2-05 | Connection management: status probe, circuit breaker, `GET /ai/status` | S | ✅ | 2026-11-29 | phase-2 commit | 10 s cache, 5/10/30 s backoff while down, fail-fast in the gateway; missing models report fallback availability |
+| P2-06 | Model discovery: `model_profile` upsert, capabilities/thinking/context parsing, embed… | M | ✅ | 2026-11-29 | phase-2 commit | model_profile upsert per digest, thinking ALWAYS/OPTIONAL/NONE, KV-cache memory estimate, real embed dimension probe |
+| P2-07 | `ModelRouter`: resolution, availability check, fallback (never for EMBEDDING), option… | M | ✅ | 2026-11-29 | phase-2 commit | Fallback disclosed (never for EMBEDDING), think only for OPTIONAL models, num_ctx clamp, thinking allowance; re-routes once if Ollama 404s a cached model |
+| P2-08 | `GenerationGate` (priority queue + permits) + `GenerationRegistry` + `POST /generatio`… | M | ✅ | 2026-11-29 | phase-2 commit | Two-level priority gate + running registry + `POST /generations/{id}/cancel` (202/404); 503/5xx one retry after 2 s |
+| P2-09 | Load policy + memory guard (`/api/ps`, CodeMentor-loaded tracking, unload before swit… | M | ✅ | 2026-11-29 | phase-2 commit | BALANCED/LOW_MEMORY unload our previous generation model, never other tools' models; memory-ceiling and CPU-offload warnings |
+| P2-10 | `PromptTemplateRegistry` (JMustache, front-matter, versions) + `StructuredOutputRunne`… | M | ✅ | 2026-11-29 | phase-2 commit | JMustache, front matter, strict variables; fenced/`<think>` stripping, one repair; fail-fast when reasoning exhausts the budget |
+| P2-11 | Settings APIs: `/ai/connection` (+test), `/ai/routing` (bulk + per task), `/ai/runtim`… | M | ✅ | 2026-11-29 | phase-2 commit | All API §10 endpoints, If-Match versions (412), 409 non-loopback confirmation, 422 install/compat, REINDEX_REQUIRED + EmbeddingModelChanged event, MEMORY_CEILING_EXCEEDED |
+| P2-12 | Health check service: sequential probes, unload after, `POST /ai/health-check` | S | ✅ | 2026-11-29 | phase-2 commit | Sequential, one probe per distinct model, unloads probed models (verified live: 9 tasks in 8.9 s, nothing left loaded) |
+| P2-13 | Live verification (`-Plive-ai`): error body format, mid-stream error, disconnect stop… | M | ✅ | 2026-11-29 | phase-2 commit | `-Plive-ai` OllamaLiveAiIT 5/5: error body JSON, disconnect stops generation (contingency not needed), qwen3 think:false leaks reasoning into content |
+| P2-14 | Model evaluation run #1 (DS-PERF): load/TTFT/tokens/s, thinking overhead, resident me… | M | ✅ | 2026-11-29 | phase-2 commit | docs/MODEL_EVALUATION.md run #1. Routing proposals await owner review (G2a, D5); defaults unchanged |
+| P2-15 | AI Settings UI (S9): connection, installed models, routing table, resources, loaded m… | L | ✅ | 2026-11-29 | phase-2 commit | Settings › AI & models, all sections + states (E5, E6), component tests, Playwright axe at 3 viewports, live check against real Ollama |
+| P2-16 | Global AI status pill + popover, degraded-mode hook (`useAiAvailability`), Privacy pa… | M | ✅ | 2026-11-29 | phase-2 commit | Top-bar pill + popover, non-loopback banner, useAiAvailability, Privacy & data page, dashboard AI status card |
 
 ### Phase 3 — Project import
 
@@ -282,11 +283,16 @@ Known defects and follow-ups discovered during implementation (severity: high / 
 
 | # | Date | Phase/Task | Severity | Description | Status |
 |---|---|---|---|---|---|
-| — | | | | No issues logged yet | |
+| 1 | 2026-11-29 | Repo | high | GitHub `origin/main` was force-pushed by a third party (commit 8844970: hidden auto-run `.vscode/tasks.json` executing an obfuscated "font" file, `.env` rule removed from `.gitignore`). Never checked out or executed locally. Local work is committed but **not pushed** until the owner secures the account and approves restoring `main` | Open (owner action) |
+| 2 | 2026-11-29 | P1-17 | low | On first page load React StrictMode's double effect moved focus to the page heading, so the first Tab skipped the skip link. Fixed in P2 (compare previous pathname) | Fixed |
+| 3 | 2026-11-29 | P2-09 | low | "Embedding yields to interactive generation" (MODEL_ROUTING §8) has no producer yet; implemented with the indexing pipeline (P4) | Deferred to P4 |
+| 4 | 2026-11-29 | P2-16 | low | Privacy page items "clear caches" and "per-project data size" need projects/caches (P3/P4); not shown as placeholders | Deferred to P3/P4 |
 
 ## 5. Gate log
 
 | Gate | Date | Evidence | Owner decision | Notes |
 |---|---|---|---|---|
 | G0 | 2026-11-29 | Roadmap set + specs | Approved (owner instructed Phase 1 start) | |
-| G1 | | Phase 1 report, screenshots, test results | Pending | |
+| G1 | 2026-11-29 | Phase 1 report, screenshots, test results | Treated as approved: owner asked to "implement the next approved milestone" | Please confirm or raise review findings |
+| G2a | | docs/MODEL_EVALUATION.md run #1 | Pending | Routing proposals 1–4 |
+| G2 | | Phase 2 report | Pending | |

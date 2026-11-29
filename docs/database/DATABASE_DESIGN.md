@@ -542,7 +542,7 @@ Constraint: partial unique `(user_id, project_id) WHERE ended_at IS NULL` (one o
 | think | boolean | Null = don't send |
 | embedding_dim | integer | ck `(task_type = 'EMBEDDING') = (embedding_dim IS NOT NULL)`. Set from the probe when the model is assigned |
 | updated_at | timestamptz NN | |
-No FK to `model_profile`: models can disappear from Ollama, and availability is checked at runtime before inference. Seeded by migration with the defaults from MODEL_ROUTING §4. "Reset to defaults" re-applies the seed values.
+No FK to `model_profile`: models can disappear from Ollama, and availability is checked at runtime before inference. Default rows are inserted by the application on first start with the defaults from MODEL_ROUTING §4 (see MODEL_ROUTING §7.9 for why not a migration seed). "Reset to defaults" re-applies them.
 
 ### 9.3 `model_profile`
 **Purpose:** discovered model metadata + local calibration (cache of `/api/tags` + `/api/show` + observations).
@@ -580,7 +580,7 @@ Metadata only (SYSTEM_ARCHITECTURE §7.3): `id`, `created_at`, `project_id FK (S
 | Quizzes/attempts/evaluations | On demand | Attempt grading | With topic/project |
 | Progress (topic_progress, mastery, sessions) | Learning activity | Upserts | Reset (confirmed) / with project |
 | History (learning_event) | Activity | Never | Reset / with project |
-| AI config | Migration seed | Settings UI | Never (reset re-seeds) |
+| AI config | App-inserted defaults on first start | Settings UI | Never (reset re-applies defaults) |
 | Logs (jobs, generation log, errors) | Runtime | — | Retention jobs |
 
 **Reset progress (FR-118):** deletes `topic_progress`, `concept_mastery`, `quiz_attempt` (cascade answers/evaluations), `learning_event`, `learning_session` for `(project_id, user_id)` in one transaction. Paths, lessons, and quizzes remain.
@@ -595,7 +595,7 @@ See §12 for conventions. Initial versions (M1–M9 add them as features land, n
 | `V021__modulith_event_publication.sql` | P3 | Spring Modulith JDBC schema, copied from the pinned Modulith version when the first domain events are introduced |
 
 > **Changed 2026-11-29 (Phase 1):** the event-publication table moved from `V002` to `V021`. Flyway runs with `out-of-order=false`, so a version can't be reserved and filled in later. Phase 1 has no domain events yet.
-| `V010__ai_config.sql` | M2 | `ai_runtime_config` (+ seed), `model_route` (+ default seed), `model_profile`, `ai_generation_log` |
+| `V010__ai_config.sql` ✅ | P2 | `ai_runtime_config`, `model_route`, `model_profile`, `ai_generation_log`. Default rows are inserted by the app (MODEL_ROUTING §7.9) |
 | `V020__project_inventory.sql` | P3 | `project`, `project_language`, `project_file`, `processing_diagnostic`, FK `job.project_id → project(id) ON DELETE CASCADE` |
 | `V030__analysis.sql` | M4 | `technology*`, `external_dependency`, `symbol`, `symbol_relation*`, `file_dependency`, `route`, `entry_point`, `module_*`, `file_analysis_cache` |
 | `V040__indexing.sql` | M5 | `index_version`, `file_index_state`, `chunk` (+ generated tsvectors), `chunk_embedding`, `embedding_cache`, `vector_index_registry` + 1024 HNSW index, FK `project.active_index_version_id` |
@@ -613,4 +613,4 @@ See §12 for conventions. Initial versions (M1–M9 add them as features land, n
 6. **Locks:** large-table index changes use `CREATE INDEX CONCURRENTLY` in a separate, non-transactional migration (`-- flyway:executeInTransaction=false`).
 7. **Managed vector DDL:** HNSW indexes for a new embedding dimension are created at runtime by the `indexing` module (fixed template, integer dimension validated 1..4096 from the probe), registered in `vector_index_registry`. That's the only runtime DDL (SECURITY_ARCHITECTURE §12).
 8. **Tests:** every migration runs in CI against Testcontainers (empty DB → latest). An upgrade test runs from the previous release's schema with seed data (TESTING_STRATEGY §6). A schema snapshot (`pg_dump --schema-only`) is diffed in review.
-9. **Seed data:** only configuration seeds (local user, AI defaults, the 1024 vector index registry row). No demo projects or fake learning data.
+9. **Seed data:** only configuration seeds (local user, the 1024 vector index registry row; AI defaults are inserted by the app, MODEL_ROUTING §7.9). No demo projects or fake learning data.

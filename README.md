@@ -6,11 +6,11 @@ CodeMentor AI is a local-first learning platform. You import a software project 
 
 ## Status
 
-🚧 **Phase 1 (Application foundation) implemented, awaiting review.** The app shell, design system, backend platform (modules, errors, logging, security, health, jobs) and PostgreSQL + pgvector run locally. Product features (import, analysis, AI) arrive in Phases 2–9. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) and the [status tracker](docs/roadmap/STATUS_TRACKER.md).
+🚧 **Phase 2 (Ollama integration) implemented, awaiting review.** On top of the Phase 1 foundation (app shell, design system, backend platform, PostgreSQL + pgvector), CodeMentor now connects to your local Ollama: model discovery, per-task routing, health checks, memory modes, AI status and the AI & models / Privacy settings pages. The first model evaluation is in [`docs/MODEL_EVALUATION.md`](docs/MODEL_EVALUATION.md). Import, analysis and AI-generated learning content arrive in Phases 3–9. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) and the [status tracker](docs/roadmap/STATUS_TRACKER.md).
 
 ## Quick start
 
-Prerequisites: Java 21, Node 24 with pnpm (`corepack enable`), Docker. Full guide: [`docs/SETUP.md`](docs/SETUP.md).
+Prerequisites: Java 21, Node 24 with pnpm (`corepack enable`), Docker, and [Ollama](https://ollama.com) running on the host with the default models (`ollama pull qwen3:4b qwen2.5:7b gemma3:4b llama3.2:3b bge-m3`; check them in Settings › AI & models). Full guide: [`docs/SETUP.md`](docs/SETUP.md).
 
 ```sh
 ./scripts/setup-env.sh                       # .env with random local DB passwords (git-ignored)
@@ -21,13 +21,14 @@ docker compose up -d db                      # PostgreSQL 17 + pgvector on 127.0
 
 Or run everything in Docker: `docker compose --profile app up -d --build`.
 
-Checks: `cd backend && ./mvnw verify` (needs Docker) · `cd frontend && pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e`.
+Checks: `cd backend && ./mvnw verify` (needs Docker; `-Plive-ai` adds tests against your real Ollama) · `cd frontend && pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e`.
 
 ## Stack (pinned versions)
 
 - **Backend:** Java 21, Spring Boot 4.2.0, Spring Modulith 2.2.0 (modular monolith), Spring Data JPA, Flyway, springdoc-openapi 3.2.1
 - **Frontend:** Next.js 16.4.6, React 19.3, TypeScript (strict), Tailwind CSS 4.3, shadcn/ui (Radix), TanStack Query 5
 - **Data:** PostgreSQL 17.12 + pgvector 0.8.7 (Docker image pinned by digest)
+- **AI:** Ollama 0.40.x REST API (JDK HttpClient, NDJSON streaming), JMustache prompt templates, networknt JSON Schema validator
 - **Tests:** JUnit 5, Testcontainers, Vitest 5, Testing Library, MSW 3, Playwright 1.65, axe-core
 
 ## Planned stack (later phases)

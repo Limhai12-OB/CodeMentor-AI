@@ -7,10 +7,34 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | Phase | Status |
 |---|---|
 | P0 Project preparation | ✅ All 6 tasks done (incl. development standards and setup guide) |
-| P1 Application foundation | ✅ Implemented and verified. **Awaiting owner review (gate G1)** |
-| P2–P10 | ⬜ Not started |
+| P1 Application foundation | ✅ Done |
+| P2 Ollama integration | ✅ Implemented and verified. **Awaiting owner review (gates G2a and G2)** |
+| P3–P10 | ⬜ Not started |
 
-## Working today (Phase 1)
+## Working today (Phase 2): local AI
+
+Requires Ollama on the host (`ollama serve`) with the default models: `qwen3:4b`, `qwen2.5:7b`, `gemma3:4b`, `llama3.2:3b`, `bge-m3`.
+
+- **`ai` module** (backend), used by every later AI feature through `AiGateway`:
+  - generate / stream / structured JSON (schema in Ollama's `format`, validation, one repair) / embed / cancel;
+  - routing per task with disclosed fallback (never for embeddings);
+  - a generation gate (1 at a time by default, interactive before background);
+  - memory policy: BALANCED / LOW_MEMORY / PERFORMANCE, unloads only models CodeMentor loaded, memory-ceiling and CPU-offload warnings;
+  - versioned prompt templates (JMustache);
+  - metadata-only generation log (no prompt or response text).
+- **Model discovery:** capabilities, reasoning behaviour (qwen3:4b always reasons), memory estimate per model, embedding dimension verified with a real embed call (bge-m3: 1024).
+- **AI API** (API_CONTRACTS §10): status, models (+refresh, loaded, unload), connection (+test, non-local confirmation), routing (bulk and per task), runtime, settings (+reset), health check, `POST /generations/{id}/cancel`. Optimistic `If-Match` versions.
+- **UI:**
+  - Settings › **AI & models** (connection, installed models, routing with compatible models only, health check, resources, loaded models).
+  - Settings › **Privacy & data**.
+  - **AI status pill** in the top bar.
+  - **AI status card** on the dashboard.
+  - Persistent banner when Ollama isn't on this computer.
+  - `useAiAvailability` for degraded mode in later features.
+- **Evaluation:** [MODEL_EVALUATION.md](MODEL_EVALUATION.md) run #1 (latency, memory, reasoning cost, JSON validity) and live verification of Ollama behaviour (`./mvnw verify -Plive-ai`).
+- **No AI-generated learning content yet:** explanations, lessons and quizzes use this module from Phase 6 on.
+
+## Working since Phase 1
 
 ### Run locally
 - `./scripts/setup-env.sh` → `docker compose up -d db` → `./mvnw spring-boot:run` → `pnpm dev`, or the full Docker stack with `docker compose --profile app up -d --build` ([SETUP.md](SETUP.md)).
@@ -39,7 +63,16 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 - **Security headers:** CSP (self + local backend only), `X-Frame-Options: DENY`, `nosniff`, `no-referrer`.
 - **Dev-only component gallery** at `/dev/gallery` (404 in production builds).
 
-### Quality gates (all green on 2026-11-29)
+### Quality gates, Phase 2 (all green on 2026-11-29)
+| Check | Result |
+|---|---|
+| Backend `./mvnw verify` | 44 unit tests + 49 integration tests (incl. 22 AI ITs against a fake Ollama), Spotless, Modulith, OpenAPI snapshot. Passing |
+| Backend `./mvnw verify -Plive-ai` (real Ollama 0.40.11) | OllamaLiveAiIT 5/5, ModelEvaluationLiveAiIT 1/1. Passing |
+| Frontend `pnpm lint && pnpm typecheck && pnpm test` | 94 tests. Passing |
+| Frontend `pnpm test:e2e` | 35 Playwright tests at 3 viewports incl. axe. Passing |
+| Live UI against real backend + Ollama | `e2e/live.spec.ts` 2/2. Passing |
+
+### Quality gates, Phase 1 (all green on 2026-11-29)
 | Check | Result |
 |---|---|
 | Backend `./mvnw verify` | 17 unit tests + 27 integration tests (Testcontainers pgvector), Spotless, Modulith verification. Passing |
@@ -50,7 +83,12 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | `pnpm audit --prod --audit-level high` | No known vulnerabilities |
 
 ## Known limitations / open items
-- **No product features yet:** import, analysis, AI and learning arrive in Phases 2–9. The sidebar lists only implemented sections (Dashboard, Settings) by design, with no placeholders.
+- **Phase 2:**
+  - **Routing defaults are under review (G2a).** qwen3:4b, the default for chat, explanations, lessons and quizzes, reasons before every answer. Its first answer token takes 15.5 s, and it produced no valid JSON within the routed budget. Proposals are in MODEL_EVALUATION.md; defaults are unchanged until the owner decides.
+  - Quality of AI output isn't measured yet (datasets arrive with Phases 6–8).
+  - Embedding requests don't yet pause while an interactive generation runs; this arrives with indexing (P4).
+  - The Privacy page has no "clear caches" or per-project sizes yet (nothing to clear before P3/P4).
+- **No learning features yet:** import, analysis and learning arrive in Phases 3–9. The sidebar lists only implemented sections (Dashboard, Settings) by design, with no placeholders.
 - **Deferred from Phase 1:**
   - JSON log format (optional, SYSTEM_ARCHITECTURE §7.1). Logs are human-readable text.
   - Command palette (⌘K) and keyboard shortcut sheet. Postponed until there's content to navigate (files, symbols, projects), so they aren't empty shells.

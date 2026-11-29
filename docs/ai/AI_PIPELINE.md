@@ -129,9 +129,9 @@ Error codes and HTTP mapping: MODEL_ROUTING §7.7, API_CONTRACTS §11.3.
 | Default `keep_alive` 5 min. `0` unloads. Negative keeps loaded | **[Doc]** |
 | `OLLAMA_MAX_LOADED_MODELS` default 3. 503 when the queue is full | **[Doc]** |
 | Installed models, sizes, capabilities, context lengths, embedding dimension 1024 | **[Measured]** 2026-11-29 |
-| qwen3:4b always thinks (`think` can't be disabled) and its latency impact | Capability **[Measured]**. Latency **[Verify M2]** |
-| Error body format for non-2xx responses and mid-stream errors | **[Verify M2]** (undocumented). Parsed defensively |
-| Generation stops server-side when the client disconnects | **[Verify M2]** (undocumented). Contingency in MODEL_ROUTING §7.8 |
+| qwen3:4b always thinks (`think` can't be disabled) and its latency impact | **[Measured P2-13/P2-14]**: with `think` omitted reasoning arrives in `message.thinking`; with `think:false` it still reasons (same token count) but leaks untagged into `content`, so `think` is never sent to it. Latency: docs/MODEL_EVALUATION.md |
+| Error body format for non-2xx responses and mid-stream errors | **[Measured P2-13]** non-2xx: `{"error": "…"}`. Mid-stream: not reproducible on demand, parsed defensively |
+| Generation stops server-side when the client disconnects | **[Measured P2-13]** yes: the model is free again immediately (MODEL_ROUTING §7.8) |
 | Resident memory per model at 8k context (KV estimates) | **[Estimate]** → measure via `/api/ps` in M2 |
-| Tokens/s and time-to-first-token per model on this machine | **[Verify M2]** |
+| Tokens/s and time-to-first-token per model on this machine | **[Measured P2-14]** docs/MODEL_EVALUATION.md run #1 |
 | bge-m3 indexing throughput | **[Verify M5]** |

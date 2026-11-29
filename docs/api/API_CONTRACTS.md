@@ -594,7 +594,8 @@ interface DashboardView { continueLearning: LessonListItem | null; recommendatio
 ```ts
 type TaskType = "TUTOR_CHAT"|"EXPLANATION"|"EXPLANATION_DEEP"|"LESSON_GENERATION"|"QUIZ_GENERATION"|"QUIZ_VERIFICATION"|"ANSWER_EVALUATION"|"QUICK_TASK"|"EMBEDDING";
 interface AiStatus { state: "READY" | "DEGRADED" | "UNAVAILABLE"; ollamaReachable: boolean; ollamaVersion: string | null;
-  baseUrl: string; isLoopback: boolean; missingModels: { task: TaskType; model: string }[];
+  baseUrl: string; isLoopback: boolean;
+  missingModels: { task: TaskType; model: string; fallbackModel: string | null; fallbackAvailable: boolean }[]; /* P2: fallback info so clients decide like the router */
   loadedModels: string[]; checkedAt: string }
 interface ModelInfo { name: string; digest: string; sizeBytes: number; family: string | null; parameterSize: string | null;
   quantization: string | null; capabilities: string[]; contextLength: number | null; embeddingDim: number | null;
@@ -626,6 +627,7 @@ interface SettingsWarning { code: "REINDEX_REQUIRED" | "NON_LOOPBACK_URL" | "HIG
 | `GET /ai/runtime` / `PUT /ai/runtime` | `RuntimeSettings` | `{ settings, warnings }` |
 | `POST /ai/health-check` | `{ tasks?: TaskType[] }` | `HealthReport` (sequential probes, MODEL_ROUTING §7.3) |
 | `GET /ai/settings` | — | `{ connection, routing, runtime, status }` |
+| `POST /generations/{generationId}/cancel` | — | 202 · 404 `GENERATION_NOT_FOUND` when already finished (implemented in P2 with the gateway; §6.3) |
 | `POST /ai/settings/reset` | `{ confirm: true }` | `{ connection, routing, runtime }` (re-applies seeded defaults) |
 
 ```ts
@@ -636,6 +638,8 @@ interface HealthReport { ollama: { reachable: boolean; version: string | null; l
   overall: "PASS" | "WARN" | "FAIL"; checkedAt: string }
 ```
 No secrets are accepted or returned. `baseUrl` with userinfo (`user:pass@`) is rejected (422).
+
+**Implementation notes (P2):** `ModelInfo.embeddingDim` is `null` for non-embedding models. `ModelRoute` also carries a display `label`, and `HealthReport.tasks[]` also carries `label`. `probe.error` and `ConnectionTestResult.error` are `{ code, detail }` (a subset of ProblemDetail). A 400 from Ollama maps to `AI_ERROR` (no separate `AI_BAD_REQUEST`, see MODEL_ROUTING §7.7).
 
 ---
 

@@ -4,7 +4,7 @@ Version 1.0 · 2026-11-29 · Part of the [architecture set](SYSTEM_ARCHITECTURE.
 
 ## 1. Principles
 1. **Test at the boundary that matters.** Pure logic → unit tests. Persistence/HTTP → integration tests with real PostgreSQL. User journeys → E2E.
-2. **AI is non-deterministic, the system around it isn't.** Default test runs stub Ollama (WireMock) with recorded or hand-written responses, including adversarial ones (hallucinated citations, invalid JSON). Live-model behaviour is measured separately (`live-ai`, §7.4).
+2. **AI is non-deterministic, the system around it isn't.** Default test runs stub Ollama (a JDK `HttpServer` fake, `support/FakeOllama`, chosen in P2 instead of WireMock to avoid a dependency; same role) with recorded or hand-written responses, including adversarial ones (hallucinated citations, invalid JSON). Live-model behaviour is measured separately (`live-ai`, §7.4).
 3. **Every security control has a failing-input test** (§10).
 4. **Acceptance criteria are executable.** Each PRD `AC-*` maps to at least one test (or is marked *manual* in the PRD). The test name includes the AC ID, e.g. `AC_IMP_02_rejectsZipSlip()`.
 5. **No fake data in product code.** Stubs, fixtures, and MSW handlers live only under test directories.

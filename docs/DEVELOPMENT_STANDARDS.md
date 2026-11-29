@@ -77,3 +77,16 @@ Version 1.0 · 2026-11-29 · Task P0-04. Applies to all code in this repository.
 - [ ] UI: tokens only, all states, keyboard + focus, both themes, 1280×720
 - [ ] Docs: README / IMPLEMENTATION_STATUS / STATUS_TRACKER updated
 - [ ] Commit message follows the convention
+
+## API records and nullability (added in Phase 2)
+
+- Jackson writes every record component (nulls included), so the OpenAPI document marks every component of a `com.codementor` record as **required** (`RecordNullabilityConverter`).
+- Annotate components that can be `null` with JSpecify `@org.jspecify.annotations.Nullable`. They become `T | null` in the generated TypeScript.
+- In request bodies (`*Input` records), `@Nullable` components are **optional** instead (the client may omit them).
+- Name response/request schemas after the contract types with `@Schema(name = "...")` (e.g. `AiStatus`, `ModelRoute`), and enumerate string enums with `allowableValues`.
+
+## Live AI tests (added in Phase 2)
+
+- Tests that need a real Ollama are named `*LiveAiIT` and annotated `@EnabledIfSystemProperty(named = "live-ai", matches = "true")`. Run them with `./mvnw verify -Plive-ai`.
+- Regular tests use `support/FakeOllama` (a JDK `HttpServer` speaking the documented Ollama API); it's test-only. Product code always talks to a real Ollama.
+

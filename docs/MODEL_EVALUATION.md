@@ -115,3 +115,22 @@ Not run yet: the ablations without the header in the embedding input, and the HN
 - HYBRID 0.939 / 0.774
 
 Those values minus rounding are the floors the build enforces.
+
+## Run #3 · 2026-11-30 · DS-RET for JS/TS fixtures (P4-34) · Ollama 0.40.11 · bge-m3:latest · Apple M4
+
+**Setup:** same procedure as Run #2. Query sets: `next-blog-queries.yaml` (15: 5 identifier, 7 natural-language, 3 conceptual) and `express-todo-queries.yaml` (12). Defaults: similarity floor 0.40, weights 1.0 / 1.0 / 1.5. Command: `./mvnw verify -Plive-ai -Dit.test=RetrievalLiveAiIT` (reports in `target/retrieval/live-<fixture>.md`).
+
+| Fixture | Mode | recall@5 | recall@10 | MRR |
+|---|---|---|---|---|
+| next-blog | KEYWORD | 0.933 | 0.933 | 0.883 |
+| next-blog | SEMANTIC | 0.933 | 0.933 | 0.933 |
+| next-blog | HYBRID | 0.933 | **0.933** | 0.900 |
+| express-todo | KEYWORD | 1.000 | 1.000 | 0.875 |
+| express-todo | SEMANTIC | 1.000 | 1.000 | 0.958 |
+| express-todo | HYBRID | 1.000 | **1.000** | 0.958 |
+| spring-petshop (re-run) | HYBRID | 0.944 | 0.983 | 0.859 |
+
+- Both JS/TS fixtures are above the 0.80 HYBRID recall@10 target [Measured].
+- **The only miss is next-blog n14, "what does this project do".** Its README never says "project", and its semantic similarity stays below the 0.40 floor, so nothing is returned. This is the same floor trade-off as in Run #2.
+- **spring-petshop's HYBRID MRR** came out at 0.859 against 0.876 in Run #2. Same settings, different run; the cause wasn't investigated (top-10 recall is unchanged).
+- **Stub baselines enforced on every build (bag-of-words vectors), HYBRID r@10 / MRR:** next-blog 0.933 / 0.876, express-todo 1.000 / 0.875.

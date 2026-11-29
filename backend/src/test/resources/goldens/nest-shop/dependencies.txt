@@ -1,0 +1,14 @@
+nest-shop/src/app.module.ts IMPORT EXTERNAL @nestjs/common
+nest-shop/src/app.module.ts IMPORT RESOLVED ./products/products.module -> nest-shop/src/products/products.module.ts
+nest-shop/src/main.ts IMPORT EXTERNAL @nestjs/core
+nest-shop/src/main.ts IMPORT RESOLVED ./app.module -> nest-shop/src/app.module.ts
+nest-shop/src/products/products.controller.ts IMPORT EXTERNAL @nestjs/common
+nest-shop/src/products/products.controller.ts IMPORT RESOLVED ./dto/create-product.dto -> nest-shop/src/products/dto/create-product.dto.ts
+nest-shop/src/products/products.controller.ts IMPORT RESOLVED ./product.entity -> nest-shop/src/products/product.entity.ts
+nest-shop/src/products/products.controller.ts IMPORT RESOLVED ./products.service -> nest-shop/src/products/products.service.ts
+nest-shop/src/products/products.module.ts IMPORT EXTERNAL @nestjs/common
+nest-shop/src/products/products.module.ts IMPORT RESOLVED ./products.controller -> nest-shop/src/products/products.controller.ts
+nest-shop/src/products/products.module.ts IMPORT RESOLVED ./products.service -> nest-shop/src/products/products.service.ts
+nest-shop/src/products/products.service.ts IMPORT EXTERNAL @nestjs/common
+nest-shop/src/products/products.service.ts IMPORT RESOLVED ./dto/create-product.dto -> nest-shop/src/products/dto/create-product.dto.ts
+nest-shop/src/products/products.service.ts IMPORT RESOLVED ./product.entity -> nest-shop/src/products/product.entity.ts

@@ -1,0 +1,4 @@
+GET / -> next-blog/src/app/page#HomePage
+GET /api/posts -> next-blog/src/app/api/posts/route#GET
+GET /blog/:slug -> next-blog/src/app/blog/[slug]/page#PostPage
+POST /api/posts -> next-blog/src/app/api/posts/route#POST

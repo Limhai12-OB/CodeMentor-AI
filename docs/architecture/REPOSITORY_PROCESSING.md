@@ -168,6 +168,27 @@ Grammars: `tree-sitter-javascript` (includes JSX), `tree-sitter-typescript` (`ty
 - **NestJS:** `@Controller('x')`, `@Get(':id')` etc. → routes. `@Injectable()` → service role. Constructor parameter types → `INJECTS`.
 - **React:** components, hooks, context providers (`createContext`), props types.
 
+**Implemented (Phase 4d, analyzer `jsts-1`), differences from the plan above:**
+- **Typed tree walk instead of `.scm` queries.** Facts need nesting and enclosing scopes: which function a call is in, which class owns a decorator, which handler a route registration names. Queries can't express those without post-processing, so `JsTsAnalyzer` walks the syntax tree that `TreeSitterParser` copies out of the native tree. Construct coverage is tested per language (`JsTsAnalyzerTest`).
+- **Import bindings and exports travel in `fileFacts`:**
+  - `binding:<local>` = `<specifier>|<imported>`;
+  - `export:<name>`, `reexport:<name>`, `reexportall:<n>`;
+  - `directive`, `next:route`, `entry:server`, `entry:nest`.
+
+  `JsResolver` turns these into EXACT edges.
+- **Express:**
+  - App and router instances come from `express()`, `express.Router()`, `Router()` or `http(s).createServer()`, including inside functions such as `createApp()`.
+  - A `.listen()` call whose first argument is a number or names a port marks a server start.
+  - A handler that isn't a function in the same file (an imported function, `controller.list`) is recorded by name and resolved through imports.
+  - `app.use('/api/x', router)` with another module's router **composes the mount prefix** onto that module's routes (one level), and the mount itself isn't listed as a route.
+- **Next.js:** file-system routes count only when Next.js is detected as a dependency.
+- **NestJS:** `@Module({ imports: [...] })` arrays aren't turned into relations yet. The module graph still gets the edge from the import.
+- **Not extracted:**
+  - functions nested inside other functions (their calls count for the enclosing function);
+  - object-literal methods;
+  - `router.route('/x').get(h)` chains;
+  - computed property names.
+
 ### 4.4 Non-parsed files
 Markdown (headings → sections for chunking), JSON/YAML/properties (top-level keys only for technology/config facts), SQL, HTML, CSS, Dockerfile, shell. These are classified and chunked by structure or windows, but no symbols are extracted.
 

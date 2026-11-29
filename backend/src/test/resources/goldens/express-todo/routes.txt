@@ -1,0 +1,5 @@
+DELETE /api/todos/:id -> express-todo/src/controllers/todoController#removeTodo
+GET /api/todos -> express-todo/src/controllers/todoController#listTodos
+GET /health -> express-todo/src/app#health
+PATCH /api/todos/:id/done -> express-todo/src/controllers/todoController#completeTodo
+POST /api/todos -> express-todo/src/controllers/todoController#createTodo

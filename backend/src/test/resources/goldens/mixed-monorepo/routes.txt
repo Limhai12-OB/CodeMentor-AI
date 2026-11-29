@@ -1,0 +1,1 @@
+GET /api/greetings -> com.mono.greeting.GreetingController#greet(String)

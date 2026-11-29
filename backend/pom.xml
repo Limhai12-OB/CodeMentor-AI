@@ -97,6 +97,29 @@
       <artifactId>javaparser-core</artifactId>
       <version>3.28.2</version>
     </dependency>
+    <!-- JS/TS/TSX parsing via Tree-sitter JNI (G4a GO, docs/spikes/TREE_SITTER_SPIKE.md). Parse only.
+         Exact versions pinned; jar SHA-256 recorded in SECURITY_ARCHITECTURE.md §16. Re-run the spike
+         harness (spikes/tree-sitter) before upgrading. -->
+    <dependency>
+      <groupId>io.github.bonede</groupId>
+      <artifactId>tree-sitter</artifactId>
+      <version>0.26.6</version>
+    </dependency>
+    <dependency>
+      <groupId>io.github.bonede</groupId>
+      <artifactId>tree-sitter-javascript</artifactId>
+      <version>0.25.0</version>
+    </dependency>
+    <dependency>
+      <groupId>io.github.bonede</groupId>
+      <artifactId>tree-sitter-typescript</artifactId>
+      <version>0.23.2</version>
+    </dependency>
+    <dependency>
+      <groupId>io.github.bonede</groupId>
+      <artifactId>tree-sitter-tsx</artifactId>
+      <version>0.23.2</version>
+    </dependency>
     <dependency>
       <!-- ZIP reading with unix mode bits (symlink detection) for SafeZipExtractor (SEC §3) -->
       <groupId>org.apache.commons</groupId>

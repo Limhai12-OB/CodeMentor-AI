@@ -14,7 +14,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P1 | Application foundation | 22 | 22 | ✅ Done | G1 | ✅ 2026-11-29 (owner asked to implement the next milestone) |
 | P2 | Ollama integration | 16 | 16 | ✅ Implemented, awaiting review | G2a, G2 | Pending (owner proceeded to P3 without a recorded G2 decision) |
 | P3 | Project import | 18 | 18 | ✅ Done | G3 | ✅ 2026-11-29 (owner: "approved, proceed to Phase 4") |
-| P4 | Repository intelligence | 34 | 28 | ⏸ Waiting for G4a (4a–4c + spike done) | G4a, G4 | — |
+| P4 | Repository intelligence | 34 | 34 | ✅ Implemented, awaiting G4 review (P4-33 not needed) | G4a, G4 | G4a ✅ 2026-11-29: GO (Tree-sitter, with the spike's 5 conditions); P4-33 fallback dropped |
 | P5 | Learning path | 14 | 0 | ⬜ Not started | G5 | — |
 | P6 | Code Deep Dive | 18 | 0 | ⬜ Not started | G6 (v0.1.0-alpha) | — |
 | P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
@@ -22,7 +22,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 90 / 183 tasks done.
+**Overall:** 96 / 183 tasks done (P4-33 dropped as not needed).
 
 ## 2. Pending owner decisions
 
@@ -153,13 +153,13 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P4-25 | Overview UI (S3): facts panels, React Flow module graph + layers toggle, analysis sta… | L | ✅ | 2026-11-29 | phase-4c commit | Overview page /projects/{id}: header + actions, technologies with evidence popovers → Files range, languages, React Flow module graph (@xyflow/react 13, dynamic) + accessible Layers view, module files drawer (AC-OV-02), where to start, structure, analysis status (re-index/re-analyze), complexity. 7 component tests + e2e at 3 viewports (axe) + live e2e. Learning/AI summary panels deferred to P5/P6 (no placeholders) |
 | P4-26 | Performance benchmark NFR-001 on generated Java fixtures → `docs/PERFORMANCE.md` | S | ✅ | 2026-11-29 | phase-4c commit | ImportPerformanceIT (-Pperf) on generated 1 000/2 000-file Spring projects: import 2.8 s, 2 000-file analysis 2.2 s, tree/content p95 ≤ 8 ms, keyword p95 ≤ 34 ms → docs/PERFORMANCE.md (caveats: small generated files) |
 | P4-27 | Project status integration: header stepper, PARTIAL state, resume indexing action | S | ✅ | 2026-11-29 | phase-4c commit | Overview stage stepper for running jobs (E2/E3), PARTIAL/E16 warning + Resume indexing; import progress shows 4 stages and keeps the project when stopped during Analyze/Index |
-| P4-28 | Tree-sitter spike (macOS arm64 native + linux/arm64 + linux/amd64 containers, through… | M | ✅ | 2026-11-29 | spike commit | Spike done: GO recommended with 5 conditions (pre-extracted natives + -Dtree-sitter-lib, single adapter, progress-callback timeouts + close trees, glibc image, pinned/audited natives). macOS arm64 / linux arm64 / linux amd64 all pass; 222–278 files/s per thread; 10k soak flat. Report docs/spikes/TREE_SITTER_SPIKE.md. **Awaiting owner decision G4a** |
-| P4-29 | JS/TS analyzer core (queries): modules, ESM/CJS imports/exports, classes, functions,… | L | ⬜ | | | |
-| P4-30 | JS/TS framework extractors: Express, Next.js App/Pages routes, NestJS, hooks/JSX | M | ⬜ | | | |
-| P4-31 | JS/TS import resolution (relative, index, tsconfig paths/extends, workspaces) + call… | L | ⬜ | | | |
-| P4-32 | Fixtures `express-todo`, `next-blog`, `nest-shop`, `mixed-monorepo` + goldens | M | ⬜ | | | |
-| P4-33 | Conditional (only if G4a = fallback): TS compiler-API extractor worker behind `Langua`… | L | ⬜ | | | |
-| P4-34 | Retrieval evaluation for JS/TS fixtures + chunker coverage for TS/TSX | S | ⬜ | | | |
+| P4-28 | Tree-sitter spike (macOS arm64 native + linux/arm64 + linux/amd64 containers, through… | M | ✅ | 2026-11-29 | spike commit | Spike done: GO recommended with 5 conditions (pre-extracted natives + -Dtree-sitter-lib, single adapter, progress-callback timeouts + close trees, glibc image, pinned/audited natives). macOS arm64 / linux arm64 / linux amd64 all pass; 222–278 files/s per thread; 10k soak flat. Report docs/spikes/TREE_SITTER_SPIKE.md. **G4a = GO (owner, 2026-11-29)** |
+| P4-29 | JS/TS analyzer core (queries): modules, ESM/CJS imports/exports, classes, functions,… | L | ✅ | 2026-11-30 | phase-4d commit | JsTsAnalyzer (jsts-1) on Tree-sitter via one adapter (TreeSitterParser: deadline callback, tree copied then closed): modules, ESM/CJS imports + exports, classes, functions, components, hooks, TS types, JSX, calls, complexity. JsTsAnalyzerTest (JS, TS, TSX) |
+| P4-30 | JS/TS framework extractors: Express, Next.js App/Pages routes, NestJS, hooks/JSX | M | ✅ | 2026-11-30 | phase-4d commit | Express (instances incl. inside functions, port-style listen, imported/dotted handlers, mount prefixes), Next.js App/Pages file routes (only with Next.js detected), NestJS decorators + constructor INJECTS, React components/hooks |
+| P4-31 | JS/TS import resolution (relative, index, tsconfig paths/extends, workspaces) + call… | L | ✅ | 2026-11-30 | phase-4d commit | JsResolver: relative (ext order, index, .js→.ts), tsconfig/jsconfig paths + baseUrl + extends (JSON with comments), npm/pnpm workspaces, externals with package; call rules EXACT/NAME_MATCH/UNRESOLVED; re-export chains. JsResolverTest incl. AC-INT-03 |
+| P4-32 | Fixtures `express-todo`, `next-blog`, `nest-shop`, `mixed-monorepo` + goldens | M | ✅ | 2026-11-30 | phase-4d commit | Fixtures express-todo, next-blog, nest-shop, mixed-monorepo + reviewed goldens (AnalysisGoldenIT ×5, determinism + cache); JS module graph from imports; spring-petshop goldens unchanged |
+| P4-33 | Conditional (only if G4a = fallback): TS compiler-API extractor worker behind `Langua`… | L | ➖ | 2026-11-29 | — | Not needed: G4a = GO (Tree-sitter). Conditional task dropped by the owner's decision |
+| P4-34 | Retrieval evaluation for JS/TS fixtures + chunker coverage for TS/TSX | S | ✅ | 2026-11-30 | phase-4d commit | Chunker: FUNCTION/COMPONENT/TYPE + MODULE_CODE for JS/TS; query sets next-blog (15) + express-todo (12): stub baselines enforced; live bge-m3 HYBRID recall@10 0.933 / 1.000 |
 
 ### Phase 5 — Learning path
 

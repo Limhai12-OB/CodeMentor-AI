@@ -1,0 +1,14 @@
+{
+  // Path aliases used across the app (AC-INT-03)
+  "compilerOptions": {
+    "target": "ES2022",
+    "strict": true,
+    "jsx": "preserve",
+    "paths": {
+      "@/lib/*": ["./src/lib/*"],
+      "@/components/*": ["./src/components/*"],
+      "@/hooks/*": ["./src/hooks/*"],
+    },
+  },
+  "include": ["src"],
+}

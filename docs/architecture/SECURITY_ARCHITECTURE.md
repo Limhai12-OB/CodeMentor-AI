@@ -231,3 +231,25 @@ Detailed in TESTING_STRATEGY §10: adversarial ZIP fixtures, PathGuard fuzzing, 
 - `server.tomcat.max-swallow-size: 256MB`: Tomcat reads and discards the rest of an over-limit upload, so the client receives the 413 Problem instead of a reset connection. Acceptable because the server listens on loopback only.
 - Test-only: the GitHub API base and download hosts are configurable so integration tests can use a loopback fake. Plain `http` downloads are accepted only for `127.0.0.1`/`localhost`.
 - Not yet implemented: `Idempotency-Key` on `POST /imports/github`; following GitHub's API redirects for renamed repositories (they surface as `GITHUB_UNAVAILABLE`); `Retry-After` response header on 429 (the value is in the Problem body as `retryAfterSeconds`).
+
+## 17. Native parser libraries (Tree-sitter, Phase 4d, 2026-11-30)
+
+JS/TS/TSX parsing runs Tree-sitter in-process through JNI (G4a = GO, `docs/spikes/TREE_SITTER_SPIKE.md`). Native code runs inside the backend JVM, so the following rules apply:
+
+| Rule | Implementation |
+|---|---|
+| Parse only | `JsTsAnalyzer` builds facts from the syntax tree. Nothing from a repository is evaluated, required or executed (`NoCodeExecutionTest` still scans for process/script execution). |
+| One adapter | Only `codeintel/internal/TreeSitterParser` touches the binding. It copies the native tree into immutable Java nodes and closes the native tree before returning, so native memory never outlives a call. The `TSReader` is always non-null (a null reader crashes the JVM, as reproduced in the spike). |
+| Enforced timeouts | Thread interruption can't stop native code. The parser passes a progress callback with a deadline 0.5 s below the 5 s analyzer guard, so an oversized or pathological file aborts natively (verified in the spike: a 3.7 MB parse aborted after 20 ms). |
+| Natives don't load from `/tmp` in the image | The Docker build extracts the libraries for its architecture to `/app/native/lib`, and the JVM gets `-Dtree-sitter-lib=/app/native`. This works with a read-only or `noexec` `/tmp`. Locally, the binding extracts to the temp directory. |
+| glibc base image | The Linux natives are built for glibc. The runtime image stays `eclipse-temurin:21-jre` (Ubuntu). |
+| Pinned and checksummed | Exact versions are in `pom.xml`. Maven verifies repository checksums on download. The SHA-256 values below are reviewed whenever a version changes, and the spike harness (`spikes/tree-sitter`) is re-run before upgrading. |
+
+| Artifact | SHA-256 (jar) |
+|---|---|
+| `io.github.bonede:tree-sitter:0.26.6` | `81b113176c47c6adef9f6e3f7b8ca9f8141c4a8627f69d4423fc2e130a8ba74e` |
+| `io.github.bonede:tree-sitter-javascript:0.25.0` | `4d84c67e663964c4eca971cd66ca7d2024c14f65b434ea6e5e6824f922e592cf` |
+| `io.github.bonede:tree-sitter-typescript:0.23.2` | `5c3d1716441fbda55293b8632f9e691733bd3035a582da3936599d2309183bf0` |
+| `io.github.bonede:tree-sitter-tsx:0.23.2` | `a5eb98db7157e2693385f9e5af8b668a91112122d8c5a879b616206a841824d4` |
+
+Residual risk: the binaries come from one community maintainer, and a native fault would end the backend process. These artifacts are part of the P10-01 dependency audit.

@@ -25,7 +25,13 @@ class ChunkerTest {
 
   /** Symbols as the analysis would persist them, from the real Java analyzer. */
   static List<SymbolFact> symbols(String path, String code) {
-    var analysis = new JavaAnalyzer().analyze(new SourceFile(path, "java", code));
+    var analysis =
+        path.endsWith(".java")
+            ? new JavaAnalyzer().analyze(new SourceFile(path, "java", code))
+            : new com.codementor.codeintel.internal.JsTsAnalyzer()
+                .analyze(
+                    new SourceFile(
+                        path, path.matches(".*\\.tsx?$") ? "typescript" : "javascript", code));
     Map<Integer, UUID> ids = new HashMap<>();
     for (SymbolDecl d : analysis.symbols()) ids.put(d.localId(), UUID.randomUUID());
     List<SymbolFact> out = new ArrayList<>();
@@ -214,6 +220,62 @@ class ChunkerTest {
     List<Draft> chunks =
         Chunker.chunk(new FileInput("T.java", "java", code, "PARSED", syms), Map.of(type, many));
     assertThat(chunks.getFirst().related()).hasSize(10).isEqualTo(many.subList(0, 10));
+  }
+
+  @Test
+  void jsAndTsxFilesChunkByFunctionComponentTypeAndModuleCode() {
+    String tsx =
+        """
+        "use client";
+        import { useState } from "react";
+        import { Card } from "@/components/Card";
+
+        export interface Props { posts: string[] }
+
+        /** Lists posts. */
+        export function PostList({ posts }: Props) {
+          const [open, setOpen] = useState(false);
+          return <ul>{posts.map((p) => <Card key={p} title={p} />)}</ul>;
+        }
+
+        export const metadata = { title: "Posts" };
+        """;
+    List<Draft> chunks =
+        Chunker.chunk(
+            new FileInput(
+                "blog/src/components/PostList.tsx",
+                "typescript",
+                tsx,
+                "PARSED",
+                symbols("blog/src/components/PostList.tsx", tsx)),
+            Map.of());
+    assertThat(chunks)
+        .extracting(ChunkerTest::describe)
+        .containsExactly("TYPE 5-5", "COMPONENT 7-11", "MODULE_CODE 1-3", "MODULE_CODE 13-13");
+    Draft component = chunks.get(1);
+    assertThat(component.content()).startsWith("/** Lists posts. */");
+    assertThat(component.header())
+        .startsWith("File: blog/src/components/PostList.tsx · component PostList(");
+    assertThat(component.roles()).containsExactly("REACT_COMPONENT");
+    assertThat(component.searchA()).contains("postlist", "post", "list");
+
+    String js =
+        """
+        const express = require("express");
+        const app = express();
+
+        function health(req, res) { res.send("ok"); }
+
+        app.get("/health", health);
+        app.listen(3000);
+        """;
+    assertThat(
+            Chunker.chunk(
+                new FileInput(
+                    "api/server.js", "javascript", js, "PARSED", symbols("api/server.js", js)),
+                Map.of()))
+        .extracting(ChunkerTest::describe)
+        .containsExactly("FUNCTION 4-4", "MODULE_CODE 1-2", "MODULE_CODE 6-7");
   }
 
   @Test

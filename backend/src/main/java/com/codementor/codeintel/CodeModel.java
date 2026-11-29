@@ -56,13 +56,28 @@ public final class CodeModel {
       int line,
       Map<String, String> hints) {}
 
-  /** A framework route found syntactically. {@code path} is {@code <dynamic>} if not literal. */
+  /**
+   * A framework route found syntactically. {@code path} is {@code <dynamic>} if not literal. {@code
+   * handlerName} is the handler as written when it isn't a symbol of this file (an imported
+   * function, {@code controller.list}, a mounted router); the resolver resolves it.
+   */
   public record RouteDecl(
       String framework,
       @Nullable String httpMethod,
       String path,
       @Nullable Integer handlerLocalId,
-      int line) {}
+      int line,
+      @Nullable String handlerName) {
+
+    public RouteDecl(
+        String framework,
+        @Nullable String httpMethod,
+        String path,
+        @Nullable Integer handlerLocalId,
+        int line) {
+      this(framework, httpMethod, path, handlerLocalId, line, null);
+    }
+  }
 
   public record Diagnostic(String severity, String code, String message, @Nullable Integer line) {}
 

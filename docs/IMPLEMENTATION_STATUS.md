@@ -38,7 +38,12 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 - **Search screen:** Files and Search tabs on every project; hybrid/keyword/semantic modes, filters (language, path, role, symbol kind) kept in the URL, highlighted snippets, keyboard navigation, a preview with the matched lines, and "Open in Files" at the range. Banners say when semantic search is still building, unavailable, or needs "Resume indexing".
 - **Overview screen (4c):** each project opens on its Overview: technologies with clickable evidence lines, languages, an interactive module graph (or a Layers list), entry points, routes and key components, folder structure, analysis/index status with Re-index and Re-analyze, and size/complexity indicators. A stage stepper shows running jobs; an import stopped during analysis keeps the project.
 - **Measured performance:** a generated 1 000-file project imports and analyzes in 2.8 s (target 2 min); see `docs/PERFORMANCE.md` for caveats.
-- **Not yet:** JavaScript/TypeScript analysis (4d). The Tree-sitter spike passed on all target platforms (`docs/spikes/TREE_SITTER_SPIKE.md`); building it waits for the owner's G4a decision.
+- **JavaScript / TypeScript (4d, Tree-sitter):**
+  - Extracted: modules, ESM and CommonJS imports/exports, classes, functions, React components and hooks, TS types, JSX usage, and calls.
+  - Routes: Express (with router mount prefixes), Next.js App and Pages, and NestJS decorator routes with injection.
+  - Imports resolve through relative paths, tsconfig/jsconfig aliases and npm/pnpm workspaces.
+  - Covered by four fixture projects with reviewed golden files.
+  - Search quality, live bge-m3 hybrid recall@10: next-blog 0.933, express-todo 1.000.
 
 ## Working since Phase 2: local AI
 
@@ -133,6 +138,7 @@ Requires Ollama on the host (`ollama serve`) with the default models: `qwen3:4b`
   - Background embedding pauses while an interactive generation runs or waits (P4-18).
   - The Privacy page has no "clear caches" or per-project sizes yet (nothing to clear before P3/P4).
 - **Phase 4:**
+  - JS/TS analysis is syntactic: no type inference. Calls on untyped receivers stay unresolved. Functions nested inside functions and object-literal methods aren't separate symbols. Nest `@Module` import arrays aren't relations yet.
   - Embedding runs as its own background job after the import; the pipeline runs one job at a time, so a long embedding run queues the next import behind it.
   - Similarity floor (0.40) and fusion weights were checked on one small fixture (25 chunks); re-check on a larger project in M5.
   - `POST /analysis` has no Idempotency-Key yet (a duplicate gets 409 while the first runs).

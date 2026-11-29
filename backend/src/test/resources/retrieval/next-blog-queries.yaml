@@ -1,0 +1,18 @@
+# Retrieval query set for the next-blog fixture (P4-34). Paths are relative to the fixture root.
+fixture: next-blog
+queries:
+  - {id: n01, type: IDENTIFIER, query: "getPosts", relevant: [src/lib/db.ts]}
+  - {id: n02, type: IDENTIFIER, query: "PostCard", relevant: [src/components/PostCard.tsx]}
+  - {id: n03, type: IDENTIFIER, query: "useLikes", relevant: [src/hooks/useLikes.ts]}
+  - {id: n04, type: IDENTIFIER, query: "formatDate", relevant: [src/lib/format.ts]}
+  - {id: n05, type: IDENTIFIER, query: "LikeButton", relevant: [src/components/LikeButton.tsx]}
+  - {id: n06, type: NATURAL, query: "create a new post through the API", relevant: [src/app/api/posts/route.ts, src/lib/db.ts]}
+  - {id: n07, type: NATURAL, query: "show a single blog post by slug", relevant: ["src/app/blog/[slug]/page.tsx", src/lib/db.ts]}
+  - {id: n08, type: NATURAL, query: "list all posts on the home page", relevant: [src/app/page.tsx]}
+  - {id: n09, type: NATURAL, query: "count likes in local storage", relevant: [src/hooks/useLikes.ts]}
+  - {id: n10, type: NATURAL, query: "format publication date for display", relevant: [src/lib/format.ts]}
+  - {id: n11, type: NATURAL, query: "html layout wrapping every page", relevant: [src/app/layout.tsx]}
+  - {id: n12, type: NATURAL, query: "link to a post from the card", relevant: [src/components/PostCard.tsx]}
+  - {id: n13, type: CONCEPTUAL, query: "which import aliases does the project use", relevant: [tsconfig.json]}
+  - {id: n14, type: CONCEPTUAL, query: "what does this project do", relevant: [README.md]}
+  - {id: n15, type: CONCEPTUAL, query: "how are posts stored", relevant: [src/lib/db.ts]}

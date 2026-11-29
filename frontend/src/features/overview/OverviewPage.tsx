@@ -625,15 +625,9 @@ function WhereToStart({ projectId, overview }: { projectId: string; overview: Ov
                   })}
                   className="text-primary underline underline-offset-2"
                 >
-                  {e.symbol ? e.symbol.qualifiedName.split(".").pop() : e.path.split("/").pop()}
+                  {entryName(e)}
                 </Link>{" "}
-                <span className="text-xs text-foreground-secondary">
-                  {e.kind === "SPRING_BOOT_APP"
-                    ? "Spring Boot app"
-                    : e.kind === "MAIN_METHOD"
-                      ? "main method"
-                      : e.kind.toLowerCase()}
-                </span>
+                <span className="text-xs text-foreground-secondary">{entryKind(e)}</span>
               </li>
             ))}
           </ul>
@@ -707,6 +701,37 @@ function WhereToStart({ projectId, overview }: { projectId: string; overview: Ov
       </div>
     </div>
   );
+}
+
+type EntryPoint = OverviewView["entryPoints"][number];
+
+/** What to call an entry point: its symbol, an npm script, or the file. */
+export function entryName(e: EntryPoint): string {
+  if (e.kind === "PACKAGE_JSON_SCRIPT" && typeof e.detail.name === "string")
+    return `npm run ${e.detail.name}`;
+  if (e.symbol)
+    return e.symbol.kind === "METHOD"
+      ? `${e.symbol.qualifiedName.split(/[.#]/).slice(-2, -1)[0]}.${e.symbol.name}`
+      : e.symbol.name;
+  return e.path.split("/").pop() ?? e.path;
+}
+
+const ENTRY_KIND: Record<string, string> = {
+  SPRING_BOOT_APP: "Spring Boot app",
+  MAIN_METHOD: "main method",
+  NEXT_ROUTE: "Next.js route",
+  SERVER_BOOTSTRAP: "starts the server",
+  NEST_BOOTSTRAP: "NestJS bootstrap",
+  PACKAGE_JSON_MAIN: "package main",
+  PACKAGE_JSON_BIN: "command-line tool",
+  PACKAGE_JSON_SCRIPT: "npm script",
+};
+
+export function entryKind(e: EntryPoint): string {
+  const label = ENTRY_KIND[e.kind] ?? e.kind.toLowerCase().replaceAll("_", " ");
+  return e.kind === "NEXT_ROUTE" && typeof e.detail.route === "string"
+    ? `${label} ${e.detail.route}`
+    : label;
 }
 
 function Structure({ overview }: { overview: OverviewView }) {

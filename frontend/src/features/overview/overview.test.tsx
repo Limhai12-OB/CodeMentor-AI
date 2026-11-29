@@ -280,6 +280,32 @@ describe("graph layout", () => {
   });
 });
 
+describe("entry point labels", () => {
+  const base = { fileId: "f", path: "app/src/server.js", symbol: null, detail: {} };
+  it("names JS, npm and Java entry points readably", async () => {
+    const { entryKind, entryName } = await import("./OverviewPage");
+    expect(entryName({ ...base, kind: "SERVER_BOOTSTRAP" })).toBe("server.js");
+    expect(entryKind({ ...base, kind: "SERVER_BOOTSTRAP" })).toBe("starts the server");
+    expect(
+      entryName({
+        ...base,
+        kind: "PACKAGE_JSON_SCRIPT",
+        detail: { name: "dev", command: "next dev" },
+      }),
+    ).toBe("npm run dev");
+    expect(entryKind({ ...base, kind: "NEXT_ROUTE", detail: { route: "/blog/:slug" } })).toBe(
+      "Next.js route /blog/:slug",
+    );
+    const main = {
+      ...symbol("main", "x"),
+      kind: "METHOD",
+      qualifiedName: "com.acme.App#main(String[])",
+    };
+    expect(entryName({ ...base, kind: "MAIN_METHOD", symbol: main })).toBe("App.main");
+    expect(entryKind({ ...base, kind: "SOMETHING_NEW" })).toBe("something new");
+  });
+});
+
 describe("Overview page", () => {
   it("shows the facts panels with evidence links, languages, entry points and structure", async () => {
     handlers();

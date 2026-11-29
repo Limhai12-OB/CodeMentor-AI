@@ -1,0 +1,3 @@
+GET /products -> nest-shop/src/products/products.controller#ProductsController.findAll
+GET /products/:id -> nest-shop/src/products/products.controller#ProductsController.findOne
+POST /products -> nest-shop/src/products/products.controller#ProductsController.create

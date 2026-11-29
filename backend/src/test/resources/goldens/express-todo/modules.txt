@@ -1,0 +1,11 @@
+edge express-todo/src -> express-todo/src/middleware x1
+edge express-todo/src -> express-todo/src/routes x1
+edge express-todo/src/controllers -> express-todo/src/store x1
+edge express-todo/src/controllers -> express-todo/src/utils x1
+edge express-todo/src/routes -> express-todo/src/controllers x2
+node express-todo/src (src) CONTROLLER files=2 in=0 out=2
+node express-todo/src/controllers (controllers) CONTROLLER files=1 in=1 out=2
+node express-todo/src/middleware (middleware) OTHER files=1 in=1 out=0
+node express-todo/src/routes (routes) CONTROLLER files=1 in=1 out=1
+node express-todo/src/store (store) OTHER files=1 in=1 out=0
+node express-todo/src/utils (utils) LIB files=1 in=1 out=0

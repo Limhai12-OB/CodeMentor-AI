@@ -1,0 +1,16 @@
+CLASS com.mono.Application @6-11 [SPRING_BOOT_APP]
+CLASS com.mono.greeting.GreetingController @7-19 [REST_CONTROLLER]
+CLASS com.mono.greeting.GreetingService @6-11 [SPRING_SERVICE]
+COMPONENT mixed-monorepo/frontend/src/App#App @5-13 [REACT_COMPONENT]
+COMPONENT mixed-monorepo/packages/ui/src/Button#Button @3-9 [REACT_COMPONENT]
+CONSTRUCTOR com.mono.greeting.GreetingController#GreetingController(GreetingService) @11-13
+FIELD com.mono.greeting.GreetingController#greetings @9-9
+FUNCTION mixed-monorepo/frontend/src/api/client#fetchGreeting @2-5
+METHOD com.mono.Application#main(String[]) @8-10 [MAIN_METHOD]
+METHOD com.mono.greeting.GreetingController#greet(String) @15-18 [REQUEST_HANDLER]
+METHOD com.mono.greeting.GreetingService#greet(String) @8-10
+MODULE mixed-monorepo/frontend/src/App @1-14 synthetic
+MODULE mixed-monorepo/frontend/src/api/client @1-6 synthetic
+MODULE mixed-monorepo/frontend/src/main @1-5 synthetic
+MODULE mixed-monorepo/packages/ui/src/Button @1-10 synthetic
+MODULE mixed-monorepo/packages/ui/src/index @1-2 synthetic

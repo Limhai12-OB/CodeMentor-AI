@@ -1,0 +1,3 @@
+NEST_BOOTSTRAP nest-shop/src/main.ts null
+PACKAGE_JSON_SCRIPT nest-shop/package.json null
+SERVER_BOOTSTRAP nest-shop/src/main.ts null

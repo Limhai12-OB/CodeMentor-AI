@@ -1,0 +1,26 @@
+COMPONENT next-blog/src/app/blog/[slug]/page#PostPage @6-18 [REACT_COMPONENT,NEXT_PAGE]
+COMPONENT next-blog/src/app/layout#RootLayout @5-11 [REACT_COMPONENT,NEXT_LAYOUT]
+COMPONENT next-blog/src/app/page#HomePage @4-14 [REACT_COMPONENT,NEXT_PAGE]
+COMPONENT next-blog/src/components/LikeButton#LikeButton @5-12 [REACT_COMPONENT]
+COMPONENT next-blog/src/components/PostCard#PostCard @5-14 [REACT_COMPONENT]
+FUNCTION next-blog/src/app/api/posts/route#GET @3-5 [NEXT_ROUTE_HANDLER]
+FUNCTION next-blog/src/app/api/posts/route#POST @7-13 [NEXT_ROUTE_HANDLER]
+FUNCTION next-blog/src/hooks/useLikes#useLikes @4-18 [HOOK]
+FUNCTION next-blog/src/lib/db#createPost @22-26
+FUNCTION next-blog/src/lib/db#getPost @18-20
+FUNCTION next-blog/src/lib/db#getPosts @14-16
+FUNCTION next-blog/src/lib/format#formatDate @2-5
+INTERFACE next-blog/src/lib/db#Post @1-6
+MODULE next-blog/next.config @1-5 synthetic
+MODULE next-blog/src/app/api/posts/route @1-14 synthetic
+MODULE next-blog/src/app/blog/[slug]/page @1-19 synthetic
+MODULE next-blog/src/app/layout @1-12 synthetic
+MODULE next-blog/src/app/page @1-15 synthetic
+MODULE next-blog/src/components/LikeButton @1-13 synthetic
+MODULE next-blog/src/components/PostCard @1-15 synthetic
+MODULE next-blog/src/hooks/useLikes @1-19 synthetic
+MODULE next-blog/src/lib/db @1-27 synthetic
+MODULE next-blog/src/lib/format @1-6 synthetic
+VARIABLE next-blog/next.config#nextConfig @2-2
+VARIABLE next-blog/src/app/layout#metadata @3-3
+VARIABLE next-blog/src/lib/db#posts @8-11

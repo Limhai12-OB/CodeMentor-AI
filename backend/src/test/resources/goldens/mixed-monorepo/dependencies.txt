@@ -1,0 +1,13 @@
+mixed-monorepo/backend/src/main/java/com/mono/Application.java IMPORT EXTERNAL org.springframework.boot.SpringApplication
+mixed-monorepo/backend/src/main/java/com/mono/Application.java IMPORT EXTERNAL org.springframework.boot.autoconfigure.SpringBootApplication
+mixed-monorepo/backend/src/main/java/com/mono/greeting/GreetingController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.GetMapping
+mixed-monorepo/backend/src/main/java/com/mono/greeting/GreetingController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.RequestParam
+mixed-monorepo/backend/src/main/java/com/mono/greeting/GreetingController.java IMPORT EXTERNAL org.springframework.web.bind.annotation.RestController
+mixed-monorepo/backend/src/main/java/com/mono/greeting/GreetingService.java IMPORT EXTERNAL org.springframework.stereotype.Service
+mixed-monorepo/frontend/src/App.tsx IMPORT EXTERNAL react
+mixed-monorepo/frontend/src/App.tsx IMPORT RESOLVED @mono/ui -> mixed-monorepo/packages/ui/src/index.ts
+mixed-monorepo/frontend/src/App.tsx IMPORT RESOLVED api/client -> mixed-monorepo/frontend/src/api/client.ts
+mixed-monorepo/frontend/src/main.tsx IMPORT EXTERNAL react-dom/client
+mixed-monorepo/frontend/src/main.tsx IMPORT RESOLVED ./App -> mixed-monorepo/frontend/src/App.tsx
+mixed-monorepo/packages/ui/src/Button.tsx IMPORT EXTERNAL react
+mixed-monorepo/packages/ui/src/index.ts REEXPORT RESOLVED ./Button -> mixed-monorepo/packages/ui/src/Button.tsx

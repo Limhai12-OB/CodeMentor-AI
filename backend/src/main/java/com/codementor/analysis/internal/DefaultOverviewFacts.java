@@ -369,7 +369,9 @@ class DefaultOverviewFacts implements OverviewFacts {
                  FROM symbol_relation r JOIN symbol s ON s.id = r.to_symbol_id JOIN project_file sf ON sf.id = s.file_id
                  JOIN symbol u ON u.id = r.from_symbol_id
                  WHERE r.project_id = :p AND r.confidence IN ('EXACT', 'NAME_MATCH') AND r.kind <> 'ANNOTATED_WITH'
-                   AND s.kind IN ('CLASS', 'INTERFACE', 'ENUM', 'RECORD') AND u.file_id <> s.file_id AND sf.role = 'SOURCE'
+                   AND s.kind IN ('CLASS', 'INTERFACE', 'ENUM', 'RECORD', 'TYPE_ALIAS', 'COMPONENT', 'FUNCTION')
+                   AND (s.parent_id IS NULL OR EXISTS (SELECT 1 FROM symbol m WHERE m.id = s.parent_id AND m.kind = 'MODULE'))
+                   AND u.file_id <> s.file_id AND sf.role = 'SOURCE'
                  GROUP BY s.id, s.kind, s.name, s.qualified_name, s.signature, s.file_id, sf.path, s.start_line, s.end_line,
                           s.roles, s.synthetic
                  ORDER BY value DESC, s.qualified_name LIMIT :n

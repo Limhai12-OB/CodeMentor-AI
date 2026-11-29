@@ -1,0 +1,26 @@
+CLASS nest-shop/src/app.module#AppModule @5-5 [NEST_MODULE]
+CLASS nest-shop/src/products/dto/create-product.dto#CreateProductDto @1-4
+CLASS nest-shop/src/products/products.controller#ProductsController @7-24 [NEST_CONTROLLER]
+CLASS nest-shop/src/products/products.module#ProductsModule @6-6 [NEST_MODULE]
+CLASS nest-shop/src/products/products.service#ProductsService @7-28 [NEST_SERVICE]
+CONSTRUCTOR nest-shop/src/products/products.controller#ProductsController.constructor @8-8
+FIELD nest-shop/src/products/dto/create-product.dto#CreateProductDto.name @2-2
+FIELD nest-shop/src/products/dto/create-product.dto#CreateProductDto.priceCents @3-3
+FIELD nest-shop/src/products/products.controller#ProductsController.products @8-8
+FIELD nest-shop/src/products/products.service#ProductsService.nextId @9-9
+FIELD nest-shop/src/products/products.service#ProductsService.products @8-8
+FUNCTION nest-shop/src/main#bootstrap @4-7
+INTERFACE nest-shop/src/products/product.entity#Product @1-5
+METHOD nest-shop/src/products/products.controller#ProductsController.create @21-23 [REQUEST_HANDLER]
+METHOD nest-shop/src/products/products.controller#ProductsController.findAll @11-13 [REQUEST_HANDLER]
+METHOD nest-shop/src/products/products.controller#ProductsController.findOne @16-18 [REQUEST_HANDLER]
+METHOD nest-shop/src/products/products.service#ProductsService.create @23-27
+METHOD nest-shop/src/products/products.service#ProductsService.findAll @11-13
+METHOD nest-shop/src/products/products.service#ProductsService.findOne @15-21
+MODULE nest-shop/src/app.module @1-6 synthetic
+MODULE nest-shop/src/main @1-10 [NEST_BOOTSTRAP,SERVER_BOOTSTRAP] synthetic
+MODULE nest-shop/src/products/dto/create-product.dto @1-5 synthetic
+MODULE nest-shop/src/products/product.entity @1-6 synthetic
+MODULE nest-shop/src/products/products.controller @1-25 synthetic
+MODULE nest-shop/src/products/products.module @1-7 synthetic
+MODULE nest-shop/src/products/products.service @1-29 synthetic

@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -158,13 +159,21 @@ class AnalysisStage implements JobStage {
     ctx.message("Resolving relationships…");
 
     List<AnalyzedFile> java = analyzed.stream().filter(a -> a.language().equals("java")).toList();
-    Facts.Resolved resolved = new JavaResolver(java).resolve();
-
+    List<AnalyzedFile> jsts =
+        analyzed.stream().filter(a -> JS_LANGUAGES.contains(a.language())).toList();
+    List<TechnologyDetector.ManifestFile> manifests = manifests(projectId, inventory);
     TechnologyDetector.Result technologies =
-        new TechnologyDetector(json)
-            .detect(manifests(projectId, inventory), languageCounts(parseable));
+        new TechnologyDetector(json).detect(manifests, languageCounts(parseable));
 
-    ModuleGraph.Graph graph = moduleGraph(java, inventory, resolved);
+    Facts.Resolved javaFacts = new JavaResolver(java).resolve();
+    Facts.Resolved jsFacts =
+        jsts.isEmpty()
+            ? new Facts.Resolved(List.of(), List.of(), List.of(), List.of(), List.of())
+            : new JsResolver(jsts, filePaths(inventory), jsConfigs(projectId, inventory)).resolve();
+    boolean next = technologies.technologies().stream().anyMatch(t -> t.name().equals("Next.js"));
+    Facts.Resolved resolved = merge(javaFacts, jsFacts, next);
+
+    ModuleGraph.Graph graph = moduleGraph(analyzed, inventory, resolved);
     ctx.throwIfCancelled();
     repository.replaceFacts(projectId, resolved, technologies, graph);
     String analysisVersion = String.join(",", versions);
@@ -217,6 +226,57 @@ class AnalysisStage implements JobStage {
     }
   }
 
+  static final Set<String> JS_LANGUAGES = Set.of("javascript", "typescript");
+
+  /** Both languages' facts; Next.js file-system routes count only where Next.js is a dependency. */
+  static Facts.Resolved merge(Facts.Resolved a, Facts.Resolved b, boolean next) {
+    List<Facts.RouteRow> routes = new ArrayList<>(a.routes());
+    b.routes().stream()
+        .filter(r -> next || !r.framework().startsWith("NEXT_"))
+        .forEach(routes::add);
+    List<Facts.EntryPointRow> entries = new ArrayList<>(a.entryPoints());
+    b.entryPoints().stream()
+        .filter(e -> next || !e.kind().equals("NEXT_ROUTE"))
+        .forEach(entries::add);
+    return new Facts.Resolved(
+        concat(a.symbols(), b.symbols()),
+        concat(a.relations(), b.relations()),
+        concat(a.dependencies(), b.dependencies()),
+        routes,
+        entries);
+  }
+
+  private static <T> List<T> concat(List<T> a, List<T> b) {
+    List<T> out = new ArrayList<>(a);
+    out.addAll(b);
+    return out;
+  }
+
+  /** Every non-sensitive inventory path → id (imports may target files that aren't analyzed). */
+  private static Map<String, UUID> filePaths(List<InventoryFile> inventory) {
+    Map<String, UUID> out = new HashMap<>();
+    for (InventoryFile f : inventory) if (!f.sensitive()) out.put(f.path(), f.id());
+    return out;
+  }
+
+  /** tsconfig/jsconfig, package.json and pnpm-workspace.yaml texts for JS/TS resolution. */
+  private Map<String, String> jsConfigs(UUID projectId, List<InventoryFile> inventory) {
+    Map<String, String> out = new HashMap<>();
+    for (InventoryFile f : inventory) {
+      String name = f.path().substring(f.path().lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
+      boolean config =
+          name.equals("package.json")
+              || name.equals("jsconfig.json")
+              || name.equals("pnpm-workspace.yaml")
+              || (name.startsWith("tsconfig") && name.endsWith(".json"));
+      if (!config || f.binary() || f.sensitive() || f.ignored() || f.sizeBytes() > 1024 * 1024)
+        continue;
+      String text = readMasked(projectId, f);
+      if (text != null) out.put(f.path(), text);
+    }
+    return out;
+  }
+
   private List<TechnologyDetector.ManifestFile> manifests(
       UUID projectId, List<InventoryFile> inventory) {
     List<TechnologyDetector.ManifestFile> out = new ArrayList<>();
@@ -241,21 +301,24 @@ class AnalysisStage implements JobStage {
   }
 
   private static ModuleGraph.Graph moduleGraph(
-      List<AnalyzedFile> java, List<InventoryFile> inventory, Facts.Resolved resolved) {
+      List<AnalyzedFile> analyzedFiles, List<InventoryFile> inventory, Facts.Resolved resolved) {
+    String wrapper = wrapperFolder(analyzedFiles);
     Map<UUID, InventoryFile> byId = new HashMap<>();
     inventory.forEach(f -> byId.put(f.id(), f));
     List<ModuleGraph.FileInfo> infos = new ArrayList<>();
-    for (AnalyzedFile a : java) {
+    for (AnalyzedFile a : analyzedFiles) {
       List<String> roles = new ArrayList<>();
       for (SymbolDecl s : a.analysis().symbols()) roles.addAll(s.roles());
       InventoryFile inv = byId.get(a.fileId());
+      boolean java = a.language().equals("java");
       infos.add(
           new ModuleGraph.FileInfo(
               a.fileId(),
-              packageOf(a),
+              java ? packageOf(a) : "",
               inv == null || inv.loc() == null ? 0 : inv.loc(),
               roles,
-              "TEST".equals(a.role())));
+              "TEST".equals(a.role()),
+              java ? null : jsModuleKey(a.path(), wrapper)));
     }
     Map<UUID, UUID> fileOfSymbol = new HashMap<>();
     resolved.symbols().forEach(s -> fileOfSymbol.put(s.id(), s.fileId()));
@@ -265,7 +328,49 @@ class AnalysisStage implements JobStage {
       UUID to = fileOfSymbol.get(r.toSymbolId());
       if (to != null && !to.equals(r.sourceFileId())) refs.add(new UUID[] {r.sourceFileId(), to});
     }
+    // For JS/TS the imports are the structure (RP §5.4: edges = aggregated file dependencies).
+    Set<UUID> jsFiles = new HashSet<>();
+    analyzedFiles.stream()
+        .filter(a -> JS_LANGUAGES.contains(a.language()))
+        .forEach(a -> jsFiles.add(a.fileId()));
+    for (Facts.FileDependencyRow d : resolved.dependencies()) {
+      if (d.toFileId() != null
+          && jsFiles.contains(d.fromFileId())
+          && !d.toFileId().equals(d.fromFileId())) {
+        refs.add(new UUID[] {d.fromFileId(), d.toFileId()});
+      }
+    }
     return ModuleGraph.build(infos, refs, ModuleGraph.DEFAULT_DEPTH);
+  }
+
+  /** The single top folder every analyzed file shares (ZIP wrapper), or "". */
+  static String wrapperFolder(List<AnalyzedFile> files) {
+    String first = null;
+    for (AnalyzedFile f : files) {
+      int slash = f.path().indexOf('/');
+      String head = slash < 0 ? "" : f.path().substring(0, slash);
+      if (first == null) first = head;
+      else if (!first.equals(head)) return "";
+    }
+    return first == null ? "" : first;
+  }
+
+  /**
+   * JS/TS module (REPOSITORY_PROCESSING §5.4): the top-level directory under the nearest {@code
+   * src/}, else the first directory below the wrapper folder; files directly in it form the wrapper
+   * module.
+   */
+  static String jsModuleKey(String path, String wrapper) {
+    int slash = path.lastIndexOf('/');
+    List<String> dirs = slash < 0 ? List.of() : List.of(path.substring(0, slash).split("/"));
+    int src = dirs.indexOf("src");
+    if (src >= 0) {
+      String srcDir = String.join("/", dirs.subList(0, src + 1));
+      return src + 1 < dirs.size() ? srcDir + "/" + dirs.get(src + 1) : srcDir;
+    }
+    int base = !wrapper.isEmpty() && !dirs.isEmpty() && dirs.getFirst().equals(wrapper) ? 1 : 0;
+    if (dirs.size() <= base) return dirs.isEmpty() ? "(root)" : wrapper;
+    return String.join("/", dirs.subList(0, base + 1));
   }
 
   /** Declared package, or (if the file didn't parse) the package implied by its path. */

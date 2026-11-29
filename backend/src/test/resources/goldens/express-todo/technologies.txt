@@ -1,0 +1,4 @@
+Express FRAMEWORK 4.21.2 HIGH evidence=express-todo/package.json:10
+JavaScript LANGUAGE null HIGH evidence=null
+Jest TESTING 29.7.0 HIGH evidence=express-todo/package.json:7
+npm BUILD null MEDIUM evidence=express-todo/package.json:1

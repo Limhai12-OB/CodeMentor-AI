@@ -1,0 +1,5 @@
+MAIN_METHOD mixed-monorepo/backend/src/main/java/com/mono/Application.java com.mono.Application#main(String[])
+PACKAGE_JSON_MAIN mixed-monorepo/packages/ui/src/index.ts null
+PACKAGE_JSON_SCRIPT mixed-monorepo/frontend/package.json null
+PACKAGE_JSON_SCRIPT mixed-monorepo/package.json null
+SPRING_BOOT_APP mixed-monorepo/backend/src/main/java/com/mono/Application.java com.mono.Application

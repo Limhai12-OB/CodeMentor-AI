@@ -1,0 +1,7 @@
+edge mixed-monorepo/frontend/src -> mixed-monorepo/frontend/src/api x2
+edge mixed-monorepo/frontend/src -> mixed-monorepo/packages/ui/src x2
+node com.mono (mono) CONFIG files=1 in=0 out=0
+node com.mono.greeting (greeting) CONTROLLER files=2 in=0 out=0
+node mixed-monorepo/frontend/src (frontend/src) COMPONENT files=2 in=0 out=2
+node mixed-monorepo/frontend/src/api (frontend/src/api) API files=1 in=1 out=0
+node mixed-monorepo/packages/ui/src (packages/ui/src) COMPONENT files=2 in=1 out=0

@@ -1,0 +1,18 @@
+com.mono.Application#main(String[]) CALLS UNRESOLVED -> external org.springframework.boot.SpringApplication#run :9
+com.mono.greeting.GreetingController#GreetingController(GreetingService) INJECTS EXACT -> com.mono.greeting.GreetingService :11
+com.mono.greeting.GreetingController#greet(String) CALLS NAME_MATCH -> com.mono.greeting.GreetingService#greet(String) :17
+com.mono.greeting.GreetingController#greet(String) RETURNS UNRESOLVED -> external java.lang.String :16
+com.mono.greeting.GreetingController#greetings HAS_FIELD_OF_TYPE EXACT -> com.mono.greeting.GreetingService :9
+com.mono.greeting.GreetingService#greet(String) CALLS UNRESOLVED -> external java.lang.String#isBlank :9
+com.mono.greeting.GreetingService#greet(String) RETURNS UNRESOLVED -> external java.lang.String :8
+mixed-monorepo/frontend/src/App#App CALLS EXACT -> mixed-monorepo/frontend/src/api/client#fetchGreeting :9
+mixed-monorepo/frontend/src/App#App CALLS UNRESOLVED -> external setGreeting :9
+mixed-monorepo/frontend/src/App#App RENDERS EXACT -> mixed-monorepo/packages/ui/src/Button#Button :9
+mixed-monorepo/frontend/src/App#App USES_HOOK UNRESOLVED -> external react#useState :6
+mixed-monorepo/frontend/src/api/client#fetchGreeting CALLS UNRESOLVED -> external encodeURIComponent :3
+mixed-monorepo/frontend/src/api/client#fetchGreeting CALLS UNRESOLVED -> external fetch :3
+mixed-monorepo/frontend/src/api/client#fetchGreeting CALLS UNRESOLVED -> external res.text :4
+mixed-monorepo/frontend/src/main CALLS UNRESOLVED -> external createRoot(document.getElementById("root")!).render :4
+mixed-monorepo/frontend/src/main CALLS UNRESOLVED -> external document.getElementById :4
+mixed-monorepo/frontend/src/main CALLS UNRESOLVED -> external react-dom#createRoot :4
+mixed-monorepo/frontend/src/main RENDERS EXACT -> mixed-monorepo/frontend/src/App#App :4

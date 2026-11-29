@@ -1,0 +1,11 @@
+nest-shop/src/main CALLS EXACT -> nest-shop/src/main#bootstrap :9
+nest-shop/src/main#bootstrap CALLS UNRESOLVED -> external NestFactory.create :5
+nest-shop/src/main#bootstrap CALLS UNRESOLVED -> external app.listen :6
+nest-shop/src/products/products.controller#ProductsController INJECTS EXACT -> nest-shop/src/products/products.service#ProductsService :8
+nest-shop/src/products/products.controller#ProductsController.create CALLS NAME_MATCH -> nest-shop/src/products/products.service#ProductsService.create :22
+nest-shop/src/products/products.controller#ProductsController.findAll CALLS NAME_MATCH -> nest-shop/src/products/products.service#ProductsService.findAll :12
+nest-shop/src/products/products.controller#ProductsController.findOne CALLS NAME_MATCH -> nest-shop/src/products/products.service#ProductsService.findOne :17
+nest-shop/src/products/products.controller#ProductsController.products HAS_FIELD_OF_TYPE EXACT -> nest-shop/src/products/products.service#ProductsService :8
+nest-shop/src/products/products.service#ProductsService.create CALLS UNRESOLVED -> external this.products.push :25
+nest-shop/src/products/products.service#ProductsService.findOne CALLS UNRESOLVED -> external this.products.find :16
+nest-shop/src/products/products.service#ProductsService.findOne INSTANTIATES UNRESOLVED -> external @nestjs/common#NotFoundException :18

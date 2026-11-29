@@ -129,6 +129,18 @@ class OverviewIT extends AbstractFixtureIT {
         .isEqualTo(404);
   }
 
+  @Test
+  void keyComponentsIncludeJsFunctionsAndComponents() throws Exception {
+    UUID blog = importFixture("next-blog");
+    JsonNode o = getJson("/api/v1/projects/" + blog + "/overview");
+    List<String> names = new ArrayList<>();
+    o.path("keyComponents")
+        .forEach(k ->
+            names.add(k.path("symbol").path("name").asString() + ":" + k.path("value").asInt()));
+    assertThat(names).contains("formatDate:2", "getPosts:2");
+    assertThat(o.path("routesCount").asInt()).isEqualTo(4);
+  }
+
   private int getStatus(String path) throws Exception {
     return get("/api/v1/projects/" + project + path).statusCode();
   }

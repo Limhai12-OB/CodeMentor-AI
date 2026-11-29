@@ -1,0 +1,59 @@
+express-todo/src/app#createApp CALLS UNRESOLVED -> external app.get :11
+express-todo/src/app#createApp CALLS UNRESOLVED -> external app.use :10
+express-todo/src/app#createApp CALLS UNRESOLVED -> external app.use :8
+express-todo/src/app#createApp CALLS UNRESOLVED -> external app.use :9
+express-todo/src/app#createApp CALLS UNRESOLVED -> external express#express :7
+express-todo/src/app#createApp CALLS UNRESOLVED -> external express.json :8
+express-todo/src/app#health CALLS UNRESOLVED -> external res.json :16
+express-todo/src/controllers/todoController#completeTodo CALLS UNRESOLVED -> external Number :24
+express-todo/src/controllers/todoController#completeTodo CALLS UNRESOLVED -> external res.json :25
+express-todo/src/controllers/todoController#completeTodo CALLS UNRESOLVED -> external res.status :25
+express-todo/src/controllers/todoController#completeTodo CALLS UNRESOLVED -> external res.status(404).end :25
+express-todo/src/controllers/todoController#completeTodo CALLS UNRESOLVED -> external store.complete :24
+express-todo/src/controllers/todoController#createTodo CALLS UNRESOLVED -> external res.status :11
+express-todo/src/controllers/todoController#createTodo CALLS UNRESOLVED -> external res.status :15
+express-todo/src/controllers/todoController#createTodo CALLS UNRESOLVED -> external res.status(201).json :15
+express-todo/src/controllers/todoController#createTodo CALLS UNRESOLVED -> external res.status(400).json :11
+express-todo/src/controllers/todoController#createTodo CALLS UNRESOLVED -> external slugify :14
+express-todo/src/controllers/todoController#createTodo CALLS UNRESOLVED -> external store.add :14
+express-todo/src/controllers/todoController#listTodos CALLS UNRESOLVED -> external res.json :6
+express-todo/src/controllers/todoController#listTodos CALLS UNRESOLVED -> external store.all :6
+express-todo/src/controllers/todoController#listTodos CALLS UNRESOLVED -> external store.open :6
+express-todo/src/controllers/todoController#removeTodo CALLS UNRESOLVED -> external Number :19
+express-todo/src/controllers/todoController#removeTodo CALLS UNRESOLVED -> external res.status :20
+express-todo/src/controllers/todoController#removeTodo CALLS UNRESOLVED -> external res.status(removed ? 204 : 404).end :20
+express-todo/src/controllers/todoController#removeTodo CALLS UNRESOLVED -> external store.remove :19
+express-todo/src/middleware/logger#requestLogger CALLS UNRESOLVED -> external Date.now :2
+express-todo/src/middleware/logger#requestLogger CALLS UNRESOLVED -> external Date.now :4
+express-todo/src/middleware/logger#requestLogger CALLS UNRESOLVED -> external console.log :4
+express-todo/src/middleware/logger#requestLogger CALLS UNRESOLVED -> external next :6
+express-todo/src/middleware/logger#requestLogger CALLS UNRESOLVED -> external res.on :3
+express-todo/src/routes/todos CALLS UNRESOLVED -> external router.delete :9
+express-todo/src/routes/todos CALLS UNRESOLVED -> external router.get :7
+express-todo/src/routes/todos CALLS UNRESOLVED -> external router.patch :10
+express-todo/src/routes/todos CALLS UNRESOLVED -> external router.post :8
+express-todo/src/routes/todos#router CALLS UNRESOLVED -> external express.Router :5
+express-todo/src/server CALLS UNRESOLVED -> external app.listen :6
+express-todo/src/server CALLS UNRESOLVED -> external console.log :7
+express-todo/src/server#app CALLS EXACT -> express-todo/src/app#createApp :3
+express-todo/src/store/todoStore#TodoStore.add CALLS UNRESOLVED -> external this.items.push :18
+express-todo/src/store/todoStore#TodoStore.complete CALLS UNRESOLVED -> external this.items.find :29
+express-todo/src/store/todoStore#TodoStore.open CALLS UNRESOLVED -> external this.items.filter :13
+express-todo/src/store/todoStore#TodoStore.remove CALLS UNRESOLVED -> external this.items.filter :24
+express-todo/src/store/todoStore#store INSTANTIATES EXACT -> express-todo/src/store/todoStore#TodoStore :35
+express-todo/src/utils/slug#slugify CALLS UNRESOLVED -> external title .toLowerCase() .trim() .replace(/[^a-z0-9]+/g, "-").replace :3
+express-todo/src/utils/slug#slugify CALLS UNRESOLVED -> external title .toLowerCase() .trim().replace :3
+express-todo/src/utils/slug#slugify CALLS UNRESOLVED -> external title .toLowerCase().trim :3
+express-todo/src/utils/slug#slugify CALLS UNRESOLVED -> external title.toLowerCase :3
+express-todo/test/todos.test CALLS EXACT -> express-todo/src/app#createApp :6
+express-todo/test/todos.test CALLS UNRESOLVED -> external describe :4
+express-todo/test/todos.test CALLS UNRESOLVED -> external expect :9
+express-todo/test/todos.test CALLS UNRESOLVED -> external expect(res.body).toHaveLength :9
+express-todo/test/todos.test CALLS UNRESOLVED -> external it :5
+express-todo/test/todos.test CALLS UNRESOLVED -> external request(app).get :8
+express-todo/test/todos.test CALLS UNRESOLVED -> external request(app).get("/api/todos").expect :8
+express-todo/test/todos.test CALLS UNRESOLVED -> external request(app).post :7
+express-todo/test/todos.test CALLS UNRESOLVED -> external request(app).post("/api/todos").send :7
+express-todo/test/todos.test CALLS UNRESOLVED -> external request(app).post("/api/todos").send({ title: "Write tests" }).expect :7
+express-todo/test/todos.test CALLS UNRESOLVED -> external supertest#request :7
+express-todo/test/todos.test CALLS UNRESOLVED -> external supertest#request :8

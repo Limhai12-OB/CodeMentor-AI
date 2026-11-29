@@ -1,0 +1,11 @@
+express-todo/src/app.js REQUIRE EXTERNAL express
+express-todo/src/app.js REQUIRE RESOLVED ./middleware/logger -> express-todo/src/middleware/logger.js
+express-todo/src/app.js REQUIRE RESOLVED ./routes/todos -> express-todo/src/routes/todos.js
+express-todo/src/controllers/todoController.js DYNAMIC_IMPORT RESOLVED ../utils/slug.mjs -> express-todo/src/utils/slug.mjs
+express-todo/src/controllers/todoController.js REQUIRE RESOLVED ../store/todoStore -> express-todo/src/store/todoStore.js
+express-todo/src/routes/todos.js REQUIRE EXTERNAL express
+express-todo/src/routes/todos.js REQUIRE RESOLVED ../controllers/todoController -> express-todo/src/controllers/todoController.js
+express-todo/src/routes/todos.js REQUIRE RESOLVED ../controllers/todoController -> express-todo/src/controllers/todoController.js
+express-todo/src/server.js REQUIRE RESOLVED ./app -> express-todo/src/app.js
+express-todo/test/todos.test.js REQUIRE EXTERNAL supertest
+express-todo/test/todos.test.js REQUIRE RESOLVED ../src/app -> express-todo/src/app.js

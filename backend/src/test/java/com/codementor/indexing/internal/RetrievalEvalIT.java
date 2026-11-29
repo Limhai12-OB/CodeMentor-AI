@@ -15,7 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -27,47 +28,75 @@ import tools.jackson.databind.JsonNode;
 class RetrievalEvalIT extends AbstractFixtureIT {
 
   static final FakeOllama OLLAMA = new FakeOllama();
-  static final String BASE = "spring-petshop/src/main/java/com/acme/petshop/";
 
-  /** Baseline of the stub run (recall@10, MRR) per mode; a drop fails the build. */
-  static final Map<String, double[]> BASELINE =
+  /** Query-set base path per fixture (relevant paths in the YAML are relative to it). */
+  static final Map<String, String> BASES =
       Map.of(
-          "KEYWORD", new double[] {0.95, 0.73},
-          "SEMANTIC", new double[] {0.90, 0.68},
-          "HYBRID", new double[] {0.93, 0.77});
+          "spring-petshop", "spring-petshop/src/main/java/com/acme/petshop/",
+          "next-blog", "next-blog/",
+          "express-todo", "express-todo/");
+
+  /**
+   * Baselines of the stub run (recall@10, MRR) per fixture and mode; a drop fails the build. Set
+   * from the first run (spring-petshop 2026-11-29, JS/TS fixtures 2026-11-30).
+   */
+  static final Map<String, Map<String, double[]>> BASELINE =
+      Map.of(
+          "spring-petshop",
+          Map.of(
+              "KEYWORD", new double[] {0.95, 0.73},
+              "SEMANTIC", new double[] {0.90, 0.68},
+              "HYBRID", new double[] {0.93, 0.77}),
+          "next-blog",
+          Map.of(
+              "KEYWORD", new double[] {0.93, 0.84},
+              "SEMANTIC", new double[] {0.93, 0.84},
+              "HYBRID", new double[] {0.93, 0.87}),
+          "express-todo",
+          Map.of(
+              "KEYWORD", new double[] {1.0, 0.86},
+              "SEMANTIC", new double[] {0.95, 0.90},
+              "HYBRID", new double[] {1.0, 0.87}));
 
   @AfterAll
   static void stop() {
     OLLAMA.close();
   }
 
-  @Test
-  void stubRetrievalMeetsTheBaseline() throws Exception {
+  @ParameterizedTest
+  @ValueSource(strings = {"spring-petshop", "next-blog", "express-todo"})
+  void stubRetrievalMeetsTheBaseline(String fixture) throws Exception {
     HttpResponse<String> put =
         send("PUT", "/api/v1/ai/connection", "{\"baseUrl\":\"" + OLLAMA.url() + "\"}", Map.of());
     assertThat(put.statusCode()).as(put.body()).isEqualTo(200);
-    UUID project = importAndAwait(zipFixture("spring-petshop"));
-    awaitEmbedded(this, project);
+    Map<String, Metrics> results = evaluate(this, fixture);
+    String report =
+        RetrievalEvaluation.report("Retrieval — stub embeddings (" + fixture + ")", results);
+    RetrievalEvaluation.write(Path.of("target/retrieval/stub-" + fixture + ".md"), report);
+    System.out.println(report);
+    results.forEach((mode, m) -> {
+      double[] base = BASELINE.get(fixture).get(mode);
+      assertThat(m.recallAt10())
+          .as(fixture + " " + mode + " recall@10\n" + report)
+          .isGreaterThanOrEqualTo(base[0]);
+      assertThat(m.mrr())
+          .as(fixture + " " + mode + " MRR\n" + report)
+          .isGreaterThanOrEqualTo(base[1]);
+    });
+  }
 
-    List<Query> queries = RetrievalEvaluation.load("/retrieval/spring-petshop-queries.yaml", BASE);
-    assertThat(queries).hasSize(30);
+  /** Imports the fixture, waits for embeddings, runs its query set in all three modes. */
+  static Map<String, Metrics> evaluate(AbstractFixtureIT it, String fixture) throws Exception {
+    UUID project = it.importFixture(fixture);
+    awaitEmbedded(it, project);
+    List<Query> queries =
+        RetrievalEvaluation.load("/retrieval/" + fixture + "-queries.yaml", BASES.get(fixture));
     Map<String, Metrics> results = new LinkedHashMap<>();
     for (String mode : List.of("KEYWORD", "SEMANTIC", "HYBRID")) {
       results.put(
-          mode, RetrievalEvaluation.evaluate(queries, q -> searchPaths(this, project, q, mode)));
+          mode, RetrievalEvaluation.evaluate(queries, q -> searchPaths(it, project, q, mode)));
     }
-    String report =
-        RetrievalEvaluation.report("Retrieval — stub embeddings (spring-petshop)", results);
-    RetrievalEvaluation.write(Path.of("target/retrieval/stub.md"), report);
-    System.out.println(report);
-    results.forEach((mode, m) -> {
-      assertThat(m.recallAt10())
-          .as(mode + " recall@10\n" + report)
-          .isGreaterThanOrEqualTo(BASELINE.get(mode)[0]);
-      assertThat(m.mrr())
-          .as(mode + " MRR\n" + report)
-          .isGreaterThanOrEqualTo(BASELINE.get(mode)[1]);
-    });
+    return results;
   }
 
   static List<String> searchPaths(AbstractFixtureIT it, UUID project, String query, String mode)

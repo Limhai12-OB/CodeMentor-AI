@@ -1,0 +1,27 @@
+CLASS express-todo/src/store/todoStore#TodoStore @2-33
+CONSTRUCTOR express-todo/src/store/todoStore#TodoStore.constructor @3-6
+FUNCTION express-todo/src/app#createApp @6-13
+FUNCTION express-todo/src/app#health @15-17
+FUNCTION express-todo/src/controllers/todoController#completeTodo @23-26
+FUNCTION express-todo/src/controllers/todoController#createTodo @9-16
+FUNCTION express-todo/src/controllers/todoController#listTodos @4-7
+FUNCTION express-todo/src/controllers/todoController#removeTodo @18-21
+FUNCTION express-todo/src/middleware/logger#requestLogger @1-7
+FUNCTION express-todo/src/utils/slug#slugify @2-8
+METHOD express-todo/src/store/todoStore#TodoStore.add @16-20
+METHOD express-todo/src/store/todoStore#TodoStore.all @8-10
+METHOD express-todo/src/store/todoStore#TodoStore.complete @28-32
+METHOD express-todo/src/store/todoStore#TodoStore.open @12-14
+METHOD express-todo/src/store/todoStore#TodoStore.remove @22-26
+MODULE express-todo/src/app @1-20 [EXPRESS_ROUTES] synthetic
+MODULE express-todo/src/controllers/todoController @1-29 synthetic
+MODULE express-todo/src/middleware/logger @1-10 synthetic
+MODULE express-todo/src/routes/todos @1-13 [EXPRESS_ROUTES] synthetic
+MODULE express-todo/src/server @1-9 [SERVER_BOOTSTRAP] synthetic
+MODULE express-todo/src/store/todoStore @1-38 synthetic
+MODULE express-todo/src/utils/slug @1-9 synthetic
+MODULE express-todo/test/todos.test @1-12 synthetic
+VARIABLE express-todo/src/routes/todos#router @5-5
+VARIABLE express-todo/src/server#app @3-3
+VARIABLE express-todo/src/server#port @4-4
+VARIABLE express-todo/src/store/todoStore#store @35-35

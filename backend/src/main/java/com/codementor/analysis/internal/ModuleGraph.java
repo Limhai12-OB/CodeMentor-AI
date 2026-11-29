@@ -20,7 +20,21 @@ import org.jspecify.annotations.Nullable;
  */
 final class ModuleGraph {
 
-  record FileInfo(UUID fileId, String pkg, int loc, List<String> roles, boolean test) {}
+  /**
+   * @param moduleKey a precomputed module (JS/TS directories); null for Java, where the package is
+   *     collapsed below the common root
+   */
+  record FileInfo(
+      UUID fileId,
+      String pkg,
+      int loc,
+      List<String> roles,
+      boolean test,
+      @Nullable String moduleKey) {
+    FileInfo(UUID fileId, String pkg, int loc, List<String> roles, boolean test) {
+      this(fileId, pkg, loc, roles, test, null);
+    }
+  }
 
   record Node(
       String key,
@@ -39,6 +53,19 @@ final class ModuleGraph {
 
   static final int DEFAULT_DEPTH = 3;
 
+  private static final List<String> LAYER_PRIORITY =
+      List.of(
+          "CONTROLLER",
+          "PAGE",
+          "API",
+          "SERVICE",
+          "REPOSITORY",
+          "ENTITY",
+          "COMPONENT",
+          "HOOK",
+          "LIB",
+          "CONFIG");
+
   private static final Map<String, String> ROLE_LAYER =
       Map.ofEntries(
           Map.entry("REST_CONTROLLER", "CONTROLLER"),
@@ -50,7 +77,18 @@ final class ModuleGraph {
           Map.entry("ENTITY", "ENTITY"),
           Map.entry("EMBEDDABLE", "ENTITY"),
           Map.entry("SPRING_CONFIGURATION", "CONFIG"),
-          Map.entry("SPRING_BOOT_APP", "CONFIG"));
+          Map.entry("SPRING_BOOT_APP", "CONFIG"),
+          Map.entry("NEST_CONTROLLER", "CONTROLLER"),
+          Map.entry("EXPRESS_ROUTES", "CONTROLLER"),
+          Map.entry("NEST_SERVICE", "SERVICE"),
+          Map.entry("NEST_MODULE", "CONFIG"),
+          Map.entry("SERVER_BOOTSTRAP", "CONFIG"),
+          Map.entry("NEST_BOOTSTRAP", "CONFIG"),
+          Map.entry("NEXT_PAGE", "PAGE"),
+          Map.entry("NEXT_LAYOUT", "PAGE"),
+          Map.entry("NEXT_ROUTE_HANDLER", "API"),
+          Map.entry("REACT_COMPONENT", "COMPONENT"),
+          Map.entry("HOOK", "HOOK"));
 
   private static final Map<String, String> NAME_LAYER =
       Map.ofEntries(
@@ -70,13 +108,32 @@ final class ModuleGraph {
           Map.entry("entities", "ENTITY"),
           Map.entry("domain", "ENTITY"),
           Map.entry("config", "CONFIG"),
-          Map.entry("configuration", "CONFIG"));
+          Map.entry("configuration", "CONFIG"),
+          Map.entry("components", "COMPONENT"),
+          Map.entry("component", "COMPONENT"),
+          Map.entry("hooks", "HOOK"),
+          Map.entry("pages", "PAGE"),
+          Map.entry("app", "PAGE"),
+          Map.entry("lib", "LIB"),
+          Map.entry("utils", "LIB"),
+          Map.entry("routes", "CONTROLLER"),
+          Map.entry("models", "ENTITY"));
 
   private ModuleGraph() {}
 
   /** Layer of one file from its symbols' roles (null if none apply). */
   static @Nullable String fileLayer(Collection<String> roles) {
-    for (String layer : List.of("CONTROLLER", "SERVICE", "REPOSITORY", "ENTITY", "CONFIG")) {
+    for (String layer :
+        List.of(
+            "CONTROLLER",
+            "PAGE",
+            "API",
+            "SERVICE",
+            "REPOSITORY",
+            "ENTITY",
+            "COMPONENT",
+            "HOOK",
+            "CONFIG")) {
       for (String r : roles) {
         if (layer.equals(ROLE_LAYER.get(r))) return layer;
       }
@@ -89,11 +146,20 @@ final class ModuleGraph {
    */
   static Graph build(List<FileInfo> files, List<UUID[]> refs, int depth) {
     List<FileInfo> main = files.stream().filter(f -> !f.test()).toList();
-    String root = commonRoot(main.stream().map(FileInfo::pkg).filter(p -> !p.isEmpty()).toList());
+    String root =
+        commonRoot(
+            main.stream()
+                .filter(f -> f.moduleKey() == null)
+                .map(FileInfo::pkg)
+                .filter(p -> !p.isEmpty())
+                .toList());
+    String pathRoot =
+        commonPathPrefix(
+            main.stream().map(FileInfo::moduleKey).filter(java.util.Objects::nonNull).toList());
     Map<String, List<FileInfo>> byModule = new TreeMap<>();
     Map<UUID, String> moduleOfFile = new LinkedHashMap<>();
     for (FileInfo f : main) {
-      String key = moduleKey(f.pkg(), root, depth);
+      String key = f.moduleKey() != null ? f.moduleKey() : moduleKey(f.pkg(), root, depth);
       byModule.computeIfAbsent(key, k -> new ArrayList<>()).add(f);
       moduleOfFile.put(f.fileId(), key);
     }
@@ -115,7 +181,9 @@ final class ModuleGraph {
       nodes.add(
           new Node(
               key,
-              label(key, root),
+              key.contains("/") || key.equals("(root)")
+                  ? pathLabel(key, pathRoot)
+                  : label(key, root),
               layer(key, e.getValue()),
               e.getValue().size(),
               e.getValue().stream().mapToInt(FileInfo::loc).sum(),
@@ -125,6 +193,27 @@ final class ModuleGraph {
               e.getValue().stream().map(FileInfo::fileId).toList()));
     }
     return new Graph(nodes, edges, moduleOfFile);
+  }
+
+  /** Common leading directories of path keys (labels drop them: "blog/src/lib" → "src/lib"). */
+  static String commonPathPrefix(List<String> keys) {
+    if (keys.isEmpty()) return "";
+    String[] first = keys.getFirst().split("/");
+    int common = first.length;
+    for (String k : keys) {
+      String[] parts = k.split("/");
+      int i = 0;
+      while (i < common && i < parts.length && parts[i].equals(first[i])) i++;
+      common = i;
+    }
+    if (keys.size() == 1) common = Math.max(0, first.length - 1);
+    return String.join("/", java.util.Arrays.copyOf(first, common));
+  }
+
+  private static String pathLabel(String key, String prefix) {
+    if (key.equals(prefix)) return key.substring(key.lastIndexOf('/') + 1);
+    if (prefix.isEmpty() || !key.startsWith(prefix + "/")) return key;
+    return key.substring(prefix.length() + 1);
   }
 
   static String commonRoot(List<String> packages) {
@@ -173,12 +262,17 @@ final class ModuleGraph {
           .sorted(
               Map.Entry.<String, Integer>comparingByValue()
                   .reversed()
-                  .thenComparing(Map.Entry.comparingByKey()))
+                  // ties go to the more central layer (a feature folder with a controller, a
+                  // service
+                  // and a module file is a controller module), not alphabetical order
+                  .thenComparing(e -> LAYER_PRIORITY.indexOf(e.getKey())))
           .findFirst()
           .get()
           .getKey();
     }
-    String last = key.substring(key.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+    String last =
+        key.substring(Math.max(key.lastIndexOf('.'), key.lastIndexOf('/')) + 1)
+            .toLowerCase(Locale.ROOT);
     return NAME_LAYER.getOrDefault(last, "OTHER");
   }
 

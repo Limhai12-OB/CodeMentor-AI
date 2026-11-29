@@ -145,7 +145,10 @@ public interface OverviewFacts {
 
   Complexity complexity(UUID projectId, int limit);
 
-  /** Types used by the most other files (EXACT/NAME_MATCH relations), for "Key components". */
+  /**
+   * Top-level types, React components and functions used by the most other files (EXACT/NAME_MATCH
+   * relations), for "Key components".
+   */
   List<SymbolMetric> keyComponents(UUID projectId, int limit);
 
   Page<Diagnostic> diagnostics(

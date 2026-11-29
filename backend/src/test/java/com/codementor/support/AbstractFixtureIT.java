@@ -69,6 +69,11 @@ public abstract class AbstractFixtureIT extends AbstractIntegrationTest {
     return UUID.fromString(started.path("project").path("id").asString());
   }
 
+  /** Imports a fixture from {@code src/test/resources/fixtures} and waits until it is ready. */
+  public UUID importFixture(String name) throws Exception {
+    return importAndAwait(zipFixture(name));
+  }
+
   protected JsonNode awaitJob(String jobId, String expected) throws Exception {
     long deadline = System.nanoTime() + Duration.ofSeconds(120).toNanos();
     while (System.nanoTime() < deadline) {

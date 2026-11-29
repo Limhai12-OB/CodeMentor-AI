@@ -32,8 +32,9 @@ final class Chunker {
   static final int PART_OVERLAP = 3;
 
   private static final Set<String> TYPE_KINDS =
-      Set.of("CLASS", "INTERFACE", "ENUM", "RECORD", "ANNOTATION_TYPE");
-  private static final Set<String> CALLABLE_KINDS = Set.of("METHOD", "CONSTRUCTOR");
+      Set.of("CLASS", "INTERFACE", "ENUM", "RECORD", "ANNOTATION_TYPE", "TYPE_ALIAS");
+  private static final Set<String> CALLABLE_KINDS =
+      Set.of("METHOD", "CONSTRUCTOR", "FUNCTION", "COMPONENT");
   private static final Set<String> CONFIG_LANGUAGES =
       Set.of("properties", "yaml", "json", "xml", "toml", "ini", "dockerfile");
 
@@ -79,6 +80,9 @@ final class Chunker {
       for (SymbolFact type : top) {
         typeChunks(file, lines, type, null, related, out);
       }
+      if (out.isEmpty()) windows(file, lines, "WINDOW", out);
+    } else if (parsed && (language.equals("javascript") || language.equals("typescript"))) {
+      jsChunks(file, lines, related, out);
       if (out.isEmpty()) windows(file, lines, "WINDOW", out);
     } else if (language.equals("markdown")) {
       markdown(file, lines, out);
@@ -220,13 +224,17 @@ final class Chunker {
       FileInput file,
       String[] lines,
       SymbolFact method,
-      SymbolFact owner,
+      @Nullable SymbolFact owner,
       Map<UUID, List<UUID>> related,
       List<Draft> out) {
     int start = withDoc(lines, method.startLine());
     int end = Math.max(start, method.endLine());
     String text = slice(lines, start, end);
-    List<String> roles = merge(owner.roles(), method.roles());
+    List<String> roles = owner == null ? method.roles() : merge(owner.roles(), method.roles());
+    String chunkKind =
+        method.kind().equals("COMPONENT")
+            ? "COMPONENT"
+            : method.kind().equals("FUNCTION") ? "FUNCTION" : "METHOD";
     List<UUID> rel = related.getOrDefault(method.id(), List.of());
     if (tokens(text) <= MAX_TOKENS) {
       out.add(
@@ -234,7 +242,7 @@ final class Chunker {
               file,
               method,
               owner,
-              "METHOD",
+              chunkKind,
               start,
               end,
               1,
@@ -275,7 +283,7 @@ final class Chunker {
               file,
               method,
               owner,
-              "METHOD",
+              chunkKind,
               p[0],
               p[1],
               i + 1,
@@ -285,6 +293,82 @@ final class Chunker {
               rel,
               method.doc(),
               method.annotations()));
+    }
+  }
+
+  /**
+   * JS/TS: top-level functions/components and types as units, classes like Java, and the remaining
+   * top-level statements (imports, route registrations, `app.listen`) as MODULE_CODE chunks split
+   * at blank lines (RAG_SPECIFICATION §3.1 rule 7).
+   */
+  private static void jsChunks(
+      FileInput file, String[] lines, Map<UUID, List<UUID>> related, List<Draft> out) {
+    SymbolFact module =
+        file.symbols().stream()
+            .filter(s -> s.kind().equals("MODULE") && s.parentId() == null)
+            .findFirst()
+            .orElse(null);
+    if (module == null) return;
+    boolean[] covered = new boolean[lines.length + 2];
+    for (SymbolFact s : file.symbols()) {
+      if (!module.id().equals(s.parentId()) || s.synthetic()) continue;
+      if (TYPE_KINDS.contains(s.kind())) typeChunks(file, lines, s, null, related, out);
+      else if (s.kind().equals("FUNCTION") || s.kind().equals("COMPONENT"))
+        methodChunks(file, lines, s, null, related, out);
+      else continue; // variables stay with the module code around them
+      for (int l = withDoc(lines, s.startLine()); l <= Math.min(s.endLine(), lines.length); l++)
+        covered[l] = true;
+    }
+    List<int[]> blocks = new ArrayList<>(); // uncovered, non-blank runs separated by blank lines
+    int start = -1;
+    for (int l = 1; l <= lines.length + 1; l++) {
+      boolean content = l <= lines.length && !covered[l] && !lines[l - 1].isBlank();
+      if (content && start < 0) start = l;
+      if (!content && start > 0) {
+        blocks.add(new int[] {start, l - 1});
+        start = -1;
+      }
+    }
+    int from = -1;
+    int to = -1;
+    for (int[] b : blocks) {
+      boolean adjacent = from > 0 && noCoveredBetween(covered, to, b[0]);
+      if (from > 0 && (!adjacent || tokens(slice(lines, from, b[1])) > MAX_TOKENS)) {
+        moduleCode(file, lines, from, to, out);
+        from = -1;
+      }
+      if (from < 0) from = b[0];
+      to = b[1];
+    }
+    if (from > 0) moduleCode(file, lines, from, to, out);
+  }
+
+  private static boolean noCoveredBetween(boolean[] covered, int a, int b) {
+    for (int l = a + 1; l < b; l++) if (covered[l]) return false;
+    return true;
+  }
+
+  private static void moduleCode(
+      FileInput file, String[] lines, int from, int to, List<Draft> out) {
+    String text = slice(lines, from, to);
+    if (tokens(text) > MAX_TOKENS) {
+      windowRange(file, lines, "MODULE_CODE", from, to, null, out);
+    } else {
+      out.add(
+          draft(
+              file,
+              null,
+              null,
+              "MODULE_CODE",
+              from,
+              to,
+              1,
+              1,
+              text,
+              List.of(),
+              List.of(),
+              null,
+              null));
     }
   }
 

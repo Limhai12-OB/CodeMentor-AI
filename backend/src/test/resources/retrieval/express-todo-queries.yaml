@@ -1,0 +1,15 @@
+# Retrieval query set for the express-todo fixture (P4-34). Paths are relative to the fixture root.
+fixture: express-todo
+queries:
+  - {id: e01, type: IDENTIFIER, query: "createApp", relevant: [src/app.js]}
+  - {id: e02, type: IDENTIFIER, query: "TodoStore", relevant: [src/store/todoStore.js]}
+  - {id: e03, type: IDENTIFIER, query: "requestLogger", relevant: [src/middleware/logger.js]}
+  - {id: e04, type: IDENTIFIER, query: "slugify", relevant: [src/utils/slug.mjs]}
+  - {id: e05, type: NATURAL, query: "mark a todo as done", relevant: [src/controllers/todoController.js, src/store/todoStore.js]}
+  - {id: e06, type: NATURAL, query: "delete a todo by id", relevant: [src/controllers/todoController.js, src/routes/todos.js]}
+  - {id: e07, type: NATURAL, query: "validate that a title is present", relevant: [src/controllers/todoController.js]}
+  - {id: e08, type: NATURAL, query: "log every request with its duration", relevant: [src/middleware/logger.js]}
+  - {id: e09, type: NATURAL, query: "start the http server on a port", relevant: [src/server.js]}
+  - {id: e10, type: NATURAL, query: "health check endpoint", relevant: [src/app.js]}
+  - {id: e11, type: CONCEPTUAL, query: "how are routes registered", relevant: [src/routes/todos.js, src/app.js]}
+  - {id: e12, type: CONCEPTUAL, query: "how is the API tested", relevant: [test/todos.test.js]}

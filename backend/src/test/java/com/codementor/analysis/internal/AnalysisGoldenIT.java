@@ -9,46 +9,52 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
- * Golden-file test of the whole analysis on the {@code spring-petshop} fixture (TESTING_STRATEGY.md
- * §3, §5; PRD AC-INT-01, -02, -04, -08). Facts are rendered as sorted text so diffs are reviewable.
+ * Golden-file tests of the whole analysis on each fixture project (TESTING_STRATEGY.md §3, §5; PRD
+ * AC-INT-01…-04, -08): spring-petshop (Java/Spring), express-todo (CommonJS/ESM, Express),
+ * next-blog (App Router, tsconfig aliases), nest-shop (decorator routes, DI) and mixed-monorepo
+ * (Spring + React TS + pnpm workspace). Facts are rendered as sorted text so diffs are reviewable.
  * Regenerate with {@code -Dgolden.update=true} and review every change.
  */
 class AnalysisGoldenIT extends AbstractFixtureIT {
 
-  static final Path GOLDENS = Path.of("src/test/resources/goldens/spring-petshop");
+  static final Path GOLDENS = Path.of("src/test/resources/goldens");
+  static final List<String> FACTS =
+      List.of(
+          "symbols",
+          "relations",
+          "technologies",
+          "entrypoints",
+          "routes",
+          "dependencies",
+          "modules",
+          "diagnostics");
 
   @Autowired JdbcClient jdbc;
 
-  @Test
-  void springPetshopMatchesTheGoldenFilesAndIsDeterministic() throws Exception {
-    byte[] archive = zipFixture("spring-petshop");
+  @ParameterizedTest
+  @ValueSource(
+      strings = {"spring-petshop", "express-todo", "next-blog", "nest-shop", "mixed-monorepo"})
+  void fixtureMatchesTheGoldenFilesAndIsDeterministic(String fixture) throws Exception {
+    byte[] archive = zipFixture(fixture);
     UUID first = importAndAwait(archive);
     long cacheRows =
         jdbc.sql("SELECT count(*) FROM file_analysis_cache").query(Long.class).single();
     UUID second = importAndAwait(archive);
 
-    for (String name :
-        List.of(
-            "symbols",
-            "relations",
-            "technologies",
-            "entrypoints",
-            "routes",
-            "dependencies",
-            "modules",
-            "diagnostics")) {
+    for (String name : FACTS) {
       String actual = render(name, first);
       assertThat(render(name, second))
-          .as("determinism of " + name + " (AC-INT-08)")
+          .as("determinism of " + fixture + " " + name + " (AC-INT-08)")
           .isEqualTo(actual);
-      Path golden = GOLDENS.resolve(name + ".txt");
+      Path golden = GOLDENS.resolve(fixture).resolve(name + ".txt");
       if (Boolean.getBoolean("golden.update")) {
-        Files.createDirectories(GOLDENS);
+        Files.createDirectories(golden.getParent());
         Files.writeString(golden, actual);
       }
       assertThat(actual)

@@ -17,7 +17,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P4 | Repository intelligence | 34 | 34 | ✅ Done (P4-33 not needed) | G4a, G4 | G4a ✅ 2026-11-29: GO (Tree-sitter, with the spike's 5 conditions); P4-33 fallback dropped · G4 ✅ 2026-11-30 (owner: "next") |
 | P5 | Learning path | 14 | 13 | ✅ Done (P5-10 conditional, not built) | G5 | ✅ 2026-11-30 (lesson default → gemma3:4b) |
 | P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
-| P7 | Lessons | 11 | 11 | 🟡 Awaiting G7 review (expert checklist pending) | G7 | — |
+| P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
 | P8 | Practice Lab | 17 | 0 | ⬜ Not started | G8 (v0.2.0-beta) | — |
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |

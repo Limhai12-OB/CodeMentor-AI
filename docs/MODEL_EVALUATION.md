@@ -229,4 +229,4 @@ The guard catches the cross-project case. A misattributed class from the same pr
 - **Prompt v3 with a concrete example** ("Transactions in <a class…>"): the class leak stopped, but the example word was copied ("Transactions in useLikes.useLikes" for a hooks topic). The fix was a fully abstract form, "<the concept> in <a class or file from the anchors>", plus a relevance guard: a title must share a word with its concept's label or key.
 - **Final v3:** every title is on-topic and names real project code ("React Components in LikeButton", "Component State with useLikes", "File-based Routing in layout.RootLayout"). 5/5 OK, all parts present, excerpts in all, displayed validity 1.00. Raw citation validity 0.84 (63/75) on this small sample; across all 24 live lessons it was **0.95** (392/415). One lesson used its one regeneration.
 
-**For the owner at G7:** the expert checklist in `docs/qa/G7_REVIEW_SHEET.md`.
+**Approved at G7 (2026-11-30).** The expert checklist (`docs/qa/G7_REVIEW_SHEET.md`) is deferred to before v1.0, together with the G6 ratings.

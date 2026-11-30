@@ -213,6 +213,16 @@ class DefaultAiGateway implements AiGateway {
   }
 
   @Override
+  public String configuredModel(TaskType task) {
+    return router.configured(task);
+  }
+
+  @Override
+  public int promptVersion(String templateId) {
+    return templates.latest(templateId).version();
+  }
+
+  @Override
   public boolean cancel(String generationId) {
     CancelToken token = running.get(generationId);
     if (token == null) {

@@ -39,6 +39,11 @@ class ModelRouter {
     this.catalog = catalog;
   }
 
+  /** The model assigned in settings, without availability checks. */
+  String configured(TaskType task) {
+    return settings.route(task).model();
+  }
+
   Selection select(TaskType task) {
     Route route = settings.route(task);
     boolean fallback = false;

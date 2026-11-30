@@ -169,6 +169,30 @@
         "required" : [ "activeJob", "analysis", "diagnostics", "index", "projectStatus" ],
         "type" : "object"
       },
+      "CitationRef" : {
+        "properties" : {
+          "endLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "marker" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "startLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "endLine", "fileId", "marker", "path", "startLine" ],
+        "type" : "object"
+      },
       "ComplexityView" : {
         "properties" : {
           "highestFanIn" : {
@@ -378,6 +402,89 @@
         "required" : [ "code", "correlationId", "createdAt", "exceptionClass", "id", "source" ],
         "type" : "object"
       },
+      "EvidenceRef" : {
+        "properties" : {
+          "endLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "retrievedVia" : {
+            "type" : "string"
+          },
+          "startLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "symbol" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "endLine", "fileId", "id", "path", "retrievedVia", "startLine", "symbol" ],
+        "type" : "object"
+      },
+      "ExplanationRequest" : {
+        "properties" : {
+          "depth" : {
+            "pattern" : "BEGINNER|INTERMEDIATE|ADVANCED",
+            "type" : "string"
+          },
+          "regenerate" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "target" : {
+            "$ref" : "#/components/schemas/ExplanationTarget"
+          }
+        },
+        "required" : [ "depth", "regenerate", "target" ],
+        "type" : "object"
+      },
+      "ExplanationTarget" : {
+        "description" : "Exactly the fields of its type are used.",
+        "properties" : {
+          "concept" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "endLine" : {
+            "format" : "int32",
+            "maximum" : 10000000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "path" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "startLine" : {
+            "format" : "int32",
+            "maximum" : 10000000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "symbolId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "type" : {
+            "pattern" : "FILE|SYMBOL|RANGE|CONCEPT",
+            "type" : "string"
+          }
+        },
+        "required" : [ "type" ],
+        "type" : "object"
+      },
       "ExternalDependencyView" : {
         "properties" : {
           "ecosystem" : {
@@ -585,6 +692,56 @@
             "type" : "boolean"
           }
         },
+        "type" : "object"
+      },
+      "GeneratedText" : {
+        "properties" : {
+          "citations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CitationRef"
+            },
+            "type" : "array"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "evidence" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EvidenceRef"
+            },
+            "type" : "array"
+          },
+          "fallbackUsed" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "limitedEvidence" : {
+            "type" : "boolean"
+          },
+          "markdown" : {
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "relatedCode" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RelatedCode"
+            },
+            "type" : "array"
+          },
+          "stale" : {
+            "type" : "boolean"
+          },
+          "stopped" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "citations", "createdAt", "evidence", "fallbackUsed", "id", "limitedEvidence", "markdown", "model", "relatedCode", "stale", "stopped" ],
         "type" : "object"
       },
       "GithubImportInput" : {
@@ -1968,6 +2125,41 @@
           }
         },
         "required" : [ "activeJob", "createdAt", "diskUsageBytes", "id", "lastOpenedAt", "learning", "name", "primaryLanguages", "sizeBytes", "sourceType", "status" ],
+        "type" : "object"
+      },
+      "RelatedCode" : {
+        "description" : "Deterministic relation from the analysis (never generated).",
+        "properties" : {
+          "confidence" : {
+            "enum" : [ "EXACT", "NAME_MATCH" ],
+            "type" : "string"
+          },
+          "direction" : {
+            "enum" : [ "OUT", "IN" ],
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "line" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "relation" : {
+            "type" : "string"
+          },
+          "symbolId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "confidence", "direction", "kind", "line", "name", "path", "relation", "symbolId" ],
         "type" : "object"
       },
       "RelatedReason" : {
@@ -4512,6 +4704,80 @@
         },
         "summary" : "Entry points (main methods, Spring Boot applications, …)",
         "tags" : [ "Project overview" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/explanations" : {
+      "post" : {
+        "operationId" : "explain",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExplanationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SseEmitter"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Explain a file, symbol, range or concept (SSE: queue, meta, thinking, delta, done, error)",
+        "tags" : [ "Explanations" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/explanations/{explanationId}" : {
+      "get" : {
+        "operationId" : "getExplanation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "explanationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GeneratedText"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A stored explanation",
+        "tags" : [ "Explanations" ]
       }
     },
     "/api/v1/projects/{projectId}/files/content" : {

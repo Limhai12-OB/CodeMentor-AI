@@ -13,6 +13,7 @@ public record InventoryFile(
     @Nullable String role,
     long sizeBytes,
     @Nullable Integer loc,
+    @Nullable Integer lineCount,
     @Nullable String sha256,
     @Nullable String encoding,
     boolean binary,

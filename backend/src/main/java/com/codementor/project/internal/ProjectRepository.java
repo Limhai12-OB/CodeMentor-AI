@@ -365,7 +365,7 @@ class ProjectRepository {
   List<com.codementor.project.InventoryFile> inventory(UUID projectId) {
     return jdbc.sql(
             """
-            SELECT id, path, language, role, size_bytes, loc, sha256, encoding, is_binary, ignore_reason, sensitive_reason,
+            SELECT id, path, language, role, size_bytes, loc, line_count, sha256, encoding, is_binary, ignore_reason, sensitive_reason,
                    masked_ranges::text AS masked, parse_status
             FROM project_file WHERE project_id = :p AND kind = 'FILE' ORDER BY path
             """)
@@ -378,6 +378,7 @@ class ProjectRepository {
                 rs.getString("role"),
                 rs.getLong("size_bytes"),
                 (Integer) rs.getObject("loc"),
+                (Integer) rs.getObject("line_count"),
                 rs.getString("sha256"),
                 rs.getString("encoding"),
                 rs.getBoolean("is_binary"),

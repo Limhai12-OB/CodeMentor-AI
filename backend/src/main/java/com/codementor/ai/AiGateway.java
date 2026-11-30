@@ -40,6 +40,15 @@ public interface AiGateway {
    */
   boolean interactiveGenerationActive();
 
+  /**
+   * The model currently assigned to a task in AI settings (not checked for availability). Used as a
+   * cache-key part: a cached artefact made with another model is shown as possibly outdated.
+   */
+  String configuredModel(TaskType task);
+
+  /** The active version of a prompt template (a cache-key part, PROMPT_DESIGN.md §9). */
+  int promptVersion(String templateId);
+
   /** Cancels a running generation; returns false if it already finished. */
   boolean cancel(String generationId);
 }

@@ -641,6 +641,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/explanations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Explain a file, symbol, range or concept (SSE: queue, meta, thinking, delta, done, error) */
+        post: operations["explain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/explanations/{explanationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A stored explanation */
+        get: operations["getExplanation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/files/content": {
         parameters: {
             query?: never;
@@ -1115,6 +1149,16 @@ export interface components {
             /** @enum {string} */
             projectStatus: "IMPORTING" | "ANALYZING" | "INDEXING" | "READY" | "PARTIAL" | "FAILED";
         };
+        CitationRef: {
+            /** Format: int32 */
+            endLine: number;
+            /** Format: uuid */
+            fileId: string;
+            marker: string;
+            path: string;
+            /** Format: int32 */
+            startLine: number;
+        };
         ComplexityView: {
             highestFanIn: components["schemas"]["SymbolMetric"][];
             largestFiles: components["schemas"]["FileMetric"][];
@@ -1182,6 +1226,35 @@ export interface components {
             /** Format: uuid */
             id: string;
             source: string | null;
+        };
+        EvidenceRef: {
+            /** Format: int32 */
+            endLine: number;
+            /** Format: uuid */
+            fileId: string;
+            id: string;
+            path: string;
+            retrievedVia: string;
+            /** Format: int32 */
+            startLine: number;
+            symbol: string | null;
+        };
+        ExplanationRequest: {
+            depth: string;
+            regenerate: boolean | null;
+            target: components["schemas"]["ExplanationTarget"];
+        };
+        /** @description Exactly the fields of its type are used. */
+        ExplanationTarget: {
+            concept?: string;
+            /** Format: int32 */
+            endLine?: number;
+            path?: string;
+            /** Format: int32 */
+            startLine?: number;
+            /** Format: uuid */
+            symbolId?: string;
+            type: string;
         };
         ExternalDependencyView: {
             ecosystem: string;
@@ -1256,6 +1329,21 @@ export interface components {
         };
         GeneratePathInput: {
             replaceActive?: boolean;
+        };
+        GeneratedText: {
+            citations: components["schemas"]["CitationRef"][];
+            /** Format: date-time */
+            createdAt: string;
+            evidence: components["schemas"]["EvidenceRef"][];
+            fallbackUsed: boolean;
+            /** Format: uuid */
+            id: string;
+            limitedEvidence: boolean;
+            markdown: string;
+            model: string;
+            relatedCode: components["schemas"]["RelatedCode"][];
+            stale: boolean;
+            stopped: boolean;
         };
         GithubImportInput: {
             commitSha?: string;
@@ -1767,6 +1855,21 @@ export interface components {
             sourceType: "ZIP" | "GITHUB";
             /** @enum {string} */
             status: "IMPORTING" | "ANALYZING" | "INDEXING" | "READY" | "PARTIAL" | "FAILED";
+        };
+        /** @description Deterministic relation from the analysis (never generated). */
+        RelatedCode: {
+            /** @enum {string} */
+            confidence: "EXACT" | "NAME_MATCH";
+            /** @enum {string} */
+            direction: "OUT" | "IN";
+            kind: string;
+            /** Format: int32 */
+            line: number;
+            name: string;
+            path: string;
+            relation: string;
+            /** Format: uuid */
+            symbolId: string;
         };
         RelatedReason: {
             confidence: string | null;
@@ -3151,6 +3254,55 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["EntryPointView"][];
+                };
+            };
+        };
+    };
+    explain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExplanationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
+    getExplanation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                explanationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GeneratedText"];
                 };
             };
         };

@@ -169,7 +169,18 @@ class LessonService {
                   finished.words(),
                   finished.references());
               events.publishEvent(new LessonReady(topic.topicId(), topic.projectId()));
-              return LessonService.this.done(repository.ready(topicId).orElseThrow(), "OK");
+              Map<String, Object> d =
+                  LessonService.this.done(repository.ready(topicId).orElseThrow(), "OK");
+              // Evaluation stats (AI_EVALUATION §3): raw citation validity, excerpts, regeneration.
+              Map<String, Object> stats = new LinkedHashMap<>();
+              stats.put("citationsRemoved", finished.citationsRemoved());
+              stats.put("excerpts", finished.excerpts());
+              stats.put("words", finished.words());
+              stats.put("regenerated", finished.regenerated());
+              stats.put("totalMs", f.result().stats().totalMs());
+              stats.put("firstContentMs", f.result().stats().firstContentMs());
+              d.put("stats", stats);
+              return d;
             } catch (ApiException e) {
               repository.markFailed(lessonId);
               throw e;
@@ -184,7 +195,10 @@ class LessonService {
       LessonSections.Sections sections,
       int words,
       List<LessonRepository.Reference> references,
-      String model) {}
+      String model,
+      boolean regenerated,
+      int citationsRemoved,
+      int excerpts) {}
 
   /**
    * §4.3 steps 2–8: sections, excerpts and grounding (one non-streamed regeneration if they fail),
@@ -221,7 +235,15 @@ class LessonService {
     int words = LessonSections.wordCount(markdown);
     if (words < 350 || words > 1_400)
       log.info("Lesson for topic {} has {} words (target 350–1 400)", topic.topicId(), words);
-    return new Finished(markdown, sections, words, references(c, result), model);
+    return new Finished(
+        markdown,
+        sections,
+        words,
+        references(c, result),
+        model,
+        problem != null,
+        result.rejections().size(),
+        result.excerpts().size());
   }
 
   /** Null when the lesson passes §4.3 steps 3, 5 and 6; else what's wrong. */

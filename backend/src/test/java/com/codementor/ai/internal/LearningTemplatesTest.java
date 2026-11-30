@@ -47,6 +47,9 @@ class LearningTemplatesTest {
         .contains("the module \"Persistence\"")
         .contains("explain, identify, trace")
         // v2 (P5-14): exact keys and count, no prerequisite/invented keys, one topic per concept.
+        // v3 (P7-11): the title example names no real class (it leaked into other projects).
+        .doesNotContain("PetService")
+        .contains("a class or file from the anchors")
         .contains("Write exactly 2 topic(s)")
         .contains("in this order: jpa.entity, spring.data.repository")
         .contains("Never write two topics for the same concept");

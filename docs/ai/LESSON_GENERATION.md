@@ -103,6 +103,8 @@ Final path is persisted atomically: `GENERATING` → `ACTIVE`, previous path →
 - **Anchors:** model-chosen anchor ids are restricted to the concept's own ids, and every anchor is validated against the index (`AnchorValidator`, FR-055) before saving. Topic views re-link anchors by symbol name after a re-analysis and mark them invalid if the symbol is gone.
 - **Repairs are logged** per path (job counter `repairs`, one log line each) for the evaluation.
 
+- **Topic titles (P7-11):** `module.topics` v3 asks for "<the concept> in <a class or file from the anchors>" without a concrete example, because concrete example words were copied into other projects' titles. `PathPlanner.groundedTitle` falls back to the catalogue label in two cases: the title names a class-like identifier found in none of the project's anchors, or the title shares no word with its concept.
+
 ## 4. Lesson generation (FR-059, FR-060)
 
 ### 4.1 Lesson content model

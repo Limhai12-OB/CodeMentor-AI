@@ -328,4 +328,52 @@ class PathPlannerTest {
         List.of(anchor("A-" + concept, path)),
         prereqs);
   }
+
+  @Test
+  void aTitleNamingCodeFromAnotherProjectFallsBackToTheCatalogueLabel() {
+    Candidate hooks =
+        candidate(
+            "react.hooks",
+            "BEGINNER",
+            "React",
+            List.of(),
+            new Anchor(
+                "A1",
+                UUID.randomUUID(),
+                "blog/src/hooks/useLikes.ts",
+                UUID.randomUUID(),
+                "blog/src/hooks/useLikes.ts#useLikes",
+                "useLikes(slug)",
+                1,
+                9),
+            new Anchor(
+                "A2",
+                UUID.randomUUID(),
+                "blog/src/components/LikeButton.tsx",
+                null,
+                null,
+                null,
+                1,
+                5));
+    var byKey = java.util.Map.of("react.hooks", hooks);
+    List<String> repairs = new ArrayList<>();
+    // G7 finding: the prompt's example class leaked into another project.
+    assertThat(
+            PathPlanner.groundedTitle(
+                "Building React Components in PetService", hooks, byKey, repairs))
+        .isEqualTo("react.hooks label");
+    assertThat(repairs).singleElement().asString().contains("'PetService'");
+    // Names that exist here, and generic language names, are kept.
+    assertThat(PathPlanner.groundedTitle("Hooks in LikeButton", hooks, byKey, repairs))
+        .isEqualTo("Hooks in LikeButton");
+    assertThat(
+            PathPlanner.groundedTitle(
+                "React hook in JavaScript and TypeScript", hooks, byKey, repairs))
+        .isEqualTo("React hook in JavaScript and TypeScript");
+    assertThat(repairs).hasSize(1);
+    // Copied example words: a title about something else falls back too (P7-11 re-run).
+    assertThat(PathPlanner.groundedTitle("Transactions in useLikes", hooks, byKey, repairs))
+        .isEqualTo("react.hooks label");
+    assertThat(repairs.getLast()).contains("isn't about 'react.hooks'");
+  }
 }

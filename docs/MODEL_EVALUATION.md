@@ -202,3 +202,31 @@ Answers for human rating: `docs/qa/G6_REVIEW_SHEET.md`.
 - Route `EXPLANATION` and `TUTOR_CHAT` to **gemma3:4b**.
 - Keep `EXPLANATION_DEEP` on qwen2.5:7b (it worked; gemma3:4b is faster if preferred).
 - Keep qwen3:4b selectable with its reasoning warning.
+
+## Run #6 · 2026-11-30 · Lessons DS-LES (P7-11, gate G7) · Ollama 0.40.11 · Apple M4 · 16 GB
+
+**Harness:** `LessonLiveAiIT` (`./mvnw verify -Plive-ai -Dit.test=LessonLiveAiIT [-Dlessons.fixtures=… -Dlessons.perFixture=5]`). For each fixture it generates a real learning path, then a lesson for up to 5 anchored topics. Prefetch is off, so every lesson is a fresh, explicit generation. The default routing is used: `LESSON_GENERATION` → gemma3:4b. Answers for the expert checklist are in `docs/qa/G7_REVIEW_SHEET.md`.
+
+| Metric (14 lessons: spring-petshop 5, next-blog 5, express-todo 4) | Result | Target (AI_EVALUATION §3) |
+|---|---|---|
+| Lessons completed | **14/14** | — |
+| All 8 parts present (concept, why, implementation, walkthrough, analogy, mistakes, summary, checks) | **14/14** | required sections ≥ 0.95 |
+| ≥ 1 verbatim excerpt from the topic's own code | **14/14** | excerpt grounding ≥ 0.95 |
+| Raw citation validity | **0.97** (247/255) | ≥ 0.90 |
+| Displayed citation validity | **1.00** | = 1.00 |
+| Within 350–1 400 words | **14/14** (423–685) | — |
+| Needed the one allowed regeneration | 0/14 | — |
+| Median first content / total | **5.6 s / 35.4 s** | first section ≤ 10 s, full ≤ 120 s |
+| Expert checklist (human) | **pending:** `docs/qa/G7_REVIEW_SHEET.md` | ≥ 4.0/5 |
+
+**Finding: titles naming code from another project.** Path topic titles included "Building React Components in PetService" (next-blog) and "REST Controllers & Routing in PetService" (spring-petshop). The `module.topics` prompt's example title, "Transactions in PetService", was being copied. Two fixes:
+- `module.topics` **v3** uses a neutral example and asks for a class from the concept's anchors.
+- A deterministic guard in `PathPlanner.groundedTitle`: a title naming a class-like identifier that appears in none of the project's anchors falls back to the catalogue label (logged as a repair).
+
+The guard catches the cross-project case. A misattributed class from the same project (PetService for controllers) is only addressed by the prompt change. The re-run below checks it.
+
+**Re-runs on next-blog (5 lessons each):**
+- **Prompt v3 with a concrete example** ("Transactions in <a class…>"): the class leak stopped, but the example word was copied ("Transactions in useLikes.useLikes" for a hooks topic). The fix was a fully abstract form, "<the concept> in <a class or file from the anchors>", plus a relevance guard: a title must share a word with its concept's label or key.
+- **Final v3:** every title is on-topic and names real project code ("React Components in LikeButton", "Component State with useLikes", "File-based Routing in layout.RootLayout"). 5/5 OK, all parts present, excerpts in all, displayed validity 1.00. Raw citation validity 0.84 (63/75) on this small sample; across all 24 live lessons it was **0.95** (392/415). One lesson used its one regeneration.
+
+**For the owner at G7:** the expert checklist in `docs/qa/G7_REVIEW_SHEET.md`.

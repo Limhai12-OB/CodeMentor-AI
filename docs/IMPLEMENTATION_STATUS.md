@@ -53,7 +53,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 - **Quality checks:** a lesson must have its key sections and must teach from the topic's own code. Otherwise it is regenerated once, and if that fails the previous lesson is kept.
 - **Opening and finishing:** opening a lesson marks the topic in progress; Mark complete has Undo. Simpler/Deeper regenerates the lesson at another depth.
 - **Prefetch:** the next lesson is prepared in the background (if enabled) and steps aside the moment you ask the AI for something.
-- **Not yet:** the live lesson-quality evaluation (P7-11).
+- **Evaluated** (MODEL_EVALUATION Run #6): 14/14 live lessons complete with all parts and the project's own code. Displayed citations are always valid; raw validity is 0.97. Median 5.6 s to the first text, 35 s in total. The expert checklist is pending at G7.
 
 ## Working since Phase 6 (v0.1.0-alpha): Code Deep Dive and tutor
 - **Code workspace** (`/projects/{id}/code`, replaces the Files page; old links redirect):

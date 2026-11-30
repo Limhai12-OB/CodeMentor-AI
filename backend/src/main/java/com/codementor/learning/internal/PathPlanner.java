@@ -240,7 +240,7 @@ final class PathPlanner {
       out.add(
           new PlannedTopic(
               concept,
-              clip(t.title().strip(), 120),
+              groundedTitle(clip(t.title().strip(), 120), c, byKey, repairs),
               t.description() == null ? null : clip(t.description().strip(), 300),
               objectives,
               difficulty,
@@ -295,6 +295,77 @@ final class PathPlanner {
             "Describe where " + label + " matters in a project like this one")
         : List.of(
             "Explain what " + label + " means", "Identify " + label + " in this project's code");
+  }
+
+  private static final java.util.regex.Pattern CODE_NAME =
+      java.util.regex.Pattern.compile("\\b[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)+\\b");
+  private static final Set<String> GENERIC_NAMES =
+      Set.of("JavaScript", "TypeScript", "GraphQl", "WebSocket", "WebSockets");
+
+  /**
+   * Measured in P7-11: titles copied the prompt's example class ("… in PetService") into other
+   * projects. A title naming a class-like identifier that appears in none of this project's anchors
+   * falls back to the catalogue label.
+   */
+  static String groundedTitle(
+      String title, Candidate c, Map<String, Candidate> byKey, List<String> repairs) {
+    Set<String> known = new java.util.HashSet<>(GENERIC_NAMES);
+    for (Candidate k : byKey.values()) {
+      for (Anchor a : k.anchors()) {
+        String file = a.path().substring(a.path().lastIndexOf('/') + 1);
+        known.add(file.contains(".") ? file.substring(0, file.indexOf('.')) : file);
+        if (a.symbol() != null) {
+          for (String part : a.symbol().split("[.#(),\\s]+")) if (!part.isEmpty()) known.add(part);
+        }
+      }
+    }
+    java.util.regex.Matcher m = CODE_NAME.matcher(title);
+    while (m.find()) {
+      if (!known.contains(m.group())) {
+        repairs.add(
+            "topics: title of '"
+                + c.key()
+                + "' names '"
+                + m.group()
+                + "', which isn't in this project; catalogue label used");
+        return c.label();
+      }
+    }
+    // Measured in the P7-11 re-run: example words were copied into unrelated titles ("Transactions
+    // in useLikes" for a hooks topic). A title must share a word with its concept's label or key.
+    Set<String> said = words(title);
+    said.retainAll(words(c.label() + " " + c.key().replace('.', ' ')));
+    if (said.isEmpty()) {
+      repairs.add(
+          "topics: title '"
+              + clip(title, 60)
+              + "' isn't about '"
+              + c.key()
+              + "'; catalogue label used");
+      return c.label();
+    }
+    return title;
+  }
+
+  private static final Set<String> STOP =
+      Set.of(
+          "the", "and", "for", "with", "how", "this", "that", "your", "into", "from", "using",
+          "use", "its", "our", "app", "project");
+
+  /**
+   * Lower-case words of 3+ letters, singular (trailing "s" dropped), without stop words; camelCase
+   * split.
+   */
+  static Set<String> words(String text) {
+    Set<String> out = new java.util.HashSet<>();
+    for (String w :
+        text.replaceAll("([a-z])([A-Z])", "$1 $2")
+            .toLowerCase(java.util.Locale.ROOT)
+            .split("[^a-z0-9]+")) {
+      if (w.length() < 3 || STOP.contains(w)) continue;
+      out.add(w.endsWith("s") && w.length() > 3 ? w.substring(0, w.length() - 1) : w);
+    }
+    return out;
   }
 
   static String clampDifficulty(String proposed, String prior) {

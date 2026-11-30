@@ -15,7 +15,7 @@
         "properties": {
           "type": { "enum": ["MCQ", "TRUE_FALSE", "CODE_READING", "EXPLANATION", "SHORT_ANSWER", "DEBUGGING"] },
           "difficulty": { "enum": ["beginner", "intermediate", "advanced"] },
-          "prompt": { "type": "string", "minLength": 5, "maxLength": 1000 },
+          "prompt": { "type": "string", "minLength": 1, "maxLength": 1000 },
           "options": { "type": "array", "items": { "type": "string", "maxLength": 300 } },
           "correctIndex": { "type": "integer", "minimum": 0, "maximum": 3 },
           "correctBoolean": { "type": "boolean" },
@@ -28,7 +28,7 @@
               "additionalProperties": false,
               "required": ["criterion", "weight", "critical"],
               "properties": {
-                "criterion": { "type": "string", "minLength": 3, "maxLength": 200 },
+                "criterion": { "type": "string", "minLength": 1, "maxLength": 200 },
                 "weight": { "type": "integer", "minimum": 1, "maximum": 3 },
                 "critical": { "type": "boolean" }
               }
@@ -45,7 +45,7 @@
             }
           },
           "hint": { "type": "string", "maxLength": 400 },
-          "explanation": { "type": "string", "minLength": 3, "maxLength": 1500 },
+          "explanation": { "type": "string", "minLength": 1, "maxLength": 1500 },
           "concepts": { "type": "array", "items": { "type": "string", "maxLength": 80 } }
         }
       }

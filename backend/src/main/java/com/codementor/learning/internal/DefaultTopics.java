@@ -35,9 +35,9 @@ class DefaultTopics implements Topics {
     Map<String, String> labels = new LinkedHashMap<>();
     catalogue.concepts().forEach(c -> labels.put(c.key(), c.label()));
     catalogue.foundational().forEach(c -> labels.put(c.key(), c.label()));
+    List<String> conceptKeys = repository.topicConcepts(topicId);
     List<String> concepts = new ArrayList<>();
-    for (String key : repository.topicConcepts(topicId))
-      concepts.add(labels.getOrDefault(key, key));
+    for (String key : conceptKeys) concepts.add(labels.getOrDefault(key, key));
     List<Anchor> anchors =
         repository.anchors(topicId).stream()
             .map(a ->
@@ -60,6 +60,7 @@ class DefaultTopics implements Topics {
             t.estMinutes(),
             t.objectives(),
             concepts,
+            List.copyOf(conceptKeys),
             t.prerequisites().stream()
                 .map(byId::get)
                 .filter(java.util.Objects::nonNull)

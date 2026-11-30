@@ -32,6 +32,7 @@ public interface Topics {
       int estMinutes,
       List<String> objectives,
       List<String> conceptLabels,
+      List<String> conceptKeys,
       List<String> prerequisiteTitles,
       List<Anchor> anchors,
       boolean generalConcept,

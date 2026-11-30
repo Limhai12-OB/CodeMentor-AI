@@ -58,6 +58,41 @@ class DefaultContextAssembler implements ContextAssembler {
       String kind,
       @Nullable String symbol,
       String retrievedVia) {
+    MaskedFile mf = masked(projectId, fileId);
+    if (mf == null) return null;
+    FileRow f = mf.row();
+    String text = mf.text();
+    String[] lines = text.split("\\R", -1);
+    int last = lines.length;
+    while (last > 1 && lines[last - 1].isEmpty()) last--;
+    int from = Math.max(1, Math.min(start, last));
+    int to = Math.max(from, Math.min(end, last));
+    int width = String.valueOf(to).length();
+    StringBuilder b = new StringBuilder();
+    for (int l = from; l <= to; l++) {
+      if (l > from) b.append('\n');
+      b.append(String.format("%" + width + "d | ", l)).append(PromptText.escape(lines[l - 1]));
+    }
+    String body = b.toString();
+    return new EvidenceBlock(
+        id,
+        fileId,
+        f.path(),
+        from,
+        to,
+        kind,
+        symbol,
+        retrievedVia,
+        body,
+        TokenBudget.code(body) + 20);
+  }
+
+  private record MaskedFile(FileRow row, String text) {}
+
+  /**
+   * Reads a project file with its secrets masked; null if unreadable; throws for sensitive files.
+   */
+  private @Nullable MaskedFile masked(UUID projectId, UUID fileId) {
     FileRow f =
         jdbc.sql(
                 """
@@ -88,29 +123,13 @@ class DefaultContextAssembler implements ContextAssembler {
     } catch (IOException | PathGuard.Denied e) {
       return null;
     }
-    String[] lines = text.split("\\R", -1);
-    int last = lines.length;
-    while (last > 1 && lines[last - 1].isEmpty()) last--;
-    int from = Math.max(1, Math.min(start, last));
-    int to = Math.max(from, Math.min(end, last));
-    int width = String.valueOf(to).length();
-    StringBuilder b = new StringBuilder();
-    for (int l = from; l <= to; l++) {
-      if (l > from) b.append('\n');
-      b.append(String.format("%" + width + "d | ", l)).append(PromptText.escape(lines[l - 1]));
-    }
-    String body = b.toString();
-    return new EvidenceBlock(
-        id,
-        fileId,
-        f.path(),
-        from,
-        to,
-        kind,
-        symbol,
-        retrievedVia,
-        body,
-        TokenBudget.code(body) + 20);
+    return new MaskedFile(f, text);
+  }
+
+  @Override
+  public @Nullable String maskedText(UUID projectId, UUID fileId) {
+    MaskedFile mf = masked(projectId, fileId);
+    return mf == null ? null : mf.text();
   }
 
   @Override

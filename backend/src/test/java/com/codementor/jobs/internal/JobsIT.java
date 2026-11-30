@@ -1,7 +1,6 @@
 package com.codementor.jobs.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.codementor.jobs.JobContext;
 import com.codementor.jobs.JobHandler;
@@ -39,6 +38,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** P1-13: persistent jobs, progress over SSE, cancellation, failures and restart recovery. */
 @Import(JobsIT.TestHandlerConfig.class)
+// The test handler replaces the production grading handler (same bean name) in this context only.
+@org.springframework.test.context.TestPropertySource(
+    properties = "spring.main.allow-bean-definition-overriding=true")
 class JobsIT extends AbstractIntegrationTest {
 
   enum Mode {
@@ -53,12 +55,12 @@ class JobsIT extends AbstractIntegrationTest {
   static volatile String worker;
 
   /**
-   * Test-only handler on a type that has no production handler yet (REINDEX and lesson prefetch now
-   * have one; grading arrives in Phase 8).
+   * Test-only handler for GRADE_ATTEMPT. Every job type has a production handler now, so this bean
+   * overrides the grading handler by name.
    */
   @TestConfiguration
   static class TestHandlerConfig {
-    @Bean
+    @Bean("gradingJob")
     JobHandler testPipelineHandler() {
       return new JobHandler() {
         @Override
@@ -245,12 +247,6 @@ class JobsIT extends AbstractIntegrationTest {
     HttpResponse<String> r = post("/api/v1/jobs/" + ref.id() + "/resume");
     assertThat(r.statusCode()).isEqualTo(409);
     assertThat(json.readValue(r.body(), Map.class).get("code")).isEqualTo("JOB_NOT_RESUMABLE");
-  }
-
-  @Test
-  void submittingATypeWithoutHandlerFails() {
-    assertThatThrownBy(() -> jobs.submit(JobType.GENERATE_QUIZ, null, Map.of()))
-        .isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test

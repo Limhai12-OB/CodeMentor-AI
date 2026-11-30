@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A generation request. Either a prompt template (id + variables, rendered by the template
@@ -15,6 +16,7 @@ import java.util.UUID;
  * @param variables template variables
  * @param messages explicit chat messages (nullable when a template is used)
  * @param interactive interactive requests are served before background ones
+ * @param seed overrides the route's seed (a grading second opinion); null keeps the route's
  */
 public record GenerationRequest(
     TaskType task,
@@ -22,7 +24,8 @@ public record GenerationRequest(
     String templateId,
     Map<String, Object> variables,
     List<ChatMessage> messages,
-    boolean interactive) {
+    boolean interactive,
+    @Nullable Integer seed) {
 
   public GenerationRequest {
     Objects.requireNonNull(task, "task");
@@ -42,12 +45,24 @@ public record GenerationRequest(
       String templateId,
       Map<String, Object> variables,
       boolean interactive) {
-    return new GenerationRequest(task, projectId, templateId, variables, null, interactive);
+    return new GenerationRequest(task, projectId, templateId, variables, null, interactive, null);
   }
 
   public static GenerationRequest ofMessages(
       TaskType task, List<ChatMessage> messages, boolean interactive) {
-    return new GenerationRequest(task, null, null, null, messages, interactive);
+    return new GenerationRequest(task, null, null, null, messages, interactive, null);
+  }
+
+  /** The same request with another sampling seed. */
+  public GenerationRequest withSeed(int newSeed) {
+    return new GenerationRequest(
+        task,
+        projectId,
+        templateId,
+        variables,
+        messages.isEmpty() ? null : messages,
+        interactive,
+        newSeed);
   }
 
   /** A chat message; role is {@code system}, {@code user} or {@code assistant}. */

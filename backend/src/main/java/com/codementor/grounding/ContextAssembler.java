@@ -43,6 +43,13 @@ public interface ContextAssembler {
       String retrievedVia);
 
   /**
+   * The whole file with its secrets masked (for parsing, e.g. debugging-question mutations). Throws
+   * {@link SensitiveContentException} for sensitive files; null if the file can't be read, is
+   * ignored or binary, or isn't part of the project.
+   */
+  @Nullable String maskedText(UUID projectId, UUID fileId);
+
+  /**
    * Priority packing (RAG §8.2): lower priority values first, each capped at its share of the
    * budget; unused shares cascade to later priorities; blocks are included whole or not at all.
    */

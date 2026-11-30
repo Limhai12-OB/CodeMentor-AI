@@ -169,6 +169,298 @@
         "required" : [ "activeJob", "analysis", "diagnostics", "index", "projectStatus" ],
         "type" : "object"
       },
+      "AnswerEvidence" : {
+        "properties" : {
+          "endLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "marker" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "startLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "endLine", "fileId", "marker", "path", "startLine" ],
+        "type" : "object"
+      },
+      "AnswerFeedback" : {
+        "properties" : {
+          "didWell" : {
+            "type" : "string"
+          },
+          "improve" : {
+            "type" : "string"
+          },
+          "keyIdea" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "didWell", "improve", "keyIdea" ],
+        "type" : "object"
+      },
+      "AnswerInput" : {
+        "properties" : {
+          "booleanAnswer" : {
+            "type" : "boolean"
+          },
+          "selectedIndex" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnswerResult" : {
+        "properties" : {
+          "confidence" : {
+            "type" : [ "string", "null" ]
+          },
+          "correct" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "criteria" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CriterionResult"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "disputeReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "disputed" : {
+            "type" : "boolean"
+          },
+          "evidence" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnswerEvidence"
+            },
+            "type" : "array"
+          },
+          "expected" : {
+            "$ref" : "#/components/schemas/ExpectedAnswer"
+          },
+          "explanation" : {
+            "type" : "string"
+          },
+          "feedback" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/AnswerFeedback"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "grader" : {
+            "type" : [ "string", "null" ]
+          },
+          "hintUsed" : {
+            "type" : "boolean"
+          },
+          "misconception" : {
+            "type" : [ "string", "null" ]
+          },
+          "pendingReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "questionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "score" : {
+            "type" : [ "number", "null" ]
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "yourAnswer" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/AnswerInput"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "confidence", "correct", "criteria", "disputeReason", "disputed", "evidence", "expected", "explanation", "feedback", "grader", "hintUsed", "misconception", "pendingReason", "questionId", "score", "status", "yourAnswer" ],
+        "type" : "object"
+      },
+      "AnswerSaved" : {
+        "properties" : {
+          "answered" : {
+            "type" : "boolean"
+          },
+          "questionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "answered", "questionId" ],
+        "type" : "object"
+      },
+      "AttemptAnswerState" : {
+        "properties" : {
+          "answered" : {
+            "type" : "boolean"
+          },
+          "hintUsed" : {
+            "type" : "boolean"
+          },
+          "questionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "answered", "hintUsed", "questionId" ],
+        "type" : "object"
+      },
+      "AttemptObjective" : {
+        "properties" : {
+          "correct" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "correct", "total" ],
+        "type" : "object"
+      },
+      "AttemptResult" : {
+        "properties" : {
+          "aiEvaluated" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "answers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptAnswerState"
+            },
+            "type" : "array"
+          },
+          "gradingJob" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/JobView"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "objective" : {
+            "$ref" : "#/components/schemas/ObjectiveScore"
+          },
+          "quizId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "results" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnswerResult"
+            },
+            "type" : "array"
+          },
+          "score" : {
+            "type" : [ "number", "null" ]
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "topicCompleted" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "aiEvaluated", "answers", "gradingJob", "id", "objective", "quizId", "results", "score", "startedAt", "status", "submittedAt", "topicCompleted" ],
+        "type" : "object"
+      },
+      "AttemptSummary" : {
+        "properties" : {
+          "aiEvaluated" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "objective" : {
+            "$ref" : "#/components/schemas/AttemptObjective"
+          },
+          "pending" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "quizId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "score" : {
+            "type" : [ "number", "null" ]
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "topicTitle" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "aiEvaluated", "id", "objective", "pending", "quizId", "score", "submittedAt", "topicTitle" ],
+        "type" : "object"
+      },
+      "AttemptView" : {
+        "properties" : {
+          "answers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptAnswerState"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "quizId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "answers", "id", "quizId", "startedAt", "status", "submittedAt" ],
+        "type" : "object"
+      },
       "ChatContext" : {
         "description" : "Code the learner is looking at: a file, a range of it, or a symbol.",
         "properties" : {
@@ -388,6 +680,39 @@
         "required" : [ "error", "isLoopback", "latencyMs", "reachable", "version" ],
         "type" : "object"
       },
+      "CreateQuizInput" : {
+        "properties" : {
+          "questionCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "types" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "CriterionResult" : {
+        "properties" : {
+          "criterion" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "judgement" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "criterion", "id", "judgement", "reason" ],
+        "type" : "object"
+      },
       "CursorPageChatMessage" : {
         "properties" : {
           "items" : {
@@ -449,6 +774,14 @@
           }
         },
         "required" : [ "byCode", "errors", "warnings" ],
+        "type" : "object"
+      },
+      "DisputeInput" : {
+        "properties" : {
+          "reason" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "Duplicates" : {
@@ -516,6 +849,23 @@
         "required" : [ "code", "correlationId", "createdAt", "exceptionClass", "id", "source" ],
         "type" : "object"
       },
+      "EvaluateInput" : {
+        "properties" : {
+          "scope" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "EvaluateStarted" : {
+        "properties" : {
+          "job" : {
+            "$ref" : "#/components/schemas/JobRef"
+          }
+        },
+        "required" : [ "job" ],
+        "type" : "object"
+      },
       "EvidenceRef" : {
         "properties" : {
           "endLine" : {
@@ -544,6 +894,28 @@
           }
         },
         "required" : [ "endLine", "fileId", "id", "path", "retrievedVia", "startLine", "symbol" ],
+        "type" : "object"
+      },
+      "ExpectedAnswer" : {
+        "properties" : {
+          "accepted" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "correctBoolean" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "correctIndex" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "modelAnswer" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "accepted", "correctBoolean", "correctIndex", "modelAnswer" ],
         "type" : "object"
       },
       "ExplanationRequest" : {
@@ -1036,6 +1408,15 @@
           }
         },
         "required" : [ "hint", "installed", "label", "model", "probe", "task", "warnings" ],
+        "type" : "object"
+      },
+      "HintView" : {
+        "properties" : {
+          "hint" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "hint" ],
         "type" : "object"
       },
       "ImportStarted" : {
@@ -1993,6 +2374,20 @@
         "required" : [ "host", "local", "purpose", "when" ],
         "type" : "object"
       },
+      "ObjectiveScore" : {
+        "properties" : {
+          "correct" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "correct", "total" ],
+        "type" : "object"
+      },
       "OverviewView" : {
         "properties" : {
           "complexity" : {
@@ -2040,6 +2435,34 @@
           }
         },
         "required" : [ "complexity", "entryPoints", "keyComponents", "modules", "routes", "routesCount", "status", "structure", "technologies" ],
+        "type" : "object"
+      },
+      "PageAttemptSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
         "type" : "object"
       },
       "PageProcessingDiagnostic" : {
@@ -2452,6 +2875,48 @@
         "required" : [ "activeJob", "createdAt", "diskUsageBytes", "id", "lastOpenedAt", "learning", "name", "primaryLanguages", "sizeBytes", "sourceType", "status" ],
         "type" : "object"
       },
+      "QuestionView" : {
+        "properties" : {
+          "answerFormat" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : "string"
+          },
+          "excerpt" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/QuizExcerpt"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "hasHint" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "options" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : [ "array", "null" ]
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "prompt" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "answerFormat", "difficulty", "excerpt", "hasHint", "id", "options", "position", "prompt", "type" ],
+        "type" : "object"
+      },
       "QuickConcept" : {
         "properties" : {
           "citations" : {
@@ -2475,6 +2940,169 @@
           }
         },
         "required" : [ "citations", "concept", "limitedEvidence", "markdown", "topicId" ],
+        "type" : "object"
+      },
+      "QuizExcerpt" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "endLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "modified" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/QuizModification"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "startLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "code", "endLine", "language", "modified", "path", "startLine" ],
+        "type" : "object"
+      },
+      "QuizModification" : {
+        "properties" : {
+          "after" : {
+            "type" : "string"
+          },
+          "before" : {
+            "type" : "string"
+          },
+          "line" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "operator" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "after", "before", "line", "operator" ],
+        "type" : "object"
+      },
+      "QuizStarted" : {
+        "properties" : {
+          "job" : {
+            "$ref" : "#/components/schemas/JobRef"
+          },
+          "quizId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "job", "quizId" ],
+        "type" : "object"
+      },
+      "QuizSummary" : {
+        "properties" : {
+          "attempts" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "bestScore" : {
+            "type" : [ "number", "null" ]
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "job" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/JobView"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "questionCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "types" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "attempts", "bestScore", "createdAt", "id", "job", "kind", "questionCount", "status", "topicId", "types" ],
+        "type" : "object"
+      },
+      "QuizView" : {
+        "properties" : {
+          "attempts" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "bestScore" : {
+            "type" : [ "number", "null" ]
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "generatorModel" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "questionCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "questions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/QuestionView"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "types" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "verifierModel" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "attempts", "bestScore", "createdAt", "generatorModel", "id", "kind", "questionCount", "questions", "status", "topicId", "types", "verifierModel" ],
         "type" : "object"
       },
       "RelatedCode" : {
@@ -3022,6 +3650,37 @@
           }
         },
         "required" : [ "directory", "files", "ignoredFiles", "languages", "loc", "path", "role", "sensitiveFiles" ],
+        "type" : "object"
+      },
+      "SubmitAnswer" : {
+        "properties" : {
+          "booleanAnswer" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "questionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "selectedIndex" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "booleanAnswer", "questionId", "selectedIndex", "text" ],
+        "type" : "object"
+      },
+      "SubmitAttemptInput" : {
+        "properties" : {
+          "answers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SubmitAnswer"
+            },
+            "type" : "array"
+          }
+        },
         "type" : "object"
       },
       "SymbolAnnotation" : {
@@ -4134,6 +4793,269 @@
         "tags" : [ "AI" ]
       }
     },
+    "/api/v1/attempts/{attemptId}" : {
+      "get" : {
+        "operationId" : "attempt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttemptResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "An attempt with results (answers revealed only after submission)",
+        "tags" : [ "Practice" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/answers/{questionId}" : {
+      "put" : {
+        "operationId" : "answer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnswerInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnswerSaved"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Save an answer (upsert)",
+        "tags" : [ "Practice" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/answers/{questionId}/dispute" : {
+      "delete" : {
+        "operationId" : "undispute",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnswerResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Withdraw a dispute",
+        "tags" : [ "Practice" ]
+      },
+      "post" : {
+        "operationId" : "dispute",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DisputeInput"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnswerResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mark a grade as disputed (excluded from mastery)",
+        "tags" : [ "Practice" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/evaluate" : {
+      "post" : {
+        "operationId" : "evaluate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EvaluateInput"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EvaluateStarted"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Evaluate pending answers, or re-evaluate all written answers",
+        "tags" : [ "Practice" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/questions/{questionId}/hint" : {
+      "post" : {
+        "operationId" : "hint",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HintView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reveal a question's hint (recorded; doesn't change grading)",
+        "tags" : [ "Practice" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/submit" : {
+      "post" : {
+        "operationId" : "submit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmitAttemptInput"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttemptResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Submit: 200 when everything was graded deterministically, 202 with gradingJob when written answers are being evaluated",
+        "tags" : [ "Practice" ]
+      }
+    },
     "/api/v1/generations/{generationId}/cancel" : {
       "post" : {
         "operationId" : "cancelGeneration",
@@ -4855,6 +5777,60 @@
         },
         "summary" : "Analysis, index and diagnostics status of a project",
         "tags" : [ "Search & analysis" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/attempts" : {
+      "get" : {
+        "operationId" : "history",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "topicId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageAttemptSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Submitted attempts of a project, newest first",
+        "tags" : [ "Practice" ]
       }
     },
     "/api/v1/projects/{projectId}/chat/messages" : {
@@ -6300,6 +7276,91 @@
         "tags" : [ "Project overview" ]
       }
     },
+    "/api/v1/quizzes/{quizId}" : {
+      "get" : {
+        "operationId" : "quiz",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A ready quiz; questions never include answers, rubric or explanation",
+        "tags" : [ "Practice" ]
+      }
+    },
+    "/api/v1/quizzes/{quizId}/attempts" : {
+      "get" : {
+        "operationId" : "quizAttempts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AttemptView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Attempts of a quiz, newest first",
+        "tags" : [ "Practice" ]
+      },
+      "post" : {
+        "operationId" : "start",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "quizId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttemptView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start an attempt (201), or resume the one in progress (200)",
+        "tags" : [ "Practice" ]
+      }
+    },
     "/api/v1/system/errors" : {
       "get" : {
         "operationId" : "listSystemErrors",
@@ -6529,6 +7590,72 @@
         },
         "summary" : "Set a topic's status (manual)",
         "tags" : [ "Learning" ]
+      }
+    },
+    "/api/v1/topics/{topicId}/quizzes" : {
+      "get" : {
+        "operationId" : "topicQuizzes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/QuizSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Quizzes of a topic, newest first",
+        "tags" : [ "Practice" ]
+      },
+      "post" : {
+        "operationId" : "createQuiz",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateQuizInput"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizStarted"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Generate a quiz for a topic (GENERATE_QUIZ job)",
+        "tags" : [ "Practice" ]
       }
     }
   }

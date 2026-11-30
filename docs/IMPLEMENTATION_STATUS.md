@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 Task-level progress, gates, and pending decisions are tracked in **[roadmap/STATUS_TRACKER.md](roadmap/STATUS_TRACKER.md)**. This file summarises what works for users and developers.
 
@@ -44,6 +44,22 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - Imports resolve through relative paths, tsconfig/jsconfig aliases and npm/pnpm workspaces.
   - Covered by four fixture projects with reviewed golden files.
   - Search quality, live bge-m3 hybrid recall@10: next-blog 0.933, express-todo 1.000.
+
+## In progress (Phase 8): quizzes and grading (backend done, UI next)
+- **Quizzes per topic (API):** 3–10 questions of six types (multiple choice, true/false, code reading, explanation, short answer, debugging).
+  - Code is the project's own lines, inserted by the system.
+  - Debugging questions are about a deterministic change, such as a removed `@Transactional` or a flipped condition. The model never invents bugs.
+- **Quality checks before you see a question:**
+  - deterministic validation (four distinct options, no "all/none of the above", no "NOT" questions, excerpts inside the evidence, rubrics with a critical criterion, no repeats of recent quizzes, hints that would give the answer away are removed);
+  - a second model answers each question without the key, and questions it disagrees with are dropped;
+  - one targeted retry, then the quiz fails if fewer than 3 questions survive.
+- **Grading:**
+  - objective answers and exact short answers are graded by code;
+  - written answers are judged criterion by criterion by the model, and the score is computed by code (0 / 0.5 / 1);
+  - borderline grades get a second opinion and a confidence level;
+  - while Ollama is down, written answers wait as *pending* and can be evaluated later.
+- **Also:** answers stay hidden until submission, hints are recorded but never change the grade, grades can be disputed, attempt history is kept, and passing with ≥ 70% completes the topic.
+- **Not yet:** the Practice screens (S7, S7a, S7b), the grading evaluation set (DS-GRD) and the quiz evaluation run (DS-QZ).
 
 ## Working since Phase 7 (in progress): lessons
 - **A lesson for every topic, built from your code:**

@@ -18,11 +18,11 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P5 | Learning path | 14 | 13 | ✅ Done (P5-10 conditional, not built) | G5 | ✅ 2026-11-30 (lesson default → gemma3:4b) |
 | P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
-| P8 | Practice Lab | 17 | 3 | 🔵 In progress | G8 (v0.2.0-beta) | — |
+| P8 | Practice Lab | 17 | 12 | 🔵 In progress | G8 (v0.2.0-beta) | — |
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 141 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 150 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
 
 ## 2. Pending owner decisions
 
@@ -226,18 +226,18 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P8-01 | Flyway `V070`: quiz, quiz_question(+concept, reference), quiz_attempt, quiz_answer, a… | M | ✅ | 2026-11-30 | p8 commit 1 | V066 (planned V070): quiz, quiz_question (+concept, reference), quiz_attempt (one IN_PROGRESS per quiz/learner), quiz_answer (upsert key), answer_evaluation; AssessmentSchemaIT |
 | P8-02 | Mutation operators (Java first. JS/TS/React/Express after P4d) | M | ✅ | 2026-11-30 | p8 commit 1 | codeintel.Mutations: Java via JavaParser (REMOVE_ANNOTATION allow-list, NEGATE_CONDITION, BOUNDARY_SHIFT, EQUALS_TO_IDENTITY, REMOVE_NULL_CHECK) and JS/TS/React/Express via Tree-sitter (REMOVE_AWAIT, STRICT_TO_LOOSE_EQUALITY, REMOVE_NEXT_CALL, REMOVE_EFFECT_DEPENDENCY, MUTATE_STATE_DIRECTLY); single-line, exact before/after; MutationsTest |
 | P8-03 | Templates `quiz.generate`, `quiz.verify` + schemas | S | ✅ | 2026-11-30 | p8 commit 1 | quiz.generate, quiz.verify (no keys sent), grading.rubric (learner answer delimited, no score from the model) + quiz-generate, quiz-verify, grading schemas; AssessmentTemplatesTest |
-| P8-04 | `GENERATE_QUIZ` job: context, generate, schema, semantic validation, blind verificati… | L | ⬜ | | | |
-| P8-05 | Quiz APIs: generate, list, get (no answers) | S | ⬜ | | | |
-| P8-06 | Attempts: start/resume, answer upsert, hint reveal, submit with deterministic grading | M | ⬜ | | | |
-| P8-07 | Short-answer deterministic positive match + pre-checks | S | ⬜ | | | |
-| P8-08 | Rubric grading: template, schema, aggregation, confidence, second opinion | L | ⬜ | | | |
-| P8-09 | `GRADE_ATTEMPT` job + `POST /evaluate` + pending when AI down | M | ⬜ | | | |
-| P8-10 | Disputes API | S | ⬜ | | | |
-| P8-11 | Attempt history APIs (per quiz, per project) | S | ⬜ | | | |
+| P8-04 | `GENERATE_QUIZ` job: context, generate, schema, semantic validation, blind verificati… | L | ✅ | 2026-11-30 | p8 commit 2 | QuizGenerationJob: anchors + retrieval evidence (3 500 tokens), mutations offered as facts, quiz.generate (schema + repair), QuizValidator (§4.2: negation, 4 distinct options, all/none, key range, excerpt within evidence, debugging on a known mutation, rubric 2–4 with critical, model answer ≤ 120 words, Jaccard duplicates vs last 2 quizzes, revealing hints removed, key-length bias), blind quiz.verify without keys, one targeted regeneration, < 3 valid → INVALID_OUTPUT; explanation citations validated into references; AssessmentIT, QuizValidatorTest |
+| P8-05 | Quiz APIs: generate, list, get (no answers) | S | ✅ | 2026-11-30 | p8 commit 2 | POST/GET /topics/{id}/quizzes, GET /quizzes/{id} (409 QUIZ_NOT_READY; no keys, rubric, model answer or explanation; verbatim masked excerpt; debugging shows the modified line) |
+| P8-06 | Attempts: start/resume, answer upsert, hint reveal, submit with deterministic grading | M | ✅ | 2026-11-30 | p8 commit 2 | POST /quizzes/{id}/attempts (201 new / 200 resume; one IN_PROGRESS via partial index + ON CONFLICT), PUT answers (upsert, format checked), hint (recorded, never changes grading), submit (200 all deterministic / 202 with gradingJob) |
+| P8-07 | Short-answer deterministic positive match + pre-checks | S | ✅ | 2026-11-30 | p8 commit 2 | GradingRules: normalised short-answer positive match; pre-checks (empty, < 3 words, copies the question) score 0 without the model; GradingRulesTest |
+| P8-08 | Rubric grading: template, schema, aggregation, confidence, second opinion | L | ✅ | 2026-11-30 | p8 commit 2 | RubricGrader + grading.rubric: every criterion judged once, quotes must be in the answer, evidence ⊆ given ids; §5.3 aggregation in code; borderline → second opinion (seed 4242), disagreement keeps the lower score with LOW confidence; seed override added to GenerationRequest |
+| P8-09 | `GRADE_ATTEMPT` job + `POST /evaluate` + pending when AI down | M | ✅ | 2026-11-30 | p8 commit 2 | GradingJob (GRADE_ATTEMPT): answer_evaluation row per run; AI down → answers PENDING, attempt PARTIALLY_PENDING, job FAILED AI_UNAVAILABLE; POST /attempts/{id}/evaluate (PENDING | ALL_FREE_TEXT) |
+| P8-10 | Disputes API | S | ✅ | 2026-11-30 | p8 commit 2 | POST/DELETE …/answers/{qid}/dispute (reason ≤ 500, after submission only) |
+| P8-11 | Attempt history APIs (per quiz, per project) | S | ✅ | 2026-11-30 | p8 commit 2 | GET /quizzes/{id}/attempts, GET /projects/{id}/attempts (Page, topicId filter, aiEvaluated, pending) |
 | P8-12 | Practice home UI (S7) | M | ⬜ | | | |
 | P8-13 | Quiz runner UI (S7a): all types, hints, review step, autosave, leave guard | L | ⬜ | | | |
 | P8-14 | Attempt results UI (S7b): feedback, criteria, confidence, dispute, pending, retry/new | M | ⬜ | | | |
-| P8-15 | Topic auto-complete on pass ≥ 70% | S | ⬜ | | | |
+| P8-15 | Topic auto-complete on pass ≥ 70% | S | ✅ | 2026-11-30 | p8 commit 2 | AttemptScoring: fully graded attempt with score ≥ 0.70 → Topics.advance(COMPLETED) (AUTO); AssessmentIT |
 | P8-16 | DS-GRD labelled set (owner + 1 rater) + grading evaluation (agreement, consistency, i… | M | ⬜ | | | |
 | P8-17 | DS-QZ evaluation + E2E quiz journey → gate G8, release `v0.2.0-beta` | M | ⬜ | | | |
 

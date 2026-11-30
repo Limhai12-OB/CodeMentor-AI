@@ -269,6 +269,13 @@ class DefaultAiGateway implements AiGateway {
     return new Prepared(selection, messages, templateId, version);
   }
 
+  private static Map<String, Object> options(ModelRouter.Selection s, GenerationRequest request) {
+    if (request.seed() == null) return s.options();
+    Map<String, Object> o = new java.util.LinkedHashMap<>(s.options());
+    o.put("seed", request.seed());
+    return o;
+  }
+
   private Run run(
       GenerationRequest request,
       Prepared p,
@@ -288,7 +295,12 @@ class DefaultAiGateway implements AiGateway {
       listener.onStart(generationId, s.model(), s.fallbackUsed());
       ChatCall call =
           new ChatCall(
-              s.model(), messages, format, s.options(), s.think(), loadPolicy.keepAlive(false));
+              s.model(),
+              messages,
+              format,
+              options(s, request),
+              s.think(),
+              loadPolicy.keepAlive(false));
       CallTimeouts timeouts =
           new CallTimeouts(
               properties.timeouts().firstByte(),

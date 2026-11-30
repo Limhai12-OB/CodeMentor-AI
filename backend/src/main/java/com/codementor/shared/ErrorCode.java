@@ -28,6 +28,10 @@ public enum ErrorCode {
   GENERATION_NOT_FOUND(HttpStatus.NOT_FOUND, "Generation not found"),
   NARRATIVE_NOT_GENERATED(HttpStatus.NOT_FOUND, "Narrative not generated yet"),
   LESSON_NOT_GENERATED(HttpStatus.NOT_FOUND, "Lesson not generated yet"),
+  QUIZ_NOT_FOUND(HttpStatus.NOT_FOUND, "Quiz not found"),
+  QUESTION_NOT_FOUND(HttpStatus.NOT_FOUND, "Question not found"),
+  ATTEMPT_NOT_FOUND(HttpStatus.NOT_FOUND, "Attempt not found"),
+  HINT_NOT_AVAILABLE(HttpStatus.NOT_FOUND, "No hint for this question"),
   MODEL_NOT_FOUND(HttpStatus.NOT_FOUND, "Model not found"),
   // 405 / 406 / 413 / 415
   METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),
@@ -41,6 +45,9 @@ public enum ErrorCode {
   FILE_SENSITIVE(HttpStatus.CONFLICT, "Sensitive file"),
   PATH_ARCHIVED(HttpStatus.CONFLICT, "Learning path archived"),
   JOB_NOT_RESUMABLE(HttpStatus.CONFLICT, "Job not resumable"),
+  QUIZ_NOT_READY(HttpStatus.CONFLICT, "Quiz not ready"),
+  ATTEMPT_ALREADY_SUBMITTED(HttpStatus.CONFLICT, "Attempt already submitted"),
+  ATTEMPT_NOT_SUBMITTED(HttpStatus.CONFLICT, "Attempt not submitted yet"),
   // 412
   SETTINGS_VERSION_CONFLICT(HttpStatus.PRECONDITION_FAILED, "Settings changed meanwhile"),
   // 422

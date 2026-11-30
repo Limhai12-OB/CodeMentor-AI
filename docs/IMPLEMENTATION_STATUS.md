@@ -61,7 +61,8 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - it cites code, flags limited evidence, and can be cleared.
 - **Info tab:** deterministic symbol facts (annotations, roles, routes, relations with confidence). It works without AI.
 - **Overview AI summary:** generated from the Overview's facts and README, with citations. When Ollama is down it explains why, and the rest of the Overview keeps working.
-- **Not yet:** the grounding evaluation and release journeys that close Phase 6 (P6-17, P6-18).
+- **Evaluated:** MODEL_EVALUATION Run #5. Displayed citations are always valid. With gemma3:4b: fact coverage 1.00, 22/22 complete answers, median first content 5.0 s. qwen3:4b returned empty answers for explanations and chat; that's now an explicit error with a hint, and the routing decision is pending at G6.
+- **Not yet:** the human ratings for G6 (`docs/qa/G6_REVIEW_SHEET.md`).
 
 ## Working since Phase 5 (in progress): learning paths
 - **Onboarding** (one short form): experience level, familiarity with each detected technology, an optional goal and focus folders.

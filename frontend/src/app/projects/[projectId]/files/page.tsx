@@ -1,16 +1,35 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+
+type Params = Promise<{ projectId: string }>;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 /**
  * The Phase 3 Files page became the Code workspace (S5). Old links (`?path=&from=&to=`) keep working:
- * they're redirected with the range mapped to `line`/`end`.
+ * they're redirected with the range mapped to `line`/`end`. Request data is read inside Suspense
+ * (Cache Components: runtime data can't be read during prerendering).
  */
-export default async function ProjectFilesRedirect({
+export default function ProjectFilesRedirect({
   params,
   searchParams,
 }: {
-  params: Promise<{ projectId: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  params: Params;
+  searchParams: SearchParams;
 }) {
+  return (
+    <Suspense>
+      <Redirect params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Redirect({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: SearchParams;
+}): Promise<null> {
   const { projectId } = await params;
   const sp = await searchParams;
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);

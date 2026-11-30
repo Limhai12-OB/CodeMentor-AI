@@ -34,6 +34,22 @@ describe("AiMarkdown", () => {
     expect(screen.getByRole("heading", { name: "Purpose" })).toBeInTheDocument();
   });
 
+  it("keeps the same chip element when the parent re-renders on hover, so clicks aren't lost", () => {
+    const onCite = vi.fn();
+    const md = `See {{cite:${F}:31-40}}.`;
+    const { rerender } = render(
+      <AiMarkdown markdown={md} resolvePath={(id) => paths[id]} onCite={onCite} />,
+    );
+    const before = screen.getByRole("button");
+    // The highlight from hovering re-renders the parent with new callbacks.
+    rerender(
+      <AiMarkdown markdown={md} resolvePath={(id) => paths[id]} onCite={(c) => onCite(c)} />,
+    );
+    expect(screen.getByRole("button")).toBe(before);
+    fireEvent.click(before);
+    expect(onCite).toHaveBeenCalledTimes(1);
+  });
+
   it("drops citations it can't name and never renders HTML, scripts, images or unsafe links", () => {
     const { container } = render(
       <AiMarkdown

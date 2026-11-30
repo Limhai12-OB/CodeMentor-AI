@@ -169,6 +169,94 @@
         "required" : [ "activeJob", "analysis", "diagnostics", "index", "projectStatus" ],
         "type" : "object"
       },
+      "ChatContext" : {
+        "description" : "Code the learner is looking at: a file, a range of it, or a symbol.",
+        "properties" : {
+          "endLine" : {
+            "format" : "int32",
+            "maximum" : 10000000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "path" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "startLine" : {
+            "format" : "int32",
+            "maximum" : 10000000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "symbolId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ChatMessage" : {
+        "properties" : {
+          "citations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CitationRef"
+            },
+            "type" : "array"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "evidence" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EvidenceRef"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "limitedEvidence" : {
+            "type" : "boolean"
+          },
+          "model" : {
+            "type" : [ "string", "null" ]
+          },
+          "outcome" : {
+            "enum" : [ "OK", "STOPPED", "FAILED" ],
+            "type" : [ "string", "null" ]
+          },
+          "role" : {
+            "enum" : [ "USER", "ASSISTANT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "citations", "content", "createdAt", "evidence", "id", "limitedEvidence", "model", "outcome", "role" ],
+        "type" : "object"
+      },
+      "ChatRequest" : {
+        "properties" : {
+          "content" : {
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "context" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ChatContext"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "content", "context" ],
+        "type" : "object"
+      },
       "CitationRef" : {
         "properties" : {
           "endLine" : {
@@ -221,6 +309,17 @@
           }
         },
         "required" : [ "highestFanIn", "largestFiles", "longestMethods", "mostComplexMethods" ],
+        "type" : "object"
+      },
+      "ConceptExplainRequest" : {
+        "properties" : {
+          "concept" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "concept" ],
         "type" : "object"
       },
       "ConnectionInput" : {
@@ -287,6 +386,21 @@
           }
         },
         "required" : [ "error", "isLoopback", "latencyMs", "reachable", "version" ],
+        "type" : "object"
+      },
+      "CursorPageChatMessage" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ChatMessage"
+            },
+            "type" : "array"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "items", "nextCursor" ],
         "type" : "object"
       },
       "CursorPageJobLogEntry" : {
@@ -1650,6 +1764,15 @@
         "required" : [ "id", "pathId", "position", "progress", "summary", "title", "topics" ],
         "type" : "object"
       },
+      "NarrativeRequest" : {
+        "properties" : {
+          "regenerate" : {
+            "type" : [ "boolean", "null" ]
+          }
+        },
+        "required" : [ "regenerate" ],
+        "type" : "object"
+      },
       "NetworkDestination" : {
         "properties" : {
           "host" : {
@@ -2125,6 +2248,31 @@
           }
         },
         "required" : [ "activeJob", "createdAt", "diskUsageBytes", "id", "lastOpenedAt", "learning", "name", "primaryLanguages", "sizeBytes", "sourceType", "status" ],
+        "type" : "object"
+      },
+      "QuickConcept" : {
+        "properties" : {
+          "citations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CitationRef"
+            },
+            "type" : "array"
+          },
+          "concept" : {
+            "type" : "string"
+          },
+          "limitedEvidence" : {
+            "type" : "boolean"
+          },
+          "markdown" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "citations", "concept", "limitedEvidence", "markdown", "topicId" ],
         "type" : "object"
       },
       "RelatedCode" : {
@@ -4485,6 +4633,115 @@
         "tags" : [ "Search & analysis" ]
       }
     },
+    "/api/v1/projects/{projectId}/chat/messages" : {
+      "delete" : {
+        "operationId" : "clearChat",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "confirm",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Clear the conversation (confirm=true required)",
+        "tags" : [ "Tutor" ]
+      },
+      "get" : {
+        "operationId" : "listChatMessages",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "maximum" : 200,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageChatMessage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The tutor conversation (newest first, cursor-paginated)",
+        "tags" : [ "Tutor" ]
+      },
+      "post" : {
+        "operationId" : "sendChatMessage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SseEmitter"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask the tutor (SSE: queue, meta, thinking, delta, done, error)",
+        "tags" : [ "Tutor" ]
+      }
+    },
     "/api/v1/projects/{projectId}/complexity" : {
       "get" : {
         "operationId" : "complexity",
@@ -4522,6 +4779,44 @@
         },
         "summary" : "Size and complexity indicators (not quality scores)",
         "tags" : [ "Project overview" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/concepts/explain" : {
+      "post" : {
+        "operationId" : "explainConcept",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConceptExplainRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuickConcept"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A short explanation of a concept in this project",
+        "tags" : [ "Explanations" ]
       }
     },
     "/api/v1/projects/{projectId}/definition" : {
@@ -5263,6 +5558,69 @@
         },
         "summary" : "Everything the Overview screen shows, in one call",
         "tags" : [ "Search & analysis" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/overview/narrative" : {
+      "get" : {
+        "operationId" : "getNarrative",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GeneratedText"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The latest Overview AI summary (404 NARRATIVE_NOT_GENERATED)",
+        "tags" : [ "Explanations" ]
+      },
+      "post" : {
+        "operationId" : "generateNarrative",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NarrativeRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SseEmitter"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Generate (or replay) the Overview AI summary (SSE)",
+        "tags" : [ "Explanations" ]
       }
     },
     "/api/v1/projects/{projectId}/routes" : {

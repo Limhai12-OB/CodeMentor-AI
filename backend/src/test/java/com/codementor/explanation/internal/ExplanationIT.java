@@ -173,6 +173,77 @@ class ExplanationIT extends AbstractFixtureIT {
   }
 
   @Test
+  void theOverviewNarrativeIsGeneratedFromFactsAndReadmeThenCached() throws Exception {
+    String api = "/api/v1/projects/" + project + "/overview/narrative";
+    assertThat(send("GET", api, "", Map.of()).statusCode()).isEqualTo(404);
+    OLLAMA.enqueueChat(
+        ChatScript.ok(
+            null,
+            "## What this project is\nA pet shop backend [E1].\n## How it is organised\nWeb, service and repository layers.\n## Where to start\nThe application class [E2]."));
+    HttpResponse<String> r = send("POST", api, "{}", Map.of("Accept", "text/event-stream"));
+    List<Event> events = parse(r.body());
+    JsonNode meta = events.getFirst().data();
+    assertThat(meta.path("evidence").get(0).path("path").asString())
+        .isEqualTo("spring-petshop/README.md");
+    assertThat(meta.path("evidence").toString()).contains("entry point");
+    JsonNode done = events.getLast().data();
+    assertThat(done.path("outcome").asString()).isEqualTo("OK");
+    assertThat(done.path("citations").size()).isEqualTo(2);
+    // The prompt holds only deterministic facts (technologies, modules, entry points).
+    assertThat(OLLAMA.requests("/api/chat").getLast().toString())
+        .contains("\\\"technologies\\\"")
+        .contains("\\\"entryPoints\\\"");
+
+    JsonNode stored = getJson(api);
+    assertThat(stored.path("markdown").asString()).isEqualTo(done.path("markdown").asString());
+    List<Event> again =
+        parse(send("POST", api, "{}", Map.of("Accept", "text/event-stream")).body());
+    assertThat(again).extracting(Event::name).containsExactly("meta", "done");
+  }
+
+  @Test
+  void withOllamaDownTheNarrativeReportsAiUnavailableAndTheOverviewStillWorks() throws Exception {
+    OLLAMA.setDown(true);
+    try {
+      List<Event> events =
+          parse(
+              send(
+                      "POST",
+                      "/api/v1/projects/" + project + "/overview/narrative",
+                      "{\"regenerate\":true}",
+                      Map.of("Accept", "text/event-stream"))
+                  .body());
+      assertThat(events.getLast().name()).isEqualTo("error");
+      assertThat(events.getLast().data().path("code").asString()).isEqualTo("AI_UNAVAILABLE");
+      assertThat(
+              send("GET", "/api/v1/projects/" + project + "/overview", "", Map.of()).statusCode())
+          .isEqualTo(200);
+    } finally {
+      OLLAMA.setDown(false);
+    }
+  }
+
+  @Test
+  void aConceptQuickExplanationIsShortAndGrounded() throws Exception {
+    OLLAMA.enqueueChat(
+        ChatScript.ok(
+            null,
+            "A repository hides database access. This project has one for pets [E1] and [E42]."));
+    HttpResponse<String> r =
+        send(
+            "POST",
+            "/api/v1/projects/" + project + "/concepts/explain",
+            "{\"concept\":\"repository\"}",
+            Map.of());
+    assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+    JsonNode body = json.readTree(r.body());
+    assertThat(body.path("concept").asString()).isEqualTo("repository");
+    assertThat(body.path("markdown").asString()).contains("{{cite:").doesNotContain("E42");
+    assertThat(body.path("citations").size()).isEqualTo(1);
+    assertThat(body.path("topicId").isNull()).isTrue();
+  }
+
+  @Test
   void aMissingSectionIsReportedAsIncomplete() throws Exception {
     OLLAMA.enqueueChat(ChatScript.ok(null, "## Purpose\nOnly a purpose [E1]."));
     String target =

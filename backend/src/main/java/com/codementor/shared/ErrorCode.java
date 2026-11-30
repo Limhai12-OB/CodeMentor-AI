@@ -26,6 +26,7 @@ public enum ErrorCode {
   TOPIC_NOT_FOUND(HttpStatus.NOT_FOUND, "Topic not found"),
   DEFINITION_NOT_FOUND(HttpStatus.NOT_FOUND, "Definition not found"),
   GENERATION_NOT_FOUND(HttpStatus.NOT_FOUND, "Generation not found"),
+  NARRATIVE_NOT_GENERATED(HttpStatus.NOT_FOUND, "Narrative not generated yet"),
   MODEL_NOT_FOUND(HttpStatus.NOT_FOUND, "Model not found"),
   // 405 / 406 / 413 / 415
   METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),

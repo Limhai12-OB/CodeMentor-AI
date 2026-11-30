@@ -556,6 +556,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/chat/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tutor conversation (newest first, cursor-paginated) */
+        get: operations["listChatMessages"];
+        put?: never;
+        /** Ask the tutor (SSE: queue, meta, thinking, delta, done, error) */
+        post: operations["sendChatMessage"];
+        /** Clear the conversation (confirm=true required) */
+        delete: operations["clearChat"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/complexity": {
         parameters: {
             query?: never;
@@ -567,6 +586,23 @@ export interface paths {
         get: operations["complexity"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/concepts/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A short explanation of a concept in this project */
+        post: operations["explainConcept"];
         delete?: never;
         options?: never;
         head?: never;
@@ -881,6 +917,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/overview/narrative": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest Overview AI summary (404 NARRATIVE_NOT_GENERATED) */
+        get: operations["getNarrative"];
+        put?: never;
+        /** Generate (or replay) the Overview AI summary (SSE) */
+        post: operations["generateNarrative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/routes": {
         parameters: {
             query?: never;
@@ -1149,6 +1203,35 @@ export interface components {
             /** @enum {string} */
             projectStatus: "IMPORTING" | "ANALYZING" | "INDEXING" | "READY" | "PARTIAL" | "FAILED";
         };
+        /** @description Code the learner is looking at: a file, a range of it, or a symbol. */
+        ChatContext: {
+            /** Format: int32 */
+            endLine?: number;
+            path?: string;
+            /** Format: int32 */
+            startLine?: number;
+            /** Format: uuid */
+            symbolId?: string;
+        };
+        ChatMessage: {
+            citations: components["schemas"]["CitationRef"][];
+            content: string;
+            /** Format: date-time */
+            createdAt: string;
+            evidence: components["schemas"]["EvidenceRef"][];
+            /** Format: uuid */
+            id: string;
+            limitedEvidence: boolean;
+            model: string | null;
+            /** @enum {string|null} */
+            outcome: "OK" | "STOPPED" | "FAILED" | null;
+            /** @enum {string} */
+            role: "USER" | "ASSISTANT";
+        };
+        ChatRequest: {
+            content: string;
+            context: components["schemas"]["ChatContext"] | null;
+        };
         CitationRef: {
             /** Format: int32 */
             endLine: number;
@@ -1164,6 +1247,9 @@ export interface components {
             largestFiles: components["schemas"]["FileMetric"][];
             longestMethods: components["schemas"]["SymbolMetric"][];
             mostComplexMethods: components["schemas"]["SymbolMetric"][];
+        };
+        ConceptExplainRequest: {
+            concept: string;
         };
         ConnectionInput: {
             baseUrl: string;
@@ -1187,6 +1273,10 @@ export interface components {
             latencyMs: number | null;
             reachable: boolean;
             version: string | null;
+        };
+        CursorPageChatMessage: {
+            items: components["schemas"]["ChatMessage"][];
+            nextCursor: string | null;
         };
         CursorPageJobLogEntry: {
             items: components["schemas"]["JobLogEntry"][];
@@ -1687,6 +1777,9 @@ export interface components {
             title: string;
             topics: components["schemas"]["TopicSummary"][];
         };
+        NarrativeRequest: {
+            regenerate: boolean | null;
+        };
         NetworkDestination: {
             host: string;
             local: boolean;
@@ -1855,6 +1948,14 @@ export interface components {
             sourceType: "ZIP" | "GITHUB";
             /** @enum {string} */
             status: "IMPORTING" | "ANALYZING" | "INDEXING" | "READY" | "PARTIAL" | "FAILED";
+        };
+        QuickConcept: {
+            citations: components["schemas"]["CitationRef"][];
+            concept: string;
+            limitedEvidence: boolean;
+            markdown: string;
+            /** Format: uuid */
+            topicId: string | null;
         };
         /** @description Deterministic relation from the analysis (never generated). */
         RelatedCode: {
@@ -3137,6 +3238,79 @@ export interface operations {
             };
         };
     };
+    listChatMessages: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CursorPageChatMessage"];
+                };
+            };
+        };
+    };
+    sendChatMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
+    clearChat: {
+        parameters: {
+            query?: {
+                confirm?: boolean;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     complexity: {
         parameters: {
             query?: {
@@ -3157,6 +3331,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ComplexityView"];
+                };
+            };
+        };
+    };
+    explainConcept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConceptExplainRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuickConcept"];
                 };
             };
         };
@@ -3632,6 +3832,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OverviewView"];
+                };
+            };
+        };
+    };
+    getNarrative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GeneratedText"];
+                };
+            };
+        };
+    };
+    generateNarrative: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NarrativeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["SseEmitter"];
                 };
             };
         };

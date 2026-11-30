@@ -153,6 +153,9 @@ Latest: {{message}}
 ### 5.4 `overview.narrative`
 Sections **What this project is · How it is organised · Where to start**. Max 250 words. Facts = `OverviewFacts`. Evidence = README sections + entry points' code headers. Must not list technologies absent from facts.
 
+### 5.4a `concept.quick` (QUICK_TASK) — added in Phase 6
+A short concept explanation for `POST /concepts/explain`: at most 120 words, no headings. First what the concept means in general (no citation needed), then where this project uses it, with citations. If the evidence doesn't show it, the model must say "I couldn't find this in the provided code." The evidence is up to 4 retrieved chunks.
+
 ### 5.5 Lesson, path, quiz, verification, grading, recommendations
 Defined with their schemas in [LESSON_GENERATION.md](LESSON_GENERATION.md) §4–6 and [ASSESSMENT_ENGINE.md](ASSESSMENT_ENGINE.md) §3–6, using the same block grammar. Structured templates end with:
 ```

@@ -16,13 +16,13 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P3 | Project import | 18 | 18 | ✅ Done | G3 | ✅ 2026-11-29 (owner: "approved, proceed to Phase 4") |
 | P4 | Repository intelligence | 34 | 34 | ✅ Done (P4-33 not needed) | G4a, G4 | G4a ✅ 2026-11-29: GO (Tree-sitter, with the spike's 5 conditions); P4-33 fallback dropped · G4 ✅ 2026-11-30 (owner: "next") |
 | P5 | Learning path | 14 | 13 | ✅ Done (P5-10 conditional, not built) | G5 | ✅ 2026-11-30 (lesson default → gemma3:4b) |
-| P6 | Code Deep Dive | 18 | 6 | 🔵 In progress | G6 (v0.1.0-alpha) | — |
+| P6 | Code Deep Dive | 18 | 8 | 🔵 In progress | G6 (v0.1.0-alpha) | — |
 | P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
 | P8 | Practice Lab | 17 | 0 | ⬜ Not started | G8 (v0.2.0-beta) | — |
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 115 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 117 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
 
 ## 2. Pending owner decisions
 
@@ -190,9 +190,9 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P6-04 | Templates `explanation.*`, `chat.answer`, `chat.rewrite_query`, `overview.narrative`… | M | ✅ | 2026-11-30 | p6 commit 2 | Templates explanation.symbol/range/file/concept, chat.answer, chat.rewrite_query (+ chat-rewrite schema), overview.narrative; render, budget-overhead and reviewed snapshot tests (ExplanationTemplatesTest) |
 | P6-05 | Explanation service + SSE endpoint, cache, limited evidence, section validation | L | ✅ | 2026-11-30 | p6 commit 3 | POST /projects/{id}/explanations (SSE queue/meta/thinking/delta/done/error, heartbeat), cache (latest per target+depth, stale flag on sha/model/prompt change, regenerate upserts), citation-filtered deltas + full re-validation, section validation (OK/INCOMPLETE/STOPPED), GET /explanations/{id}; GenerationStreams reusable; ExplanationIT (5), ExplanationSectionsTest |
 | P6-06 | Cancellation wiring (endpoint + disconnect), using the P2-13 result | S | ✅ | 2026-11-30 | p6 commit 3 | Existing POST /generations/{id}/cancel + client disconnect → ai.cancel; partial answer stored with stopped=true; AC-DD-06 test: stream ends ≤ 2 s after Stop |
-| P6-07 | Tutor chat service (query rewrite, history window) + endpoints | M | ⬜ | | | |
-| P6-08 | Overview narrative endpoint + Overview card | S | ⬜ | | | |
-| P6-09 | Concept quick-explain endpoint | S | ⬜ | | | |
+| P6-07 | Tutor chat service (query rewrite, history window) + endpoints | M | ✅ | 2026-11-30 | p6 commit 4 | Chat: GET (cursor) / POST (SSE) / DELETE ?confirm=true; history window 6; follow-ups rewritten via chat.rewrite_query (QUICK_TASK JSON) with fallback to the raw message; pointed-at code as P0; limited evidence (AC-DD-04); learner text escaped. topicId context deferred to P6-16. ChatIT (5) |
+| P6-08 | Overview narrative endpoint + Overview card | S | 🔵 | | | Backend done: POST (SSE) / GET /overview/narrative from Overview facts + README + entry points, cached; AI down → error event while the Overview stays up (AC-OV-03 backend). Overview card with the frontend |
+| P6-09 | Concept quick-explain endpoint | S | ✅ | 2026-11-30 | p6 commit 4 | POST /concepts/explain → short grounded answer (new template concept.quick, QUICK_TASK), validated citations; topicId null until P6-16 |
 | P6-10 | Monaco `CodeViewer`: themes, read-only, decorations (masked/cited/selection/diagnosti… | M | ⬜ | | | |
 | P6-11 | Workspace layout: resizable panes, tabs, breadcrumb, URL state, responsive segments | L | ⬜ | | | |
 | P6-12 | Explorer integration: FileTree + outline + go-to-definition | M | ⬜ | | | |

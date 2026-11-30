@@ -10,6 +10,7 @@ import com.codementor.grounding.ContextAssembler.Candidate;
 import com.codementor.grounding.ContextAssembler.Packed;
 import com.codementor.grounding.ContextAssembler.SensitiveContentException;
 import com.codementor.grounding.EvidenceBlock;
+import com.codementor.grounding.PromptText;
 import com.codementor.grounding.TokenBudget;
 import com.codementor.indexing.Retrieval;
 import com.codementor.project.InventoryFile;
@@ -399,6 +400,194 @@ class ContextRecipes {
         r.limited(),
         depth,
         Map.of());
+  }
+
+  // ---------------------------------------------------------------------------------- NARRATIVE
+
+  /**
+   * Overview narrative (PROMPT_DESIGN §5.4, FR-048): facts from the deterministic Overview only;
+   * evidence is the README's opening and the entry points' headers. The content hash covers the
+   * facts, so a re-analysis marks a cached narrative as possibly outdated.
+   */
+  Context narrative(UUID projectId, int budget) {
+    Map<String, Object> facts = new LinkedHashMap<>();
+    facts.put("technologies", technologies(projectId));
+    OverviewFacts.ModuleGraph graph = overview.modules(projectId);
+    facts.put(
+        "modules",
+        graph.nodes().stream()
+            .map(n ->
+                Map.of(
+                    "name",
+                    n.label(),
+                    "layer",
+                    n.layer().toLowerCase(Locale.ROOT),
+                    "files",
+                    n.fileCount()))
+            .toList());
+    List<OverviewFacts.EntryPoint> entries = overview.entryPoints(projectId);
+    facts.put(
+        "entryPoints",
+        entries.stream()
+            .limit(5)
+            .map(e ->
+                e.kind()
+                    + " "
+                    + e.path()
+                    + (e.symbol() == null ? "" : " (" + e.symbol().name() + ")"))
+            .toList());
+    facts.put(
+        "keyComponents",
+        overview.keyComponents(projectId, 8).stream()
+            .map(m ->
+                m.symbol().kind().toLowerCase(Locale.ROOT)
+                    + " "
+                    + m.symbol().name()
+                    + " — "
+                    + m.symbol().path())
+            .toList());
+    facts.put(
+        "routes",
+        overview.routes(projectId).stream()
+            .limit(10)
+            .map(r -> (r.httpMethod() == null ? "" : r.httpMethod() + " ") + r.path())
+            .toList());
+    String factsJson = assembler.facts(facts);
+
+    List<Candidate> candidates = new ArrayList<>();
+    projects.inventory(projectId).stream()
+        .filter(f -> !f.sensitive() && !f.ignored() && !f.binary())
+        .filter(
+            f -> f.path().toLowerCase(Locale.ROOT).matches("([^/]+/)?readme(\\.md|\\.txt|\\.rst)?"))
+        .findFirst()
+        .ifPresent(
+            f -> addOptional(candidates, projectId, f.id(), 1, 60, "DOC", null, "README", 0, 0.45));
+    for (OverviewFacts.EntryPoint e : entries.stream().limit(3).toList()) {
+      int start = e.symbol() == null ? 1 : e.symbol().startLine();
+      addOptional(
+          candidates,
+          projectId,
+          e.fileId(),
+          start,
+          start + 15,
+          "ENTRY_POINT",
+          e.symbol() == null ? null : e.symbol().qualifiedName(),
+          "entry point (" + e.kind() + ")",
+          1,
+          0.35);
+    }
+    return assemble(
+        "PROJECT",
+        "project",
+        "this project",
+        "overview.narrative",
+        TaskType.EXPLANATION,
+        null,
+        null,
+        null,
+        null,
+        null,
+        factsJson,
+        candidates,
+        budget,
+        List.of(),
+        false,
+        "INTERMEDIATE",
+        Map.of());
+  }
+
+  /** Concept quick-explain (API_CONTRACTS §6.4): retrieval only, short answer. */
+  Context quickConcept(UUID projectId, String concept, int budget) {
+    Map<String, Object> facts = new LinkedHashMap<>();
+    facts.put("technologies", technologies(projectId));
+    String factsJson = assembler.facts(facts);
+    List<Candidate> candidates = new ArrayList<>();
+    Retrieval.Result r = retrieved(projectId, concept, candidates, 4);
+    return assemble(
+        "CONCEPT",
+        "concept-quick:" + concept.toLowerCase(Locale.ROOT),
+        PromptText.escape(concept),
+        "concept.quick",
+        TaskType.QUICK_TASK,
+        null,
+        null,
+        null,
+        null,
+        null,
+        factsJson,
+        candidates,
+        budget,
+        List.of(),
+        r.limited(),
+        "INTERMEDIATE",
+        Map.of());
+  }
+
+  // --------------------------------------------------------------------------------------- CHAT
+
+  /** One earlier turn of the conversation (P5 history, RAG §8.2). */
+  record Turn(String role, String content) {}
+
+  /**
+   * Tutor chat (PROMPT_DESIGN §5.2): optional code the learner pointed at (P0), retrieved chunks
+   * for the standalone search query (P3), the recent conversation as escaped facts (≤ 6 turns).
+   * Evidence is limited when nothing was pointed at and retrieval is WEAK/NONE (FR-081, AC-DD-04).
+   */
+  Context chat(
+      UUID projectId,
+      String question,
+      String searchQuery,
+      @Nullable Target pointedAt,
+      List<Turn> history,
+      int budget) {
+    Map<String, Object> facts = new LinkedHashMap<>();
+    facts.put("technologies", technologies(projectId));
+    List<Candidate> candidates = new ArrayList<>();
+    EvidenceBlock target = null;
+    UUID fileId = null;
+    UUID symbolId = null;
+    if (pointedAt != null) {
+      Context c = build(projectId, pointedAt, "INTERMEDIATE", budget / 2);
+      if (!c.evidence().isEmpty()) {
+        target = c.evidence().getFirst();
+        candidates.add(new Candidate(target, 0, 0.35));
+        facts.put("learnerIsLookingAt", c.targetLabel());
+      }
+      fileId = c.fileId();
+      symbolId = c.symbolId();
+    }
+    List<Map<String, String>> turns = new ArrayList<>();
+    for (Turn t : history.subList(Math.max(0, history.size() - 6), history.size())) {
+      String text = t.content().length() > 400 ? t.content().substring(0, 400) + "…" : t.content();
+      turns.add(Map.of("role", t.role().toLowerCase(Locale.ROOT), "text", text));
+    }
+    if (!turns.isEmpty()) facts.put("recentConversation", turns);
+    String factsJson = assembler.facts(facts);
+    Retrieval.Result r = retrieved(projectId, searchQuery, candidates, 8);
+    boolean limited = target == null && r.limited();
+    Map<String, Object> vars = new LinkedHashMap<>();
+    vars.put("question", PromptText.escape(question));
+    vars.put("limited", limited);
+    Context c =
+        assemble(
+            "CHAT",
+            "chat",
+            "the learner's question",
+            "chat.answer",
+            TaskType.TUTOR_CHAT,
+            fileId,
+            symbolId,
+            null,
+            null,
+            null,
+            factsJson,
+            candidates,
+            budget,
+            List.of(),
+            limited,
+            "INTERMEDIATE",
+            vars);
+    return c;
   }
 
   // ------------------------------------------------------------------------------------ helpers

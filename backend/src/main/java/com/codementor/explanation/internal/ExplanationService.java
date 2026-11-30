@@ -84,10 +84,59 @@ class ExplanationService {
         new Target(t.type(), t.path(), t.symbolId(), t.startLine(), t.endLine(), t.concept());
     String depth = request.depth();
     Context c = recipes.build(projectId, target, depth, EVIDENCE_BUDGET);
-    int promptVersion = ai.promptVersion(c.template());
+    return generateOrReplay(
+        projectId, "EXPLANATION", c, depth, Boolean.TRUE.equals(request.regenerate()));
+  }
 
-    if (!Boolean.TRUE.equals(request.regenerate())) {
-      var cached = repository.latest(projectId, "EXPLANATION", c.targetKey(), depth);
+  /** FR-048: the Overview narrative, from deterministic facts, README and entry points. */
+  SseEmitter narrative(UUID projectId, boolean regenerate) {
+    requireReady(projectId);
+    Context c = recipes.narrative(projectId, EVIDENCE_BUDGET);
+    return generateOrReplay(projectId, "NARRATIVE", c, "INTERMEDIATE", regenerate);
+  }
+
+  GeneratedText narrative(UUID projectId) {
+    requireExists(projectId);
+    Row row =
+        repository
+            .latest(projectId, "NARRATIVE", "project", "INTERMEDIATE")
+            .orElseThrow(() ->
+                new ApiException(
+                    ErrorCode.NARRATIVE_NOT_GENERATED,
+                    "No AI summary has been generated for this project yet."));
+    return view(row);
+  }
+
+  /** Concept quick-explain (API_CONTRACTS §6.4): a short, non-streamed answer with citations. */
+  Map<String, Object> quickConcept(UUID projectId, String concept) {
+    requireReady(projectId);
+    String trimmed = concept.strip();
+    if (trimmed.isEmpty() || trimmed.length() > 200) {
+      throw new ApiException(
+          ErrorCode.VALIDATION_FAILED, "Describe the concept in 1–200 characters.");
+    }
+    Context c = recipes.quickConcept(projectId, trimmed, 1_500);
+    Map<String, Object> vars = new LinkedHashMap<>(c.templateVars());
+    vars.put("level_label", "intermediate");
+    vars.put("language", "English");
+    GenerationResult r =
+        ai.generate(GenerationRequest.ofTemplate(c.task(), projectId, c.template(), vars, true));
+    CitationValidator.Result validated =
+        new CitationValidator(c.evidence(), files(projectId)).validate(r.content());
+    Map<String, Object> out = new LinkedHashMap<>();
+    out.put("concept", trimmed);
+    out.put("markdown", validated.text());
+    out.put("citations", citations(validated));
+    out.put("limitedEvidence", c.limited());
+    out.put("topicId", null);
+    return out;
+  }
+
+  private SseEmitter generateOrReplay(
+      UUID projectId, String kind, Context c, String depth, boolean regenerate) {
+    int promptVersion = ai.promptVersion(c.template());
+    if (!regenerate) {
+      var cached = repository.latest(projectId, kind, c.targetKey(), depth);
       if (cached.isPresent()) {
         Row row = cached.get();
         repository.touch(row.id());
@@ -95,7 +144,6 @@ class ExplanationService {
         return streams.replay(cachedMeta(row, c.task().name(), stale), done(row, "OK", null));
       }
     }
-
     CitationValidator validator = new CitationValidator(c.evidence(), files(projectId));
     Map<String, Object> vars = new LinkedHashMap<>(c.templateVars());
     vars.put("level_label", depth.toLowerCase(Locale.ROOT));
@@ -134,7 +182,7 @@ class ExplanationService {
                 repository.upsert(
                     new NewRow(
                         projectId,
-                        "EXPLANATION",
+                        kind,
                         c.targetType(),
                         c.targetKey(),
                         c.fileId(),
@@ -172,10 +220,13 @@ class ExplanationService {
             .find(projectId, id)
             .orElseThrow(
                 () -> new ApiException(ErrorCode.RESOURCE_NOT_FOUND, "Explanation not found."));
-    String template = row.promptTemplate();
+    return view(row);
+  }
+
+  private GeneratedText view(Row row) {
     boolean stale =
         !row.model().equals(ai.configuredModel(taskFor(row)))
-            || row.promptVersion() != ai.promptVersion(template);
+            || row.promptVersion() != ai.promptVersion(row.promptTemplate());
     return new GeneratedText(
         row.id(),
         row.bodyMd(),
@@ -191,6 +242,11 @@ class ExplanationService {
   }
 
   // ------------------------------------------------------------------------------------ helpers
+
+  void requireExists(UUID projectId) {
+    if (!projects.exists(projectId))
+      throw new ApiException(ErrorCode.PROJECT_NOT_FOUND, "Project not found.");
+  }
 
   void requireReady(UUID projectId) {
     var summary =
@@ -243,6 +299,7 @@ class ExplanationService {
   private static com.codementor.ai.TaskType taskFor(Row row) {
     return switch (row.promptTemplate()) {
       case "explanation.file", "explanation.concept" -> com.codementor.ai.TaskType.EXPLANATION_DEEP;
+      case "overview.narrative" -> com.codementor.ai.TaskType.EXPLANATION;
       default ->
           row.depth().equals("ADVANCED") && !row.kind().equals("NARRATIVE")
               ? com.codementor.ai.TaskType.EXPLANATION_DEEP

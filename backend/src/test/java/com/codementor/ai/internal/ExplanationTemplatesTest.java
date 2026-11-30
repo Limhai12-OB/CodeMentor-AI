@@ -29,7 +29,8 @@ class ExplanationTemplatesTest {
           "explanation.file",
           "explanation.concept",
           "chat.answer",
-          "overview.narrative");
+          "overview.narrative",
+          "concept.quick");
 
   final PromptTemplateRegistry registry = new PromptTemplateRegistry();
   final StructuredOutputRunner structured =
@@ -66,7 +67,8 @@ class ExplanationTemplatesTest {
         "explanation.file",
         "explanation.concept",
         "chat.answer",
-        "overview.narrative"
+        "overview.narrative",
+        "concept.quick"
       })
   void markdownTemplatesCarryTheRulesTheFactsAndTheCitationReminder(String id) {
     var p = registry.render(id, vars("{\"symbol\":\"PetService.save\"}", EVIDENCE));
@@ -157,7 +159,8 @@ class ExplanationTemplatesTest {
             "explanation.concept",
             "chat.answer",
             "chat.rewrite_query",
-            "overview.narrative")) {
+            "overview.narrative",
+            "concept.quick")) {
       var p = registry.render(id, vars("{\"symbol\":\"PetService.save\"}", EVIDENCE));
       String rendered =
           "# "

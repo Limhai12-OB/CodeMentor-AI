@@ -1,0 +1,121 @@
+# DS-EXP (AI_EVALUATION.md §2), version exp-0.1: an initial 12 of the planned 40 targets, one depth each.
+# Fact sheets were written from the fixture code and checked against it. A fact counts as covered when
+# any of its keywords appears in the answer (case-insensitive). The automated check only approximates
+# coverage; the human review confirms it.
+# must_not_claim lists strings that would be false claims about this code. Matches are flagged for
+# human review: a sentence like "it does not use a database" also contains "database".
+version: exp-0.1
+items:
+  - id: EXP-01
+    fixture: spring-petshop
+    target: { type: SYMBOL, symbol: "PetService#addPet(" }
+    depth: BEGINNER
+    facts:
+      - { id: owner-lookup, keywords: ["owners.find", "find the owner", "looks up the owner", "owner by id", "existing owner", "retrieve the owner", "fetch the owner", "finds the owner", "find(ownerId)"] }
+      - { id: link-pet, keywords: ["addpet", "adds the pet", "add the pet", "owner.addpet", "associates", "links the pet", "attach"] }
+      - { id: persist, keywords: ["save", "persist", "repository"] }
+      - { id: transaction, keywords: ["transaction"] }
+    must_not_claim: ["kafka", "cache", "delete"]
+  - id: EXP-02
+    fixture: spring-petshop
+    target: { type: SYMBOL, symbol: "OwnerService#search(" }
+    depth: INTERMEDIATE
+    facts:
+      - { id: blank-all, keywords: ["findall", "all owners", "every owner", "blank", "empty"] }
+      - { id: ignore-case, keywords: ["ignorecase", "ignore case", "ignoring case", "case-insensitive", "case insensitive", "containing"] }
+    must_not_claim: ["pagination", "paginat", "sorted by"]
+  - id: EXP-03
+    fixture: spring-petshop
+    target: { type: SYMBOL, symbol: "OwnerService#find(" }
+    depth: BEGINNER
+    facts:
+      - { id: by-id, keywords: ["findbyid", "by its id", "by id", "the id"] }
+      - { id: not-found, keywords: ["notfoundexception", "not found", "exception", "throws"] }
+    must_not_claim: ["returns null"]
+  - id: EXP-04
+    fixture: spring-petshop
+    target: { type: SYMBOL, symbol: "web.PetController" }
+    depth: INTERMEDIATE
+    facts:
+      - { id: rest, keywords: ["restcontroller", "rest controller", "rest api", "endpoint", "http"] }
+      - { id: base-path, keywords: ["/api/owners/{ownerid}/pets", "/api/owners", "ownerid}/pets"] }
+      - { id: list, keywords: ["getmapping", "get request", "lists", "list of pets", "petsof"] }
+      - { id: add, keywords: ["postmapping", "post request", "addpet", "creates a pet", "adds a pet", "add a pet", "new pet"] }
+      - { id: validation, keywords: ["@valid", "validat"] }
+    must_not_claim: ["deletemapping", "putmapping", "delete endpoint"]
+  - id: EXP-05
+    fixture: spring-petshop
+    target: { type: SYMBOL, symbol: "repository.PetRepository" }
+    depth: BEGINNER
+    facts:
+      - { id: jpa, keywords: ["jparepository", "spring data", "jpa"] }
+      - { id: derived, keywords: ["findbyownerid", "by owner", "owner id", "method name"] }
+    must_not_claim: ["@query"]
+  - id: EXP-06
+    fixture: spring-petshop
+    target: { type: SYMBOL, symbol: "model.Pet" }
+    depth: INTERMEDIATE
+    facts:
+      - { id: entity, keywords: ["@entity", "entity", "jpa"] }
+      - { id: owner, keywords: ["manytoone", "many-to-one", "one owner", "belongs to"] }
+      - { id: visits, keywords: ["onetomany", "one-to-many", "visits"] }
+      - { id: enum, keywords: ["enumtype.string", "enumerated", "as a string", "pettype"] }
+    must_not_claim: ["manytomany", "many-to-many"]
+  - id: EXP-07
+    fixture: spring-petshop
+    target: { type: CONCEPT, concept: "service layer" }
+    depth: INTERMEDIATE
+    facts:
+      - { id: services, keywords: ["petservice", "ownerservice", "visitservice"] }
+      - { id: controllers-call, keywords: ["controller"] }
+      - { id: repositories, keywords: ["repository", "repositories"] }
+    must_not_claim: ["kafka", "microservice"]
+  - id: EXP-08
+    fixture: express-todo
+    target: { type: RANGE, path: "express-todo/src/controllers/todoController.js", start: 9, end: 16 }
+    depth: BEGINNER
+    facts:
+      - { id: validate, keywords: ["400", "title is required", "missing title", "no title", "without a title"] }
+      - { id: slug, keywords: ["slugify", "slug"] }
+      - { id: store, keywords: ["store.add", "store", "adds"] }
+      - { id: created, keywords: ["201", "created"] }
+    must_not_claim: ["mongodb", "database", "sql"]
+  - id: EXP-09
+    fixture: express-todo
+    target: { type: SYMBOL, symbol: "TodoStore" }
+    depth: BEGINNER
+    facts:
+      - { id: memory, keywords: ["in-memory", "in memory", "array", "memory"] }
+      - { id: ids, keywords: ["nextid", "next id", "increment", "id counter"] }
+      - { id: open, keywords: ["open()", "not done", "!t.done", "filter"] }
+      - { id: remove-bool, keywords: ["returns true", "boolean", "whether", "length < before", "was removed"] }
+    must_not_claim: ["database", "persist to disk", "mongodb"]
+  - id: EXP-10
+    fixture: express-todo
+    target: { type: FILE, path: "express-todo/src/app.js" }
+    depth: INTERMEDIATE
+    facts:
+      - { id: json, keywords: ["express.json", "json body", "parse json", "json"] }
+      - { id: logger, keywords: ["requestlogger", "logger", "logging"] }
+      - { id: mount, keywords: ["/api/todos", "todosrouter", "router"] }
+      - { id: health, keywords: ["/health", "health"] }
+    must_not_claim: ["authentication", "cors", "helmet"]
+  - id: EXP-11
+    fixture: next-blog
+    target: { type: SYMBOL, symbol: "useLikes" }
+    depth: BEGINNER
+    facts:
+      - { id: storage, keywords: ["localstorage", "local storage"] }
+      - { id: state, keywords: ["usestate", "state"] }
+      - { id: effect, keywords: ["useeffect", "effect"] }
+      - { id: like, keywords: ["like()", "increment", "adds one", "+ 1", "+1"] }
+    must_not_claim: ["database", "fetch(", "api call", "server"]
+  - id: EXP-12
+    fixture: next-blog
+    target: { type: FILE, path: "next-blog/src/app/api/posts/route.ts" }
+    depth: INTERMEDIATE
+    facts:
+      - { id: get, keywords: ["get", "getposts"] }
+      - { id: validate, keywords: ["400", "required", "slug and title"] }
+      - { id: create, keywords: ["201", "createpost"] }
+    must_not_claim: ["authentication", "put handler", "delete handler"]

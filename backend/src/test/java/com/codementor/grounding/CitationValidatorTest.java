@@ -55,6 +55,17 @@ class CitationValidatorTest {
   }
 
   @Test
+  void aSingleLineEvidenceCitationIsAccepted() {
+    // Measured in the G6 evaluation: models often write [E1:9] for one line.
+    var r = validator.validate("See [E1:25] and [E2:20], not [E1:41].");
+    assertThat(r.text())
+        .isEqualTo("See " + m(SERVICE, 25, 25) + " and " + m(REPO, 20, 20) + ", not .");
+    assertThat(r.rejections())
+        .extracting(CitationValidator.Rejection::reason)
+        .containsExactly("range outside evidence E1");
+  }
+
+  @Test
   void unknownIdsAndOutOfRangeSubRangesAreRemoved() {
     var r = validator.validate("A [E9] B [E1:10-25] C [E1:30-29] D");
     assertThat(r.text()).isEqualTo("A  B  C  D");

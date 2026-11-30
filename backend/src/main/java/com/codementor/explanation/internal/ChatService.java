@@ -127,7 +127,7 @@ class ChatService {
             d.put("id", id);
             d.put("markdown", markdown);
             d.put("citations", citations);
-            d.put("stats", ExplanationService.stats(f.result()));
+            d.put("stats", ExplanationService.stats(f.result(), f.validated().rejections().size()));
             d.put("outcome", outcome);
             return d;
           }

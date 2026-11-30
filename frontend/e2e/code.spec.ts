@@ -93,26 +93,52 @@ async function mockProject(page: Page) {
   await page.route(`**/api/v1/projects/${ID}/files/tree*`, (r) => {
     const path = new URL(r.request().url()).searchParams.get("path") ?? "";
     return r.fulfill({
-      json: path === "" ? [node("src", "src", "DIR")] : [node("PetService.java", SERVICE, "FILE")],
+      json:
+        path === ""
+          ? [
+              node("src", "src", "DIR"),
+              {
+                ...node(".env", ".env", "FILE"),
+                flags: { ...node(".env", ".env", "FILE").flags, sensitive: "FILENAME:.env" },
+              },
+            ]
+          : [node("PetService.java", SERVICE, "FILE")],
     });
   });
   await page.route(`**/api/v1/projects/${ID}/files/content*`, (r) =>
-    r.fulfill({
-      json: {
-        fileId: F,
-        path: SERVICE,
-        language: "java",
-        sizeBytes: SOURCE.length,
-        lineCount: 10,
-        sha256: null,
-        binary: false,
-        tooLarge: false,
-        sensitive: false,
-        sensitiveReason: null,
-        content: SOURCE,
-        maskedRanges: [],
-      },
-    }),
+    new URL(r.request().url()).searchParams.get("path") === ".env"
+      ? r.fulfill({
+          json: {
+            fileId: "0190a000-0000-7000-8000-0000000000e0",
+            path: ".env",
+            language: null,
+            sizeBytes: 20,
+            lineCount: 1,
+            sha256: null,
+            binary: false,
+            tooLarge: false,
+            sensitive: true,
+            sensitiveReason: "FILENAME:.env",
+            content: null,
+            maskedRanges: [],
+          },
+        })
+      : r.fulfill({
+          json: {
+            fileId: F,
+            path: SERVICE,
+            language: "java",
+            sizeBytes: SOURCE.length,
+            lineCount: 10,
+            sha256: null,
+            binary: false,
+            tooLarge: false,
+            sensitive: false,
+            sensitiveReason: null,
+            content: SOURCE,
+            maskedRanges: [],
+          },
+        }),
   );
   await page.route(`**/api/v1/projects/${ID}/files/outline*`, (r) =>
     r.fulfill({
@@ -354,4 +380,69 @@ test("the editor context menu offers the learning actions", async ({ page }) => 
   await expect(
     page.getByRole("complementary", { name: "Deep Dive" }).getByText("addPet").first(),
   ).toBeVisible();
+});
+
+test("journey 5: a sensitive file is hidden and can't be explained (AC-IMP-09, AC-DD-05)", async ({
+  page,
+}) => {
+  await mockProject(page);
+  await page.goto(`/projects/${ID}/code`);
+  if ((page.viewportSize()?.width ?? 0) < 1024)
+    await page.getByRole("tab", { name: "Files" }).click();
+  await expect(page.getByRole("tree", { name: "Project files" })).toBeVisible();
+  await page.getByRole("treeitem", { name: /\.env/ }).click();
+  await expect(page.getByText("Content hidden")).toBeVisible();
+  await expect(page.locator(".monaco-editor")).toHaveCount(0);
+  if ((page.viewportSize()?.width ?? 0) < 1024)
+    await page.getByRole("tab", { name: "Explain" }).click();
+  const deepDive = page.getByRole("complementary", { name: "Deep Dive" });
+  await expect(deepDive.getByRole("note")).toContainText("may contain secrets");
+  await expect(deepDive.getByRole("button", { name: /^Explain/ })).toHaveCount(0);
+  await expectAccessible(page);
+});
+
+test("journey 10: with Ollama down, Explain says why and the explorer and Info still work (AC-AI-02)", async ({
+  page,
+}) => {
+  await mockProject(page);
+  await mockBackendUp(page, { state: "UNAVAILABLE", ollamaReachable: false });
+  await page.route(`**/api/v1/projects/${ID}/symbols/s-add`, (r) =>
+    r.fulfill({
+      json: {
+        id: "s-add",
+        fileId: F,
+        path: SERVICE,
+        kind: "METHOD",
+        name: "addPet",
+        qualifiedName: "com.acme.PetService#addPet(Long, Pet)",
+        signature: "public Pet addPet(Long ownerId, Pet pet)",
+        startLine: 7,
+        endLine: 9,
+        annotations: [],
+        modifiers: ["public"],
+        roles: [],
+        routes: [],
+        doc: null,
+        loc: 3,
+        complexity: 1,
+        parent: null,
+        relationCounts: {},
+      },
+    }),
+  );
+  await page.route(`**/api/v1/projects/${ID}/symbols/s-add/relations*`, (r) =>
+    r.fulfill({ json: [] }),
+  );
+  await page.goto(`/projects/${ID}/code?path=${encodeURIComponent(SERVICE)}&symbol=s-add`);
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText(
+    "public class PetService",
+    { timeout: 20_000 },
+  );
+  if ((page.viewportSize()?.width ?? 0) < 1024)
+    await page.getByRole("tab", { name: "Explain" }).click();
+  const deepDive = page.getByRole("complementary", { name: "Deep Dive" });
+  await expect(deepDive.getByRole("note")).toContainText("Ollama isn't running");
+  await deepDive.getByRole("tab", { name: "Info" }).click();
+  await expect(deepDive.getByText("public Pet addPet(Long ownerId, Pet pet)")).toBeVisible();
+  await expectAccessible(page);
 });

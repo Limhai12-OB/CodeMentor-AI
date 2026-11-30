@@ -254,6 +254,18 @@ class ExplanationIT extends AbstractFixtureIT {
   }
 
   @Test
+  void anEmptyAnswerIsAnErrorNotAnAnswer() throws Exception {
+    // G6 finding: an always-reasoning model can return only reasoning and no content.
+    OLLAMA.enqueueChat(ChatScript.ok("Let me think about this method for a long time...", ""));
+    String target = "{\"type\":\"SYMBOL\",\"symbolId\":\"" + symbol("PetService#petsOf(") + "\"}";
+    List<Event> events = stream(body(target, "ADVANCED", true));
+    assertThat(events).extracting(Event::name).doesNotContain("done");
+    assertThat(events.getLast().name()).isEqualTo("error");
+    assertThat(events.getLast().data().path("code").asString()).isEqualTo("INVALID_OUTPUT");
+    assertThat(events.getLast().data().path("hint").asString()).contains("non-reasoning model");
+  }
+
+  @Test
   void sensitiveFilesAreRefusedBeforeStreaming() throws Exception {
     HttpResponse<String> r =
         send(

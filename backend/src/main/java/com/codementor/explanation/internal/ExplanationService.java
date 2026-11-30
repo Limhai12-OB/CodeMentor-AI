@@ -205,7 +205,7 @@ class ExplanationService {
             d.put("id", id);
             d.put("markdown", markdown);
             d.put("citations", citations(f.validated()));
-            d.put("stats", stats(r));
+            d.put("stats", stats(r, f.validated().rejections().size()));
             d.put("outcome", outcome);
             return d;
           }
@@ -364,6 +364,13 @@ class ExplanationService {
                 r.path(),
                 r.line()))
         .toList();
+  }
+
+  static Map<String, Object> stats(GenerationResult r, int citationsRemoved) {
+    Map<String, Object> s = stats(r);
+    // Raw citation validity is valid / (valid + removed) (AI_EVALUATION §3).
+    s.put("citationsRemoved", citationsRemoved);
+    return s;
   }
 
   static Map<String, Object> stats(GenerationResult r) {

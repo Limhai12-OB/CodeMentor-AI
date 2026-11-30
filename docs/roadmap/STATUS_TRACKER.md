@@ -200,7 +200,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P6-14 | Deep Dive Explain tab: streaming view, sections, citation chips, sources, related cod… | L | ✅ | 2026-11-30 | p6 commit 5 | Explain tab: depth (default = learner level), ⌘↵, queued/thinking/streaming/done/stopped/incomplete/error states, sanitised AiMarkdown with citation chips (hover highlights, click reveals), related code with confidence, sources, limited-evidence + stale banners, Ask follow-up / Regenerate / Copy |
 | P6-15 | Chat tab + Tutor page (S5b) + Info tab (deterministic facts) | M | ✅ | 2026-11-30 | p6 commit 5 | Chat tab + Tutor page (S5b) on a shared ChatThread (history, streaming, context chip, Stop, Clear with confirm, limited-evidence banners) + Info tab (signature, annotations, modifiers, roles, routes, relations grouped with confidence) |
 | P6-16 | Learning links: concept chips → topic, "Find in learning path", return-path pill | S | ✅ | 2026-11-30 | p6 commit 5 | GET /learning-paths/active/topics/lookup (anchor file/symbol, concept key/label, title); Explain shows “In your learning path” links → /learn?topic=&from=; Learn opens the topic and shows a ← Back to code pill (only for this project's code URLs) |
-| P6-17 | Grounding evaluation (DS-EXP, DS-CIT) + manual quality review | M | ⬜ | | | |
+| P6-17 | Grounding evaluation (DS-EXP, DS-CIT) + manual quality review | M | 🔵 | | | Automated part done (MODEL_EVALUATION Run #5): displayed citation validity 1.00, raw 0.89, fact coverage 1.00 (gemma3:4b), qwen3:4b empty answers found and handled; human ratings pending in docs/qa/G6_REVIEW_SHEET.md |
 | P6-18 | E2E journeys (explore → explain → citation → stop. Sensitive file) + docs → gate G6,… | M | ⬜ | | | |
 
 ### Phase 7 — Lessons

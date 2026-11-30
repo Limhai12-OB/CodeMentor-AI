@@ -126,7 +126,8 @@ export function CodeWorkspace({ projectId }: { projectId: string }) {
       line: t.type === "FILE" ? null : String(t.startLine),
       end: t.type === "FILE" ? null : String(t.endLine),
     });
-    if (!wide) setSegment("panel");
+    // Narrow layout: explain actions open the Explain segment; choosing a file or symbol shows the code (S5).
+    if (!wide) setSegment("panel" in extra ? "panel" : "code");
   };
 
   const onCite = (c: Cite) => {
@@ -365,7 +366,7 @@ export function CodeWorkspace({ projectId }: { projectId: string }) {
                 .map((s) => ({ id: s.id, name: s.name, line: s.startLine }))}
               onLens={(l) => {
                 const s = symbols.find((x) => x.id === l.id);
-                if (s) chooseTarget(symbolTarget(path, s));
+                if (s) chooseTarget(symbolTarget(path, s), { panel: "explain" });
               }}
               onSelection={setSelection}
               onDefinition={(pos) => void goToDefinition(pos)}

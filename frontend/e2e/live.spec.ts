@@ -58,20 +58,20 @@ test.describe("live stack", () => {
     await expectAccessible(page);
     await page
       .getByRole("navigation", { name: "Project sections" })
-      .getByRole("link", { name: "Files" })
+      .getByRole("link", { name: "Code" })
       .click();
     const tree = page.getByRole("tree", { name: "Project files" });
     await tree.getByRole("treeitem", { name: "mini-petshop", exact: true }).click();
     await tree.getByRole("treeitem", { name: ".env sensitive" }).click();
-    await expect(page.getByText("Sensitive: content hidden")).toBeVisible();
+    await expect(page.getByText("Content hidden")).toBeVisible();
     await tree.getByRole("treeitem", { name: "src", exact: true }).click();
     await tree.getByRole("treeitem", { name: "main", exact: true }).click();
     await tree.getByRole("treeitem", { name: "java", exact: true }).click();
     await tree.getByRole("treeitem", { name: "com", exact: true }).click();
     await tree.getByRole("treeitem", { name: "acme", exact: true }).click();
     await tree.getByRole("treeitem", { name: "PetService.java", exact: true }).click();
-    const code = page.getByLabel("Content of mini-petshop/src/main/java/com/acme/PetService.java");
-    await expect(code).toContainText("«masked:AWS_ACCESS_KEY»");
+    const code = page.locator(".monaco-editor .view-lines");
+    await expect(code).toContainText("«masked:AWS_ACCESS_KEY»", { timeout: 20_000 });
     await expect(code).not.toContainText("AKIAIOSFODNN7EXAMPLE");
     await expectAccessible(page);
 
@@ -97,5 +97,57 @@ test.describe("live stack", () => {
     const alert = page.getByRole("alert").filter({ hasText: "Unsafe path in archive" });
     await expect(alert).toBeVisible({ timeout: 30_000 });
     await expect(alert).toContainText("Nothing from this archive was kept");
+  });
+
+  test("journey 4: explain with the real model, stop within 2 s, continue, open a citation (AC-DD-01/02/06)", async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await page.goto("/import");
+    await page.locator('input[type="file"]').setInputFiles("e2e/archives/mini-petshop.zip");
+    await page.getByLabel("Project name (optional)").fill(`e2e explain ${Date.now()}`);
+    await page.getByRole("button", { name: /Import (project|anyway)/ }).click();
+    const open = page.getByRole("link", { name: "Open project", exact: true });
+    await expect(open).toBeVisible({ timeout: 30_000 });
+    await open.click();
+    await expect(page.getByText("Analyzed", { exact: true })).toBeVisible({ timeout: 30_000 });
+    const projectUrl = page.url();
+    await page.goto(
+      `${projectUrl.replace(/\/$/, "")}/code?path=${encodeURIComponent("mini-petshop/src/main/java/com/acme/PetService.java")}`,
+    );
+    await expect(page.locator(".monaco-editor .view-lines")).toContainText("class PetService", {
+      timeout: 30_000,
+    });
+
+    const deepDive = page.getByRole("complementary", { name: "Deep Dive" });
+    await deepDive.getByRole("button", { name: /^Explain/ }).click();
+    // Stop as soon as the answer starts to appear.
+    await expect(deepDive.getByText(/AI-generated/)).toBeVisible({ timeout: 120_000 });
+    await expect(
+      deepDive
+        .locator("p")
+        .filter({ hasText: /\w{3,}/ })
+        .first(),
+    ).toBeVisible({ timeout: 120_000 });
+    const stopAt = Date.now();
+    await deepDive.getByRole("button", { name: "Stop" }).click();
+    await expect(deepDive.getByText("Stopped.")).toBeVisible({ timeout: 5_000 });
+    const tookMs = Date.now() - stopAt;
+    console.log(`Stop → stopped in ${tookMs} ms`);
+    expect(tookMs).toBeLessThanOrEqual(2_000);
+
+    // Continue generating (a fresh answer) and open a citation if the model cited one.
+    await deepDive.getByRole("button", { name: "Continue generating" }).click();
+    await expect(deepDive.getByRole("button", { name: /Regenerate/ })).toBeVisible({
+      timeout: 180_000,
+    });
+    const chips = deepDive.getByRole("button", { name: /, source: / });
+    const count = await chips.count();
+    console.log(`citations shown: ${count}`);
+    if (count > 0) {
+      await chips.first().click();
+      await expect(page).toHaveURL(/[?&]line=\d+/);
+    }
+    await expectAccessible(page);
   });
 });

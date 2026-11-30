@@ -446,7 +446,7 @@ interface GeneratedText { id: string; markdown: string; citations: Citation[]; e
 > - **Errors before vs. during the stream:** model and AI errors (`AI_UNAVAILABLE`, `GENERATION_BUSY`, `AI_ERROR`…) arrive as an `error` event after the stream opens, because the model is resolved when generation starts. Validation, `FILE_SENSITIVE`, `PROJECT_NOT_READY` and 404 still come back as normal HTTP errors before the stream.
 > - **`meta`:** also carries `stale` (a cached answer whose content hash, model or prompt version no longer matches).
 > - **Cache hit:** the stream is just `meta` (`cached: true`) followed by `done`, with no generation.
-> - **`done.stats`:** contains `inputTokens`, `outputTokens`, `totalMs` and `firstContentMs`.
+> - **`done.stats`:** contains `inputTokens`, `outputTokens`, `totalMs`, `firstContentMs` and `citationsRemoved`. `citationsRemoved` counts the invalid citations removed from the answer, which gives raw citation validity for AI_EVALUATION §3.
 > - **`thinking`:** a progress signal `{active: true}`, sent at most once per second.
 **`POST /generations/{generationId}/cancel`** → 202 (404 if already finished). A client disconnect also cancels.
 

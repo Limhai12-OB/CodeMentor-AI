@@ -127,6 +127,18 @@ class GenerationStreams implements DisposableBean {
                   if (!text.isEmpty()) s.send("delta", Map.of("text", text));
                 }
               });
+      if (!result.stopped() && result.content().isBlank()) {
+        // Measured at G6: an always-reasoning model (qwen3:4b) can spend the whole output budget on
+        // reasoning and return nothing. Never present that as an answer.
+        throw new ApiException(
+            ErrorCode.INVALID_OUTPUT,
+            result.truncated()
+                ? result.model()
+                    + " used its whole output budget on reasoning and produced no answer."
+                : result.model() + " returned an empty answer.",
+            "Choose a non-reasoning model for this task in AI settings, then try again.",
+            Map.of("model", result.model()));
+      }
       String tail = filter.finish();
       if (!tail.isEmpty()) s.send("delta", Map.of("text", tail));
       // Re-validate the complete answer before it is stored (§11.2).

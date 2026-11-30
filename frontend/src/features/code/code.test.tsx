@@ -345,6 +345,49 @@ describe("Code workspace", () => {
     expect(lookup!.get("path")).toBe(SERVICE);
   });
 
+  it("Stop cancels on the server and keeps the partial answer, labelled Stopped (AC-DD-06)", async () => {
+    const encoder = new TextEncoder();
+    let controller: ReadableStreamDefaultController<Uint8Array> | null = null;
+    let cancelled = false;
+    const send = (e: string, d: unknown) =>
+      controller?.enqueue(encoder.encode(`event: ${e}\ndata: ${JSON.stringify(d)}\n\n`));
+    server.use(
+      http.post(apiUrl(`/api/v1/projects/${ID}/explanations`), () => {
+        const stream = new ReadableStream<Uint8Array>({
+          start(c) {
+            controller = c;
+            send("meta", meta);
+            send("delta", { text: "## Purpose\nAdds a pet to its" });
+          },
+        });
+        return new HttpResponse(stream, { headers: { "Content-Type": "text/event-stream" } });
+      }),
+      http.post(apiUrl("/api/v1/generations/g1/cancel"), () => {
+        cancelled = true;
+        // Like the backend: the partial answer arrives as done/STOPPED, then the stream ends.
+        send("done", {
+          id: "x9",
+          markdown: "## Purpose\nAdds a pet to its",
+          citations: [],
+          outcome: "STOPPED",
+        });
+        controller?.close();
+        return new HttpResponse(null, { status: 202 });
+      }),
+    );
+    setSearch(`path=${encodeURIComponent(SERVICE)}&symbol=s-add`);
+    renderWithProviders(<CodeWorkspace projectId={ID} />);
+    const panel = await screen.findByRole("complementary", { name: "Deep Dive" });
+    await waitFor(() => expect(within(panel).getAllByText("addPet").length).toBeGreaterThan(0));
+    await userEvent.click(within(panel).getByRole("button", { name: /^Explain/ }));
+    expect(await within(panel).findByText(/Adds a pet to its/)).toBeInTheDocument();
+    await userEvent.click(within(panel).getByRole("button", { name: "Stop" }));
+    expect(await within(panel).findByText("Stopped.")).toBeInTheDocument();
+    expect(cancelled).toBe(true);
+    expect(within(panel).getByText(/Adds a pet to its/)).toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: "Continue generating" })).toBeInTheDocument();
+  });
+
   it("selecting lines offers Explain selection, and refuses selections over 400 lines", async () => {
     setSearch(`path=${encodeURIComponent(SERVICE)}`);
     renderWithProviders(<CodeWorkspace projectId={ID} />);

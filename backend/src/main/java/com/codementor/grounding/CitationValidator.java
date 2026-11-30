@@ -16,11 +16,12 @@ import org.jspecify.annotations.Nullable;
  * Validates citations in model output against the evidence of one request (AI_ARCHITECTURE.md
  * §11.2, PROMPT_DESIGN.md §6; AC-DD-03). Pure: everything it needs is passed in.
  *
- * <p>Accepted forms: {@code [E3]}, {@code [E3:25-30]}, {@code [path/File.java:25-30]}, and lists
- * such as {@code [E1, E3:5-9]}. Valid ones become canonical markers {@code
- * {{cite:fileId:start-end}}}; invalid ones are removed and counted. Brackets that don't look like
- * citations (markdown links, {@code arr[0]}) pass through unchanged. Any {@code {{…}}} marker the
- * model writes itself is removed, so only validated markers ever reach the client.
+ * <p>Accepted forms: {@code [E3]}, {@code [E3:25-30]}, {@code [E3:25]} (one line), {@code
+ * [path/File.java:25-30]}, and lists such as {@code [E1, E3:5-9]}. Valid ones become canonical
+ * markers {@code {{cite:fileId:start-end}}}; invalid ones are removed and counted. Brackets that
+ * don't look like citations (markdown links, {@code arr[0]}) pass through unchanged. Any {@code
+ * {{…}}} marker the model writes itself is removed, so only validated markers ever reach the
+ * client.
  *
  * <p>{@link #stream()} applies the same rules incrementally: text is released as soon as it can't
  * be part of an unfinished citation, and each citation as soon as its closing bracket arrives.
@@ -55,7 +56,8 @@ public final class CitationValidator {
 
   private static final int NOT_A_TOKEN = -2;
 
-  private static final Pattern EVIDENCE = Pattern.compile("E(\\d{1,4})(?::(\\d{1,7})-(\\d{1,7}))?");
+  private static final Pattern EVIDENCE =
+      Pattern.compile("E(\\d{1,4})(?::(\\d{1,7})(?:-(\\d{1,7}))?)?");
   private static final Pattern PATH =
       Pattern.compile("([^\\s\\[\\]:,]+):(\\d{1,7})(?:-(\\d{1,7}))?");
 
@@ -200,7 +202,8 @@ public final class CitationValidator {
       int end = b.endLine();
       if (m.group(2) != null) {
         start = Integer.parseInt(m.group(2));
-        end = Integer.parseInt(m.group(3));
+        // "[E1:9]" (one line) is common in model output; treat it as 9-9.
+        end = m.group(3) == null ? start : Integer.parseInt(m.group(3));
         if (start > end || start < b.startLine() || end > b.endLine()) {
           return reject(token, "range outside evidence " + b.id());
         }

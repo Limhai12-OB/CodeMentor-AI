@@ -18,11 +18,11 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P5 | Learning path | 14 | 13 | ✅ Done (P5-10 conditional, not built) | G5 | ✅ 2026-11-30 (lesson default → gemma3:4b) |
 | P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
-| P8 | Practice Lab | 17 | 12 | 🔵 In progress | G8 (v0.2.0-beta) | — |
+| P8 | Practice Lab | 17 | 15 | 🔵 In progress | G8 (v0.2.0-beta) | — |
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 150 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 153 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
 
 ## 2. Pending owner decisions
 
@@ -234,9 +234,9 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P8-09 | `GRADE_ATTEMPT` job + `POST /evaluate` + pending when AI down | M | ✅ | 2026-11-30 | p8 commit 2 | GradingJob (GRADE_ATTEMPT): answer_evaluation row per run; AI down → answers PENDING, attempt PARTIALLY_PENDING, job FAILED AI_UNAVAILABLE; POST /attempts/{id}/evaluate (PENDING | ALL_FREE_TEXT) |
 | P8-10 | Disputes API | S | ✅ | 2026-11-30 | p8 commit 2 | POST/DELETE …/answers/{qid}/dispute (reason ≤ 500, after submission only) |
 | P8-11 | Attempt history APIs (per quiz, per project) | S | ✅ | 2026-11-30 | p8 commit 2 | GET /quizzes/{id}/attempts, GET /projects/{id}/attempts (Page, topicId filter, aiEvaluated, pending) |
-| P8-12 | Practice home UI (S7) | M | ⬜ | | | |
-| P8-13 | Quiz runner UI (S7a): all types, hints, review step, autosave, leave guard | L | ⬜ | | | |
-| P8-14 | Attempt results UI (S7b): feedback, criteria, confidence, dispute, pending, retry/new | M | ⬜ | | | |
+| P8-12 | Practice home UI (S7) | M | ✅ | 2026-11-30 | p8 commit 3 | PracticePage: topic quiz rows per module (types, question count, best score, attempts; Start / Retake / New questions with inline job progress and E13), recent attempts, E20/E21; Practice tab in project nav; Take quiz from the lesson and the Learning Map; practice.test.tsx |
+| P8-13 | Quiz runner UI (S7a): all types, hints, review step, autosave, leave guard | L | ✅ | 2026-11-30 | p8 commit 3 | QuizRunner: start/resume, one question per screen with progress dots, choice/boolean/text inputs (counter), hint on request, verbatim excerpt with Open in code and the labelled modification for debugging, autosave (server + session storage), review step listing unanswered, leave guard; practice.test.tsx + e2e/practice.spec.ts (axe at 1280/1024/768) |
+| P8-14 | Attempt results UI (S7b): feedback, criteria, confidence, dispute, pending, retry/new | M | ✅ | 2026-11-30 | p8 commit 3 | AttemptResults: objective score and AI-evaluated answers separately, per-question feedback (your answer, correct/accepted/model answer, rubric judgements, AI-evaluated · model · confidence, misconception, explanation with validated citations, source links), Hint used, disputes, pending (E24) with Evaluate now, Retry / New questions / Back to lesson |
 | P8-15 | Topic auto-complete on pass ≥ 70% | S | ✅ | 2026-11-30 | p8 commit 2 | AttemptScoring: fully graded attempt with score ≥ 0.70 → Topics.advance(COMPLETED) (AUTO); AssessmentIT |
 | P8-16 | DS-GRD labelled set (owner + 1 rater) + grading evaluation (agreement, consistency, i… | M | ⬜ | | | |
 | P8-17 | DS-QZ evaluation + E2E quiz journey → gate G8, release `v0.2.0-beta` | M | ⬜ | | | |

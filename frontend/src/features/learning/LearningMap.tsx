@@ -2,6 +2,7 @@
 
 import {
   BookOpen,
+  ClipboardCheck,
   Check,
   ChevronDown,
   ChevronRight,
@@ -447,6 +448,13 @@ function TopicDetails({
         >
           <Link href={`/projects/${projectId}/learn/topics/${t.id}`}>
             <BookOpen aria-hidden="true" /> {t.lesson.exists ? "Open lesson" : "Start lesson"}
+          </Link>
+        </Button>
+      ) : null}
+      {!readOnly ? (
+        <Button asChild size="sm" variant="secondary" className="w-fit">
+          <Link href={`/projects/${projectId}/practice#topic-${t.id}`}>
+            <ClipboardCheck aria-hidden="true" /> Take quiz
           </Link>
         </Button>
       ) : null}

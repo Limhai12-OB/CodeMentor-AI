@@ -44,13 +44,25 @@ class LearningRepository {
   private final org.springframework.beans.factory.ObjectProvider<
           com.codementor.learning.LessonStates>
       lessons;
+  private final org.springframework.beans.factory.ObjectProvider<
+          com.codementor.learning.PracticeStates>
+      practice;
 
   LearningRepository(
       JdbcClient jdbc,
       org.springframework.beans.factory.ObjectProvider<com.codementor.learning.LessonStates>
-          lessons) {
+          lessons,
+      org.springframework.beans.factory.ObjectProvider<com.codementor.learning.PracticeStates>
+          practice) {
     this.jdbc = jdbc;
     this.lessons = lessons;
+    this.practice = practice;
+  }
+
+  /** Ready quizzes of a topic (PracticeStates SPI). Mastery bands arrive with Phase 9. */
+  private PracticeState practiceState(UUID topicId) {
+    var provider = practice.getIfAvailable();
+    return new PracticeState(provider == null ? 0 : provider.quizCount(topicId), null);
   }
 
   /**
@@ -649,7 +661,7 @@ class LearningRepository {
         requiredBy,
         anchors(topicId),
         lessonState(topicId),
-        new PracticeState(0, null),
+        practiceState(topicId),
         !pathStatus.equals("ACTIVE"));
   }
 

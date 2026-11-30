@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ClipboardCheck,
   FileCode2,
   MessageSquare,
   RefreshCw,
@@ -356,6 +357,13 @@ export function LessonPage({ projectId, topicId }: { projectId: string; topicId:
             </section>
           ) : null}
           <div className="flex flex-col gap-2">
+            {!readOnly ? (
+              <Button asChild variant="secondary" size="sm">
+                <Link href={`/projects/${projectId}/practice#topic-${topicId}`}>
+                  <ClipboardCheck aria-hidden="true" /> Take a quiz
+                </Link>
+              </Button>
+            ) : null}
             <Button asChild variant="secondary" size="sm">
               <Link href={`/projects/${projectId}/tutor`}>
                 <MessageSquare aria-hidden="true" /> Ask the tutor

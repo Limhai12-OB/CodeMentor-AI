@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const SECTIONS = [
   { segment: "", label: "Overview" },
   { segment: "learn", label: "Learn" },
+  { segment: "practice", label: "Practice" },
   { segment: "code", label: "Code" },
   { segment: "search", label: "Search" },
   { segment: "tutor", label: "Tutor" },
@@ -19,7 +20,7 @@ export function ProjectNav({ projectId }: { projectId: string }) {
     <nav aria-label="Project sections" className="flex gap-1 border-b border-border">
       {SECTIONS.map((s) => {
         const href = s.segment ? `/projects/${projectId}/${s.segment}` : `/projects/${projectId}`;
-        const active = pathname === href;
+        const active = pathname === href || (s.segment !== "" && pathname.startsWith(href + "/"));
         return (
           <Link
             key={s.segment}

@@ -45,7 +45,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - Covered by four fixture projects with reviewed golden files.
   - Search quality, live bge-m3 hybrid recall@10: next-blog 0.933, express-todo 1.000.
 
-## In progress (Phase 8): quizzes and grading (backend done, UI next)
+## In progress (Phase 8): quizzes and grading
 - **Quizzes per topic (API):** 3–10 questions of six types (multiple choice, true/false, code reading, explanation, short answer, debugging).
   - Code is the project's own lines, inserted by the system.
   - Debugging questions are about a deterministic change, such as a removed `@Transactional` or a flipped condition. The model never invents bugs.
@@ -59,7 +59,12 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - borderline grades get a second opinion and a confidence level;
   - while Ollama is down, written answers wait as *pending* and can be evaluated later.
 - **Also:** answers stay hidden until submission, hints are recorded but never change the grade, grades can be disputed, attempt history is kept, and passing with ≥ 70% completes the topic.
-- **Not yet:** the Practice screens (S7, S7a, S7b), the grading evaluation set (DS-GRD) and the quiz evaluation run (DS-QZ).
+- **Practice Lab (screens):**
+  - a Practice tab per project with a quiz row per topic (Start, Retake, New questions, live generation progress);
+  - the quiz runner (one question per screen, hints, autosave, a review step);
+  - results with feedback, the rubric, confidence, sources, disputes and pending evaluations;
+  - "Take quiz" links from the lesson and the Learning Map.
+- **Not yet:** the grading evaluation set (DS-GRD, needs a second rater), the live quiz evaluation run (DS-QZ), and "Practice weak areas" (needs mastery, Phase 9).
 
 ## Working since Phase 7 (in progress): lessons
 - **A lesson for every topic, built from your code:**

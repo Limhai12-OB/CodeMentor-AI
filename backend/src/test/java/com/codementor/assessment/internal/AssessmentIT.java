@@ -180,6 +180,8 @@ class AssessmentIT extends AbstractFixtureIT {
     // "It is on addPet." doesn't contain the key; it's kept.
     assertThat(v.path("questions").get(1).path("hasHint").asBoolean()).isTrue();
 
+    assertThat(getJson("/api/v1/topics/" + topic).path("practice").path("quizzes").asInt())
+        .isEqualTo(1);
     JsonNode list = getJson("/api/v1/topics/" + topic + "/quizzes");
     assertThat(list).hasSize(1);
     assertThat(list.get(0).path("questionCount").asInt()).isEqualTo(5);

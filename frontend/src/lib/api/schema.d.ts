@@ -849,6 +849,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/learning-paths/active/topics/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Topics of the active path about a file, symbol or concepts (empty without an active path) */
+        get: operations["lookupTopics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/modules": {
         parameters: {
             query?: never;
@@ -2267,6 +2284,14 @@ export interface components {
             stale: boolean;
             /** Format: int32 */
             version: number | null;
+        };
+        TopicMatch: {
+            matchedBy: string;
+            moduleTitle: string;
+            status: string;
+            title: string;
+            /** Format: uuid */
+            topicId: string;
         };
         TopicPracticeState: {
             bestBand: string | null;
@@ -3745,6 +3770,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["LearningPathDetail"];
+                };
+            };
+        };
+    };
+    lookupTopics: {
+        parameters: {
+            query?: {
+                path?: string;
+                symbolId?: string;
+                concept?: string[];
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TopicMatch"][];
                 };
             };
         };

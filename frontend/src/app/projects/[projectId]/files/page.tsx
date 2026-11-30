@@ -1,14 +1,26 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { ProjectFilesRoute } from "@/features/projects/ProjectFilesRoute";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Project files" };
-
-/** Project IDs exist only in the local database: rendered per request, data loads client-side. */
-export default function ProjectFilesPage() {
-  return (
-    <Suspense>
-      <ProjectFilesRoute />
-    </Suspense>
-  );
+/**
+ * The Phase 3 Files page became the Code workspace (S5). Old links (`?path=&from=&to=`) keep working:
+ * they're redirected with the range mapped to `line`/`end`.
+ */
+export default async function ProjectFilesRedirect({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ projectId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { projectId } = await params;
+  const sp = await searchParams;
+  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
+  const next = new URLSearchParams();
+  const path = one("path");
+  if (path) next.set("path", path);
+  const from = one("from") ?? one("line");
+  const to = one("to") ?? one("end");
+  if (from && /^\d+$/.test(from)) next.set("line", from);
+  if (to && /^\d+$/.test(to)) next.set("end", to);
+  const query = next.toString();
+  redirect(`/projects/${encodeURIComponent(projectId)}/code${query ? `?${query}` : ""}`);
 }

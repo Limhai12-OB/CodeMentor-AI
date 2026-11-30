@@ -3164,6 +3164,28 @@
         "required" : [ "exists", "stale", "version" ],
         "type" : "object"
       },
+      "TopicMatch" : {
+        "properties" : {
+          "matchedBy" : {
+            "type" : "string"
+          },
+          "moduleTitle" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "matchedBy", "moduleTitle", "status", "title", "topicId" ],
+        "type" : "object"
+      },
       "TopicPracticeState" : {
         "properties" : {
           "bestBand" : {
@@ -5441,6 +5463,68 @@
           }
         },
         "summary" : "The active learning path with its modules and topics",
+        "tags" : [ "Learning" ]
+      }
+    },
+    "/api/v1/projects/{projectId}/learning-paths/active/topics/lookup" : {
+      "get" : {
+        "operationId" : "lookupTopics",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "path",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "symbolId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "concept",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "maxLength" : 100,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TopicMatch"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Topics of the active path about a file, symbol or concepts (empty without an active path)",
         "tags" : [ "Learning" ]
       }
     },

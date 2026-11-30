@@ -16,7 +16,7 @@ import { ErrorState } from "@/components/common/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { filesHref } from "@/features/search/links";
+import { codeHref } from "@/features/search/links";
 import {
   useSetTopicStatus,
   useTopic,
@@ -84,16 +84,24 @@ export function LearningMap({
   projectId,
   path,
   readOnly,
+  initialTopicId,
 }: {
   projectId: string;
   path: PathDetail;
   readOnly: boolean;
+  /** A topic to open first (a learning link from the Code workspace, P6-16). */
+  initialTopicId?: string | null;
 }) {
   const wide = useWide();
   const [view, setView] = useState<"MAP" | "LIST" | null>(null);
   const effective = view ?? (wide ? "MAP" : "LIST");
   const [selected, setSelected] = useState<string | null>(
-    path.recommendedTopicId ?? path.modules[0]?.topics[0]?.id ?? null,
+    (initialTopicId && path.modules.some((m) => m.topics.some((t) => t.id === initialTopicId))
+      ? initialTopicId
+      : null) ??
+      path.recommendedTopicId ??
+      path.modules[0]?.topics[0]?.id ??
+      null,
   );
   const [hovered, setHovered] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -398,7 +406,7 @@ function TopicDetails({
               <li key={`${a.path}:${a.startLine}`}>
                 {a.valid ? (
                   <Link
-                    href={filesHref(projectId, {
+                    href={codeHref(projectId, {
                       path: a.path,
                       startLine: a.startLine,
                       endLine: a.endLine,

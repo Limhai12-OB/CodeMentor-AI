@@ -25,7 +25,8 @@ import { cn } from "@/lib/utils";
 import { useMarkOpened, useProject, type ProjectDetail } from "@/features/projects/api";
 import { ProjectNav } from "@/features/projects/ProjectNav";
 import { STATUS } from "@/features/projects/ProjectsPage";
-import { filesHref } from "@/features/search/links";
+import { codeHref } from "@/features/search/links";
+import { NarrativeCard } from "./NarrativeCard";
 import {
   useModuleFiles,
   useOverview,
@@ -122,7 +123,7 @@ export function OverviewPage({ projectId }: { projectId: string }) {
           actions={
             <div className="flex flex-wrap gap-2">
               <Button asChild variant="secondary">
-                <Link href={`/projects/${projectId}/files`}>Explore code</Link>
+                <Link href={`/projects/${projectId}/code`}>Explore code</Link>
               </Button>
               <Button asChild variant="secondary">
                 <Link href={`/projects/${projectId}/search`}>
@@ -140,6 +141,8 @@ export function OverviewPage({ projectId }: { projectId: string }) {
       {overview.isError ? (
         <ErrorState error={overview.error} onRetry={() => void overview.refetch()} />
       ) : null}
+
+      {o && !busy ? <NarrativeCard projectId={projectId} /> : null}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel title="Technologies" loading={loadingFacts}>
@@ -297,7 +300,7 @@ function Technologies({
                     {t.evidence.map((e, i) => (
                       <li key={i}>
                         <Link
-                          href={filesHref(projectId, {
+                          href={codeHref(projectId, {
                             path: e.path,
                             startLine: e.line ?? 1,
                             endLine: e.line ?? 1,
@@ -586,7 +589,7 @@ function ModuleFilesSheet({
               {files.data.map((f) => (
                 <li key={f.fileId}>
                   <Link
-                    href={`/projects/${projectId}/files?path=${encodeURIComponent(f.path)}`}
+                    href={`/projects/${projectId}/code?path=${encodeURIComponent(f.path)}`}
                     className="font-mono text-xs text-primary underline underline-offset-2"
                   >
                     {f.path.split("/").pop()}
@@ -618,7 +621,7 @@ function WhereToStart({ projectId, overview }: { projectId: string; overview: Ov
             {overview.entryPoints.map((e, i) => (
               <li key={i}>
                 <Link
-                  href={filesHref(projectId, {
+                  href={codeHref(projectId, {
                     path: e.path,
                     startLine: e.symbol?.startLine ?? 1,
                     endLine: e.symbol?.endLine ?? 1,
@@ -652,7 +655,7 @@ function WhereToStart({ projectId, overview }: { projectId: string; overview: Ov
                 {overview.routes.map((r, i) => (
                   <li key={i}>
                     <Link
-                      href={filesHref(projectId, {
+                      href={codeHref(projectId, {
                         path: r.filePath,
                         startLine: r.line ?? 1,
                         endLine: r.line ?? 1,
@@ -682,7 +685,7 @@ function WhereToStart({ projectId, overview }: { projectId: string; overview: Ov
             {overview.keyComponents.map((k) => (
               <li key={k.symbol.id}>
                 <Link
-                  href={filesHref(projectId, {
+                  href={codeHref(projectId, {
                     path: k.symbol.path,
                     startLine: k.symbol.startLine,
                     endLine: k.symbol.endLine,
@@ -781,7 +784,7 @@ function ComplexityPanel({ projectId, overview }: { projectId: string; overview:
           {c.largestFiles.map((f) => (
             <li key={f.fileId}>
               <Link
-                href={`/projects/${projectId}/files?path=${encodeURIComponent(f.path)}`}
+                href={`/projects/${projectId}/code?path=${encodeURIComponent(f.path)}`}
                 className="hover:underline"
               >
                 {f.path.split("/").pop()}
@@ -794,7 +797,7 @@ function ComplexityPanel({ projectId, overview }: { projectId: string; overview:
           {c.longestMethods.map((m) => (
             <li key={m.symbol.id}>
               <Link
-                href={filesHref(projectId, {
+                href={codeHref(projectId, {
                   path: m.symbol.path,
                   startLine: m.symbol.startLine,
                   endLine: m.symbol.endLine,

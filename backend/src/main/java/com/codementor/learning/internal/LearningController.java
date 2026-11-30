@@ -28,6 +28,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -58,12 +59,55 @@ class LearningController {
   private final Projects projects;
   private final Jobs jobs;
   private final JsonMapper json;
+  private final ConceptCatalogue catalogue;
 
-  LearningController(LearningRepository repository, Projects projects, Jobs jobs, JsonMapper json) {
+  LearningController(
+      LearningRepository repository,
+      Projects projects,
+      Jobs jobs,
+      JsonMapper json,
+      ConceptCatalogue catalogue) {
     this.repository = repository;
     this.projects = projects;
     this.jobs = jobs;
     this.json = json;
+    this.catalogue = catalogue;
+  }
+
+  // ------------------------------------------------------------- learning links (P6-16)
+
+  @GetMapping("/projects/{projectId}/learning-paths/active/topics/lookup")
+  @Operation(
+      operationId = "lookupTopics",
+      summary =
+          "Topics of the active path about a file, symbol or concepts (empty without an active path)")
+  List<LearningRepository.TopicMatch> lookupTopics(
+      @PathVariable UUID projectId,
+      @RequestParam(required = false) @Size(max = 1000) String path,
+      @RequestParam(required = false) UUID symbolId,
+      @RequestParam(required = false) @Size(max = 10) List<@Size(max = 100) String> concept) {
+    project(projectId);
+    var pathId = repository.activePathId(projectId, LocalUser.ID);
+    if (pathId.isEmpty()) return List.of();
+    List<String> names =
+        concept == null
+            ? List.of()
+            : concept.stream().map(String::strip).filter(c -> c.length() >= 3).toList();
+    // Concept names from an explanation match catalogue keys or labels ("Transactions" →
+    // spring.tx), else topic titles.
+    List<String> keys = new ArrayList<>();
+    for (String name : names) {
+      String n = name.toLowerCase(java.util.Locale.ROOT);
+      for (var c : catalogue.concepts()) {
+        String label = c.label().toLowerCase(java.util.Locale.ROOT);
+        if (c.key().equalsIgnoreCase(name)
+            || label.equals(n)
+            || label.contains(n)
+            || n.contains(label)) keys.add(c.key());
+      }
+    }
+    if (path == null && symbolId == null && names.isEmpty()) return List.of();
+    return repository.lookupTopics(pathId.get(), LocalUser.ID, path, symbolId, keys, names);
   }
 
   // ------------------------------------------------------------------ profile (FR-051)

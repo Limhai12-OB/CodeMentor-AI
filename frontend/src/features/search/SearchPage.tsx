@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { useProject } from "@/features/projects/api";
 import { ProjectNav } from "@/features/projects/ProjectNav";
 import { CodePreview } from "./CodePreview";
-import { filesHref } from "./links";
+import { codeHref } from "./links";
 import {
   useAnalysisStatus,
   useRebuildIndex,
@@ -138,7 +138,7 @@ export function SearchPage({ projectId }: { projectId: string }) {
       setSelectedIndex((i) => Math.max(i - 1, 0));
     } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && selected) {
       e.preventDefault();
-      router.push(filesHref(projectId, selected));
+      router.push(codeHref(projectId, selected));
     } else if (e.key === "Enter") {
       e.preventDefault();
       previewRef.current?.focus();
@@ -503,7 +503,7 @@ function Results({
         title="Search is available once analysis finishes"
         description="The project is still being analyzed. You can browse its files meanwhile."
         action={
-          <Link href={`/projects/${projectId}/files`} className="text-primary hover:underline">
+          <Link href={`/projects/${projectId}/code`} className="text-primary hover:underline">
             Explore files
           </Link>
         }

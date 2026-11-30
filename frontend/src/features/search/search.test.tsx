@@ -178,13 +178,13 @@ describe("Search page", () => {
     expect(await screen.findByLabelText(/Content of .*File2\.java/)).toBeInTheDocument();
     await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
     expect(push).toHaveBeenCalledWith(
-      `/projects/${ID}/files?path=${encodeURIComponent(`${BASE}service/File2.java`)}&from=10&to=12`,
+      `/projects/${ID}/code?path=${encodeURIComponent(`${BASE}service/File2.java`)}&line=10&end=12`,
     );
     await userEvent.keyboard("{Enter}");
     expect(screen.getByRole("region", { name: "Preview" })).toHaveFocus();
-    expect(screen.getByRole("link", { name: /Open in Files/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Open in Code/ })).toHaveAttribute(
       "href",
-      `/projects/${ID}/files?path=${encodeURIComponent(`${BASE}service/File2.java`)}&from=10&to=12`,
+      `/projects/${ID}/code?path=${encodeURIComponent(`${BASE}service/File2.java`)}&line=10&end=12`,
     );
     await expectNoA11yViolations(container);
   });
@@ -293,7 +293,7 @@ describe("Search page", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Explore files" })).toHaveAttribute(
       "href",
-      `/projects/${ID}/files`,
+      `/projects/${ID}/code`,
     );
   });
 

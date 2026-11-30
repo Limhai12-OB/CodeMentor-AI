@@ -51,7 +51,8 @@ export function breadcrumbsFor(pathname: string): Crumb[] {
   }
   if (/^\/projects\/[^/]+$/.test(pathname) && pathname !== "/projects")
     crumbs.push({ label: "Overview", href: pathname });
-  if (/^\/projects\/[^/]+\/files$/.test(pathname)) crumbs.push({ label: "Files", href: pathname });
+  if (/^\/projects\/[^/]+\/code$/.test(pathname)) crumbs.push({ label: "Code", href: pathname });
+  if (/^\/projects\/[^/]+\/tutor$/.test(pathname)) crumbs.push({ label: "Tutor", href: pathname });
   if (/^\/projects\/[^/]+\/search$/.test(pathname))
     crumbs.push({ label: "Search", href: pathname });
   if (/^\/projects\/[^/]+\/learn$/.test(pathname)) crumbs.push({ label: "Learn", href: pathname });

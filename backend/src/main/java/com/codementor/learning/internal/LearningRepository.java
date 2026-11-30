@@ -313,6 +313,60 @@ class LearningRepository {
     return true;
   }
 
+  /** A topic found by the code/concept lookup (P6-16). */
+  record TopicMatch(
+      UUID topicId, String title, String moduleTitle, String status, String matchedBy) {}
+
+  /**
+   * Topics of a path anchored to a file (by path) or a symbol, or teaching one of the concept keys,
+   * or whose title contains one of the terms; at most 5, anchored matches first.
+   */
+  List<TopicMatch> lookupTopics(
+      UUID pathId,
+      UUID userId,
+      @Nullable String path,
+      @Nullable UUID symbolId,
+      List<String> conceptKeys,
+      List<String> terms) {
+    return jdbc.sql(
+            """
+            SELECT t.id, t.title, m.title AS module_title, coalesce(tp.status, 'NOT_STARTED') AS status,
+                   CASE WHEN EXISTS (SELECT 1 FROM topic_anchor a WHERE a.topic_id = t.id AND a.symbol_id = :s) THEN 'SYMBOL'
+                        WHEN EXISTS (SELECT 1 FROM topic_anchor a JOIN project_file f ON f.id = a.file_id
+                                     WHERE a.topic_id = t.id AND f.path = :path) THEN 'FILE'
+                        WHEN t.primary_concept_key = ANY(:keys)
+                          OR EXISTS (SELECT 1 FROM topic_concept c WHERE c.topic_id = t.id AND c.concept_key = ANY(:keys)) THEN 'CONCEPT'
+                        ELSE 'TITLE' END AS matched_by
+            FROM topic t JOIN learning_module m ON m.id = t.module_id
+            LEFT JOIN topic_progress tp ON tp.topic_id = t.id AND tp.user_id = :u
+            WHERE t.path_id = :pid AND (
+                  EXISTS (SELECT 1 FROM topic_anchor a WHERE a.topic_id = t.id AND a.symbol_id = :s)
+               OR EXISTS (SELECT 1 FROM topic_anchor a JOIN project_file f ON f.id = a.file_id WHERE a.topic_id = t.id AND f.path = :path)
+               OR t.primary_concept_key = ANY(:keys)
+               OR EXISTS (SELECT 1 FROM topic_concept c WHERE c.topic_id = t.id AND c.concept_key = ANY(:keys))
+               OR EXISTS (SELECT 1 FROM unnest(CAST(:terms AS text[])) term WHERE t.title ILIKE '%' || term || '%'))
+            ORDER BY CASE WHEN EXISTS (SELECT 1 FROM topic_anchor a WHERE a.topic_id = t.id AND a.symbol_id = :s) THEN 0
+                          WHEN EXISTS (SELECT 1 FROM topic_anchor a JOIN project_file f ON f.id = a.file_id
+                                       WHERE a.topic_id = t.id AND f.path = :path) THEN 1 ELSE 2 END,
+                     m.position, t.position
+            LIMIT 5
+            """)
+        .param("pid", pathId)
+        .param("u", userId)
+        .param("s", symbolId)
+        .param("path", path)
+        .param("keys", conceptKeys.toArray(String[]::new))
+        .param("terms", terms.toArray(String[]::new))
+        .query((rs, n) ->
+            new TopicMatch(
+                rs.getObject("id", UUID.class),
+                rs.getString("title"),
+                rs.getString("module_title"),
+                rs.getString("status"),
+                rs.getString("matched_by")))
+        .list();
+  }
+
   Optional<UUID> activePathId(UUID projectId, UUID userId) {
     return jdbc.sql(
             "SELECT id FROM learning_path WHERE project_id = :p AND user_id = :u AND status = 'ACTIVE'")

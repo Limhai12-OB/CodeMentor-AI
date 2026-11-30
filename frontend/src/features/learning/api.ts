@@ -129,3 +129,31 @@ export function useSetTopicStatus(projectId: string) {
     },
   });
 }
+
+export type TopicMatch = Schemas["TopicMatch"];
+
+/** Topics of the active path about a file, symbol or concepts (learning links, P6-16). */
+export function useTopicLookup(
+  projectId: string,
+  q: { path?: string; symbolId?: string; concepts?: string[] } | null,
+) {
+  return useQuery({
+    queryKey: ["projects", projectId, "topic-lookup", q],
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/projects/{projectId}/learning-paths/active/topics/lookup", {
+          params: {
+            path: { projectId },
+            query: {
+              path: q?.path,
+              symbolId: q?.symbolId,
+              concept: q?.concepts?.length ? q.concepts : undefined,
+            },
+          },
+          signal,
+        }),
+      ),
+    enabled: q !== null,
+    staleTime: 60_000,
+  });
+}

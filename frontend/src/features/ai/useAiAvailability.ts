@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { useAiStatus, type AiStatus, type TaskType } from "./api";
 
 export type AiAvailabilityState = "checking" | "ready" | "degraded" | "unavailable";
@@ -19,9 +20,17 @@ export interface AiAvailability {
  */
 export function useAiAvailability(): AiAvailability {
   const query = useAiStatus();
-  const status = query.data;
+  // Until hydration completes, report "checking" like the server did: the status may already be
+  // cached (fetched by the top bar) when a later Suspense boundary hydrates, and rendering it then
+  // would not match the server HTML.
+  const hydrated = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+  const status = hydrated ? query.data : undefined;
   const state: AiAvailabilityState = !status
-    ? query.isError
+    ? hydrated && query.isError
       ? "unavailable"
       : "checking"
     : status.state === "READY"
@@ -50,3 +59,5 @@ export function useAiAvailability(): AiAvailability {
     reason,
   };
 }
+
+const noopSubscribe = () => () => {};

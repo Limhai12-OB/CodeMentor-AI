@@ -56,6 +56,10 @@ function duration(minutes: number): string {
 export function LearnPage({ projectId }: { projectId: string }) {
   const params = useSearchParams();
   const archivedId = params.get("path");
+  const topicParam = params.get("topic");
+  // Return path from a learning link (P6-16); only links back into this project's Code workspace.
+  const from = params.get("from");
+  const returnTo = from && from.startsWith(`/projects/${projectId}/code`) ? from : null;
   const client = useQueryClient();
   const project = useProject(projectId);
   const profile = useLearnerProfile(projectId);
@@ -136,6 +140,14 @@ export function LearnPage({ projectId }: { projectId: string }) {
         }
       />
       <ProjectNav projectId={projectId} />
+      {returnTo ? (
+        <Link
+          href={returnTo}
+          className="inline-flex w-fit items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-xs hover:bg-surface-1"
+        >
+          ← Back to code
+        </Link>
+      ) : null}
 
       {archivedId ? (
         <ArchivedPath projectId={projectId} pathId={archivedId} />
@@ -196,7 +208,12 @@ export function LearnPage({ projectId }: { projectId: string }) {
           />
         </div>
       ) : (
-        <LearningMap projectId={projectId} path={path} readOnly={false} />
+        <LearningMap
+          projectId={projectId}
+          path={path}
+          readOnly={false}
+          initialTopicId={topicParam}
+        />
       )}
 
       <ConfirmDialog

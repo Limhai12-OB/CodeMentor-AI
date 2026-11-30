@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useFileContent } from "@/features/projects/api";
 import { HighlightedLines } from "@/features/projects/HighlightedLines";
 import type { SearchResult } from "./api";
-import { filesHref } from "./links";
+import { codeHref } from "./links";
 
 /**
  * Read-only preview of a search result: the file with the matched range marked and scrolled into
@@ -32,10 +32,10 @@ export function CodePreview({ projectId, result }: { projectId: string; result: 
           {result.path}:{result.startLine}–{result.endLine}
         </span>
         <Link
-          href={filesHref(projectId, result)}
+          href={codeHref(projectId, result)}
           className="ml-auto inline-flex items-center gap-1 text-primary hover:underline"
         >
-          Open in Files <ExternalLink className="size-3.5" aria-hidden="true" />
+          Open in Code <ExternalLink className="size-3.5" aria-hidden="true" />
         </Link>
       </header>
       {content.isPending ? (

@@ -15,5 +15,7 @@ export default defineConfig({
     exclude: ["e2e/**", "node_modules/**"],
     css: false,
     restoreMocks: true,
+    // axe runs over full screens (Code workspace, AI settings) take seconds under parallel load.
+    testTimeout: 15_000,
   },
 });

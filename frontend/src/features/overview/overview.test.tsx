@@ -321,7 +321,7 @@ describe("Overview page", () => {
     const evidence = await screen.findByRole("link", { name: "spring-petshop/pom.xml:6" });
     expect(evidence).toHaveAttribute(
       "href",
-      `/projects/${ID}/files?path=spring-petshop%2Fpom.xml&from=6&to=6`,
+      `/projects/${ID}/code?path=spring-petshop%2Fpom.xml&line=6&end=6`,
     );
     await userEvent.keyboard("{Escape}");
 
@@ -344,9 +344,9 @@ describe("Overview page", () => {
     expect(within(status).getByText("Analyzed")).toBeInTheDocument();
     expect(within(status).getByText("Indexed (bge-m3:latest)")).toBeInTheDocument();
     expect(within(status).getByText(/PARSE_ERROR × 1/)).toBeInTheDocument();
-    // Learning progress and the AI summary belong to later phases: no placeholders.
+    // Learning progress belongs to a later phase: no placeholder. The AI summary (FR-048) offers to generate.
     expect(screen.queryByText(/learning progress/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/AI summary/i)).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Generate summary/ })).toBeInTheDocument();
     await expectNoA11yViolations(container);
   });
 
@@ -359,7 +359,7 @@ describe("Overview page", () => {
     expect(within(sheet).getByText("Services · com.acme.petshop.service")).toBeInTheDocument();
     expect(await within(sheet).findByRole("link", { name: "PetService.java" })).toHaveAttribute(
       "href",
-      `/projects/${ID}/files?path=${encodeURIComponent(`${BASE}service/PetService.java`)}`,
+      `/projects/${ID}/code?path=${encodeURIComponent(`${BASE}service/PetService.java`)}`,
     );
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

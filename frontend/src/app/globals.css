@@ -238,3 +238,23 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Code viewer decorations (DESIGN_SYSTEM §2.1): target, cited and hovered ranges, masked secrets. */
+.cm-target {
+  background: color-mix(in oklab, var(--cm-primary) 10%, transparent);
+}
+.cm-cited {
+  background: color-mix(in oklab, var(--cm-warning) 14%, transparent);
+}
+.cm-hovered {
+  background: color-mix(in oklab, var(--cm-warning) 28%, transparent);
+}
+.cm-cited-marker {
+  border-left: 2px solid var(--cm-warning);
+  margin-left: 3px;
+}
+.cm-masked {
+  color: var(--cm-foreground-muted) !important;
+  background: var(--cm-surface-2);
+  border-radius: 2px;
+}

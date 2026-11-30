@@ -18,10 +18,14 @@ describe("navigation config", () => {
     expect(SECONDARY_NAV.map((i) => i.label)).toEqual(["Settings"]);
   });
 
-  it("builds breadcrumbs for project files", () => {
-    expect(breadcrumbsFor("/projects/0190-abc/files").map((c) => c.label)).toEqual([
+  it("builds breadcrumbs for the Code workspace and the tutor", () => {
+    expect(breadcrumbsFor("/projects/0190-abc/code").map((c) => c.label)).toEqual([
       "My Projects",
-      "Files",
+      "Code",
+    ]);
+    expect(breadcrumbsFor("/projects/0190-abc/tutor").map((c) => c.label)).toEqual([
+      "My Projects",
+      "Tutor",
     ]);
     expect(breadcrumbsFor("/projects/0190-abc/search").map((c) => c.label)).toEqual([
       "My Projects",

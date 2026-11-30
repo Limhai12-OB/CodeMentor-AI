@@ -8,8 +8,9 @@ import { cn } from "@/lib/utils";
 const SECTIONS = [
   { segment: "", label: "Overview" },
   { segment: "learn", label: "Learn" },
-  { segment: "files", label: "Files" },
+  { segment: "code", label: "Code" },
   { segment: "search", label: "Search" },
+  { segment: "tutor", label: "Tutor" },
 ];
 
 export function ProjectNav({ projectId }: { projectId: string }) {

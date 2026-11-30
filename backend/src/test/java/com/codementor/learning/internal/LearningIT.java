@@ -310,6 +310,38 @@ class LearningIT extends AbstractFixtureIT {
   }
 
   @Test
+  @Order(7)
+  void learningLinksFindTopicsByCodeAndConcept_P6_16() throws Exception {
+    // The petshop path from order 4 is still active (order 5's failed generation kept it).
+    String api = api("/learning-paths/active/topics/lookup");
+    JsonNode active = getJson(api("/learning-paths/active"));
+    JsonNode anchor = null;
+    for (JsonNode m : active.path("modules")) {
+      for (JsonNode t : m.path("topics")) {
+        JsonNode view = getJson("/api/v1/topics/" + t.path("id").asString());
+        if (anchor == null && !view.path("anchors").isEmpty()) anchor = view.path("anchors").get(0);
+      }
+    }
+    assertThat(anchor).as("a topic with a code anchor").isNotNull();
+    // By the file an anchor points at.
+    JsonNode byFile =
+        getJson(
+            api
+                + "?path="
+                + java.net.URLEncoder.encode(
+                    anchor.path("path").asString(), java.nio.charset.StandardCharsets.UTF_8));
+    assertThat(byFile).isNotEmpty();
+    assertThat(byFile.get(0).path("matchedBy").asString()).isIn("FILE", "SYMBOL");
+    // By a concept name as an explanation writes it ("Transactions" → spring.tx via the catalogue
+    // label).
+    JsonNode byConcept = getJson(api + "?concept=Spring%20Data%20repositories");
+    assertThat(byConcept).extracting(t -> t.path("matchedBy").asString()).contains("CONCEPT");
+    // Nothing asked → nothing found; unknown concepts find nothing.
+    assertThat(getJson(api)).isEmpty();
+    assertThat(getJson(api + "?concept=quantum%20teleportation")).isEmpty();
+  }
+
+  @Test
   @Order(6)
   void jsAndTsConceptRulesFindTheirConcepts() throws Exception {
     List<String> blog =

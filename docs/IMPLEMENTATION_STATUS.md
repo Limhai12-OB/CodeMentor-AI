@@ -45,6 +45,24 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - Covered by four fixture projects with reviewed golden files.
   - Search quality, live bge-m3 hybrid recall@10: next-blog 0.933, express-todo 1.000.
 
+## Working since Phase 6 (in progress): Code Deep Dive and tutor
+- **Code workspace** (`/projects/{id}/code`, replaces the Files page; old links redirect):
+  - file tree, outline, tabs and breadcrumb;
+  - a read-only Monaco editor, bundled locally (no CDN), with masked secrets;
+  - "✦ Explain" code lenses, a selection toolbar, an editor context menu and Ctrl/Cmd-click go-to-definition.
+- **Explain:**
+  - a streamed, grounded explanation of a file, symbol, selected lines (up to 400) or a concept, at your depth;
+  - every citation is validated before it is shown, and citation chips highlight and open the lines;
+  - "Related code" comes from the analysis, with confidence, along with the sources used;
+  - limited-evidence and possibly-outdated notices, Stop (keeps the partial answer), Regenerate and Copy;
+  - links into your learning path.
+- **Tutor:**
+  - a project conversation (Chat tab and a full Tutor page) that rewrites follow-up questions into a search;
+  - it cites code, flags limited evidence, and can be cleared.
+- **Info tab:** deterministic symbol facts (annotations, roles, routes, relations with confidence). It works without AI.
+- **Overview AI summary:** generated from the Overview's facts and README, with citations. When Ollama is down it explains why, and the rest of the Overview keeps working.
+- **Not yet:** the grounding evaluation and release journeys that close Phase 6 (P6-17, P6-18).
+
 ## Working since Phase 5 (in progress): learning paths
 - **Onboarding** (one short form): experience level, familiarity with each detected technology, an optional goal and focus folders.
 - **Generation:** concepts are found deterministically in the code (29 catalogue rules for Spring, JPA, React, Next.js, Express, NestJS, TypeScript and testing). The local lesson model plans modules and writes topics as schema-checked JSON.

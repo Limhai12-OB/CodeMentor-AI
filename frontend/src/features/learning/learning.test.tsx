@@ -311,7 +311,7 @@ describe("Learn page", () => {
     ).toBeInTheDocument();
     expect(within(details).getByRole("link", { name: "Pet.java:5–20" })).toHaveAttribute(
       "href",
-      `/projects/${ID}/files?path=${encodeURIComponent("petshop/src/model/Pet.java")}&from=5&to=20`,
+      `/projects/${ID}/code?path=${encodeURIComponent("petshop/src/model/Pet.java")}&line=5&end=20`,
     );
     // Lessons and quizzes belong to later phases: no buttons for them yet.
     expect(within(details).queryByRole("button", { name: /lesson|quiz/i })).not.toBeInTheDocument();
@@ -388,6 +388,27 @@ describe("Learn page", () => {
     expect(within(dialog).getByText("Replace your learning path?")).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Generate new path" }));
     await waitFor(() => expect(started).toEqual({ replaceActive: true }));
+  });
+
+  it("a learning link opens its topic and offers the way back to the code (P6-16)", async () => {
+    const from = `/projects/${ID}/code?path=src%2FPetService.java&symbol=s1`;
+    search = new URLSearchParams({ topic: "t3", from });
+    handlers({ active: path() });
+    renderWithProviders(<LearnPage projectId={ID} />);
+    expect(await screen.findByRole("link", { name: "← Back to code" })).toHaveAttribute(
+      "href",
+      from,
+    );
+    const details = await screen.findByRole("complementary", { name: "Topic details" });
+    expect(await within(details).findByRole("heading", { name: "Entities" })).toBeInTheDocument();
+  });
+
+  it("ignores a return path that doesn't point into this project's code", async () => {
+    search = new URLSearchParams({ from: "https://evil.example/phish" });
+    handlers({ active: path() });
+    renderWithProviders(<LearnPage projectId={ID} />);
+    await screen.findByText(/Recommended next:/);
+    expect(screen.queryByRole("link", { name: "← Back to code" })).not.toBeInTheDocument();
   });
 
   it("E25: an archived path is read-only with a way back", async () => {

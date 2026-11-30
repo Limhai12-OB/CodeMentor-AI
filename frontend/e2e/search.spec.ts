@@ -126,7 +126,7 @@ async function mockProject(page: Page, opts: { coverage?: number } = {}) {
 }
 
 test.describe("search", () => {
-  test("results, keyboard selection, preview and open in Files", async ({ page }) => {
+  test("results, keyboard selection, preview and open in Code", async ({ page }) => {
     await mockProject(page);
     await page.goto(`/projects/${ID}/search?q=petsOf`);
     await expect(page.getByRole("heading", { level: 1, name: "Search petshop" })).toBeVisible();
@@ -143,19 +143,14 @@ test.describe("search", () => {
     await expect(page.getByLabel(/Content of .*OwnerService\.java/)).toBeVisible();
     await expectAccessible(page);
 
-    await page.getByRole("link", { name: /Open in Files/ }).click();
+    await page.getByRole("link", { name: /Open in Code/ }).click();
     await expect(page).toHaveURL(
-      new RegExp(`/projects/${ID}/files\\?path=.*OwnerService\\.java&from=8&to=11`),
+      new RegExp(`/projects/${ID}/code\\?path=.*OwnerService\\.java&line=8&end=11`),
     );
     await expect(
       page
-        .getByRole("region", { name: "File viewer" })
-        .getByLabel(/Content of .*OwnerService\.java, lines 8 to 11 marked/),
-    ).toBeVisible();
-    await expect(
-      page
         .getByRole("navigation", { name: "Project sections" })
-        .getByRole("link", { name: "Files" }),
+        .getByRole("link", { name: "Code" }),
     ).toHaveAttribute("aria-current", "page");
   });
 

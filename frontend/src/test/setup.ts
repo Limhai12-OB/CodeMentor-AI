@@ -1,7 +1,11 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
 import { server } from "./msw";
+
+// findBy*/waitFor wait up to 5 s (default 1 s): with 18 files in parallel, axe-heavy screens can
+// take more than a second to settle, which made unrelated tests flaky.
+configure({ asyncUtilTimeout: 5_000 });
 
 // MSW intercepts fetch in tests only; product code never uses mock data.
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));

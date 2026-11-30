@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["answers"],
+  "properties": {
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["questionId", "choice", "confidence", "issue"],
+        "properties": {
+          "questionId": { "type": "string", "maxLength": 16 },
+          "choice": { "type": ["integer", "null"], "minimum": 0, "maximum": 3 },
+          "confidence": { "enum": ["high", "medium", "low"] },
+          "issue": { "enum": [null, "AMBIGUOUS", "NOT_ANSWERABLE_FROM_EVIDENCE", "MULTIPLE_CORRECT"] }
+        }
+      }
+    }
+  }
+}

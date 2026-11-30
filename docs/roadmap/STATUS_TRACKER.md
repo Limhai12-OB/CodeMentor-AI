@@ -18,11 +18,11 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P5 | Learning path | 14 | 13 | ✅ Done (P5-10 conditional, not built) | G5 | ✅ 2026-11-30 (lesson default → gemma3:4b) |
 | P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
-| P8 | Practice Lab | 17 | 0 | ⬜ Not started | G8 (v0.2.0-beta) | — |
+| P8 | Practice Lab | 17 | 3 | 🔵 In progress | G8 (v0.2.0-beta) | — |
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 138 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 141 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
 
 ## 2. Pending owner decisions
 
@@ -223,9 +223,9 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 
 | ID | Task | Size | Status | Date | Commit | Notes |
 |---|---|---|---|---|---|---|
-| P8-01 | Flyway `V070`: quiz, quiz_question(+concept, reference), quiz_attempt, quiz_answer, a… | M | ⬜ | | | |
-| P8-02 | Mutation operators (Java first. JS/TS/React/Express after P4d) | M | ⬜ | | | |
-| P8-03 | Templates `quiz.generate`, `quiz.verify` + schemas | S | ⬜ | | | |
+| P8-01 | Flyway `V070`: quiz, quiz_question(+concept, reference), quiz_attempt, quiz_answer, a… | M | ✅ | 2026-11-30 | p8 commit 1 | V066 (planned V070): quiz, quiz_question (+concept, reference), quiz_attempt (one IN_PROGRESS per quiz/learner), quiz_answer (upsert key), answer_evaluation; AssessmentSchemaIT |
+| P8-02 | Mutation operators (Java first. JS/TS/React/Express after P4d) | M | ✅ | 2026-11-30 | p8 commit 1 | codeintel.Mutations: Java via JavaParser (REMOVE_ANNOTATION allow-list, NEGATE_CONDITION, BOUNDARY_SHIFT, EQUALS_TO_IDENTITY, REMOVE_NULL_CHECK) and JS/TS/React/Express via Tree-sitter (REMOVE_AWAIT, STRICT_TO_LOOSE_EQUALITY, REMOVE_NEXT_CALL, REMOVE_EFFECT_DEPENDENCY, MUTATE_STATE_DIRECTLY); single-line, exact before/after; MutationsTest |
+| P8-03 | Templates `quiz.generate`, `quiz.verify` + schemas | S | ✅ | 2026-11-30 | p8 commit 1 | quiz.generate, quiz.verify (no keys sent), grading.rubric (learner answer delimited, no score from the model) + quiz-generate, quiz-verify, grading schemas; AssessmentTemplatesTest |
 | P8-04 | `GENERATE_QUIZ` job: context, generate, schema, semantic validation, blind verificati… | L | ⬜ | | | |
 | P8-05 | Quiz APIs: generate, list, get (no answers) | S | ⬜ | | | |
 | P8-06 | Attempts: start/resume, answer upsert, hint reveal, submit with deterministic grading | M | ⬜ | | | |

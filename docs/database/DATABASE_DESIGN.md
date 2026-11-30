@@ -601,6 +601,7 @@ See §12 for conventions. Initial versions (M1–M9 add them as features land, n
 | `V030__analysis.sql` | M4 | `technology*`, `external_dependency`, `symbol`, `symbol_relation*`, `file_dependency`, `route`, `entry_point`, `module_*`, `file_analysis_cache` |
 | `V040__indexing.sql` | M5 | `index_version`, `file_index_state`, `chunk` (+ generated tsvectors), `chunk_embedding`, `embedding_cache`, `vector_index_registry` + 1024 HNSW index, FK `project.active_index_version_id` |
 | `V063__explanation_chat.sql` ✅ | P6 | `explanation`, `chat_message`. **Changed 2026-11-30:** planned as `V050`, but Phase 5 had already applied `V060`–`V062` and Flyway runs with `out-of-order=false` |
+| `V066__assessment.sql` ✅ | P8 | `quiz`, `quiz_question` (+ `_concept`, `_reference`), `quiz_attempt` (one IN_PROGRESS per quiz and learner), `quiz_answer` (upsert key), `answer_evaluation`. **Changed 2026-11-30:** planned as `V070`; Flyway runs with `out-of-order=false` |
 | `V065__lesson.sql` ✅ | P7 | `lesson` (partial unique: one READY per topic), `lesson_reference`. **Changed 2026-11-30:** planned as `V060b`; Flyway runs with `out-of-order=false`. `V064` is the G6 explanation/chat routing default |
 | `V062__lesson_route_default.sql` ✅ | P5 (G5) | Data: `LESSON_GENERATION` route → gemma3:4b where the old default is untouched |
 | `V060__learning.sql` | M7 | `learner_*`, `concept_candidate*`, `learning_path`, `learning_module`, `topic*`, `lesson`, `lesson_reference` |

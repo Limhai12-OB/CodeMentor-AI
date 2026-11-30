@@ -112,7 +112,7 @@ class AiIT extends AbstractIntegrationTest {
     assertThat(qwen3.path("thinking").asString()).isEqualTo("ALWAYS");
     assertThat(qwen3.path("estimatedResidentBytesAtDefaultCtx").asLong())
         .isGreaterThan(2_497_293_918L);
-    assertThat(qwen3.path("assignedTo").toString()).contains("EXPLANATION");
+    assertThat(qwen3.path("assignedTo").toString()).contains("QUIZ_GENERATION");
     JsonNode bge = find(models, "name", "bge-m3:latest");
     assertThat(bge.path("embeddingDim").asInt()).isEqualTo(1024); // probed with a real /api/embed
     assertThat(find(models, "name", "llama3.2:3b").path("thinking").asString()).isEqualTo("NONE");
@@ -373,8 +373,9 @@ class AiIT extends AbstractIntegrationTest {
 
   @Test
   void generationStreamsAndLogsMetadataOnly() {
+    // A task still routed to the always-thinking qwen3:4b (explanations moved to gemma3:4b at G6).
     OLLAMA.enqueueChat(ChatScript.ok("thinking...", "Hello there"));
-    var result = gateway.generate(chat(TaskType.EXPLANATION));
+    var result = gateway.generate(chat(TaskType.QUIZ_GENERATION));
     assertThat(result.content()).isEqualTo("Hello there");
     assertThat(result.thinking()).isEqualTo("thinking...");
     assertThat(result.model()).isEqualTo("qwen3:4b");
@@ -382,14 +383,14 @@ class AiIT extends AbstractIntegrationTest {
     assertThat(result.stats().outputTokens()).isEqualTo(10);
     JsonNode sent = OLLAMA.requests("/api/chat").getLast();
     assertThat(sent.has("think")).isFalse(); // qwen3:4b always thinks; think:false would be ignored
-    assertThat(sent.path("options").path("num_predict").asInt()).isEqualTo(1200 + 1024);
+    assertThat(sent.path("options").path("num_predict").asInt()).isEqualTo(2500 + 1024);
 
     var row =
         jdbc.sql("SELECT task_type, model, outcome, output_tokens FROM ai_generation_log")
             .query()
             .singleRow();
     assertThat(row)
-        .containsEntry("task_type", "EXPLANATION")
+        .containsEntry("task_type", "QUIZ_GENERATION")
         .containsEntry("outcome", "OK")
         .containsEntry("output_tokens", 10);
     // no prompt or response text is stored anywhere in the log table
@@ -402,7 +403,7 @@ class AiIT extends AbstractIntegrationTest {
 
   @Test
   void fallbackModelIsUsedAndDisclosedWhenThePrimaryIsMissing() {
-    OLLAMA.remove("qwen3:4b");
+    OLLAMA.remove("gemma3:4b");
     var result = gateway.generate(chat(TaskType.EXPLANATION));
     assertThat(result.model()).isEqualTo("llama3.2:3b");
     assertThat(result.fallbackUsed()).isTrue();
@@ -416,15 +417,18 @@ class AiIT extends AbstractIntegrationTest {
   void balancedModeUnloadsThePreviousGenerationModel() {
     gateway.generate(chat(TaskType.QUICK_TASK)); // llama3.2:3b
     assertThat(OLLAMA.loaded()).containsExactly("llama3.2:3b");
-    gateway.generate(chat(TaskType.EXPLANATION)); // qwen3:4b
-    assertThat(OLLAMA.loaded()).containsExactly("qwen3:4b");
+    gateway.generate(chat(TaskType.EXPLANATION)); // gemma3:4b (G6)
+    assertThat(OLLAMA.loaded()).containsExactly("gemma3:4b");
   }
 
   @Test
   void modelsLoadedByOtherToolsAreNeverUnloaded() {
-    OLLAMA.markLoaded("gemma3:4b"); // e.g. the user is chatting with it in another app
+    // A model no task routes to, so this app can never have loaded it itself (whatever ran before).
+    OLLAMA.add(
+        FakeOllama.llm("phi4-mini:latest", "phi3", 2_491_876_774L, null, 32, 8, 128, 131072));
+    OLLAMA.markLoaded("phi4-mini:latest"); // e.g. the user is chatting with it in another app
     gateway.generate(chat(TaskType.QUICK_TASK));
-    assertThat(OLLAMA.loaded()).contains("gemma3:4b", "llama3.2:3b");
+    assertThat(OLLAMA.loaded()).contains("phi4-mini:latest", "llama3.2:3b");
   }
 
   @Test

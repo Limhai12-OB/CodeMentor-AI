@@ -58,4 +58,37 @@ class LessonRouteMigrationIT extends AbstractIntegrationTest {
         .query(String.class)
         .single();
   }
+
+  @Test
+  void v064MovesUntouchedExplanationAndChatDefaultsToGemma() throws Exception {
+    setTask("EXPLANATION", "qwen3:4b", "llama3.2:3b");
+    setTask("TUTOR_CHAT", "qwen2.5:7b", "llama3.2:3b"); // a user's own choice
+    jdbc.sql(
+            new ClassPathResource("db/migration/V064__explanation_chat_route_default.sql")
+                .getContentAsString(StandardCharsets.UTF_8))
+        .update();
+    assertThat(model("EXPLANATION")).isEqualTo("gemma3:4b");
+    assertThat(model("TUTOR_CHAT")).isEqualTo("qwen2.5:7b");
+    setTask("EXPLANATION", "gemma3:4b", "llama3.2:3b");
+    setTask("TUTOR_CHAT", "gemma3:4b", "llama3.2:3b");
+    assertThat(AiSettings.defaultRoutes().get(com.codementor.ai.TaskType.EXPLANATION).model())
+        .isEqualTo("gemma3:4b");
+    assertThat(AiSettings.defaultRoutes().get(com.codementor.ai.TaskType.TUTOR_CHAT).model())
+        .isEqualTo("gemma3:4b");
+  }
+
+  private void setTask(String task, String model, String fallback) {
+    jdbc.sql("UPDATE model_route SET model_name = :m, fallback_model = :f WHERE task_type = :t")
+        .param("m", model)
+        .param("f", fallback)
+        .param("t", task)
+        .update();
+  }
+
+  private String model(String task) {
+    return jdbc.sql("SELECT model_name FROM model_route WHERE task_type = :t")
+        .param("t", task)
+        .query(String.class)
+        .single();
+  }
 }

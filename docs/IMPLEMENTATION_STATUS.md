@@ -45,7 +45,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - Covered by four fixture projects with reviewed golden files.
   - Search quality, live bge-m3 hybrid recall@10: next-blog 0.933, express-todo 1.000.
 
-## Working since Phase 6 (in progress): Code Deep Dive and tutor
+## Working since Phase 6 (v0.1.0-alpha): Code Deep Dive and tutor
 - **Code workspace** (`/projects/{id}/code`, replaces the Files page; old links redirect):
   - file tree, outline, tabs and breadcrumb;
   - a read-only Monaco editor, bundled locally (no CDN), with masked secrets;
@@ -62,7 +62,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 - **Info tab:** deterministic symbol facts (annotations, roles, routes, relations with confidence). It works without AI.
 - **Overview AI summary:** generated from the Overview's facts and README, with citations. When Ollama is down it explains why, and the rest of the Overview keeps working.
 - **Evaluated:** MODEL_EVALUATION Run #5. Displayed citations are always valid. With gemma3:4b: fact coverage 1.00, 22/22 complete answers, median first content 5.0 s. qwen3:4b returned empty answers for explanations and chat; that's now an explicit error with a hint, and the routing decision is pending at G6.
-- **Not yet:** the human ratings for G6 (`docs/qa/G6_REVIEW_SHEET.md`).
+- **Defaults:** explanations and chat use gemma3:4b (G6). **Open:** human ratings in `docs/qa/G6_REVIEW_SHEET.md`, to finish before v1.0.
 
 ## Working since Phase 5 (in progress): learning paths
 - **Onboarding** (one short form): experience level, familiarity with each detected technology, an optional goal and focus folders.

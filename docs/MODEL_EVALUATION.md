@@ -196,7 +196,9 @@ Answers for human rating: `docs/qa/G6_REVIEW_SHEET.md`.
 - **Hallucination flag:** CIT-02 says `findById` "returns null" (it returns an `Optional`). That's 1 of 22 answers with a wrong project claim (0.045, at the ≤ 0.05 threshold).
 - **Pending (human, gate G6):** mean correctness rating (PRD G3 ≥ 4.0) and citation precision (≥ 0.85) from `docs/qa/G6_REVIEW_SHEET.md`.
 
-**Recommendation (owner decision at G6):**
+**Approved at G6 (2026-11-30):** `EXPLANATION` and `TUTOR_CHAT` now default to gemma3:4b (`AiSettings`; migration `V064` for untouched installs). `EXPLANATION_DEEP` stays on qwen2.5:7b. The human ratings (`docs/qa/G6_REVIEW_SHEET.md`) are an open item to finish before v1.0.
+
+**Recommendation at the time:**
 - Route `EXPLANATION` and `TUTOR_CHAT` to **gemma3:4b**.
 - Keep `EXPLANATION_DEEP` on qwen2.5:7b (it worked; gemma3:4b is faster if preferred).
 - Keep qwen3:4b selectable with its reasoning warning.

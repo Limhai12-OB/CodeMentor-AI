@@ -57,8 +57,9 @@ final class AiSettings {
     Map<TaskType, Route> routes = new EnumMap<>(TaskType.class);
     for (Route r :
         List.of(
-            route(TaskType.TUTOR_CHAT, "qwen3:4b", "llama3.2:3b", "0.40", 8192, 1200, null),
-            route(TaskType.EXPLANATION, "qwen3:4b", "llama3.2:3b", "0.30", 8192, 1200, null),
+            // G6 (Run #5): qwen3:4b returned empty answers (reasoning exhausts the output budget).
+            route(TaskType.TUTOR_CHAT, "gemma3:4b", "llama3.2:3b", "0.40", 8192, 1200, null),
+            route(TaskType.EXPLANATION, "gemma3:4b", "llama3.2:3b", "0.30", 8192, 1200, null),
             route(TaskType.EXPLANATION_DEEP, "qwen2.5:7b", "qwen3:4b", "0.30", 8192, 1600, null),
             // G5 (Run #4): qwen3:4b failed 3/3 path generations (reasoning exhausts the budget).
             route(TaskType.LESSON_GENERATION, "gemma3:4b", "qwen3:4b", "0.40", 8192, 2000, null),

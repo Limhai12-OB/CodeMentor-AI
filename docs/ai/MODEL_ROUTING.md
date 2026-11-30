@@ -71,8 +71,8 @@ The PRD FR-133 task list gains one task, **`EXPLANATION_DEEP`**, to realise the 
 
 | Task | Primary | Alternative (user-selectable, evaluated in M2) | Fallback when primary missing |
 |---|---|---|---|
-| `TUTOR_CHAT` | **qwen3:4b** | qwen2.5:7b | llama3.2:3b |
-| `EXPLANATION` | **qwen3:4b** | gemma3:4b | llama3.2:3b |
+| `TUTOR_CHAT` | **gemma3:4b** (changed at G6, 2026-11-30) | qwen2.5:7b | llama3.2:3b |
+| `EXPLANATION` | **gemma3:4b** (changed at G6, 2026-11-30) | qwen2.5:7b | llama3.2:3b |
 | `EXPLANATION_DEEP` | **qwen2.5:7b** | qwen3:4b | qwen3:4b |
 | `LESSON_GENERATION` | **gemma3:4b** (changed at G5, 2026-11-30) | qwen3:4b | gemma3:4b |
 | `QUIZ_GENERATION` | **qwen3:4b** | qwen2.5:7b | qwen2.5:7b |
@@ -80,6 +80,8 @@ The PRD FR-133 task list gains one task, **`EXPLANATION_DEEP`**, to realise the 
 | `ANSWER_EVALUATION` | **qwen2.5:7b** | qwen3:4b | qwen3:4b |
 | `QUICK_TASK` | **llama3.2:3b** | qwen3:4b | qwen3:4b |
 | `EMBEDDING` | **bge-m3:latest** | — | **none** (vectors from another model are incompatible) |
+
+**G6 decision (2026-11-30):** `EXPLANATION` and `TUTOR_CHAT` default to gemma3:4b; `EXPLANATION_DEEP` stays on qwen2.5:7b. In MODEL_EVALUATION Run #5, qwen3:4b returned empty answers for 9/9 explanations and 8/8 chat answers, while gemma3:4b answered 22/22 with every displayed citation valid. Migration `V064` switches existing installs only where the route still has the old default.
 
 **G5 decision (2026-11-30):** `LESSON_GENERATION` defaults to gemma3:4b. In MODEL_EVALUATION Run #4, qwen3:4b failed 3/3 live path generations because its always-on reasoning used the whole output budget; gemma3:4b succeeded 3/3. Migration `V062` switches existing installs only where the route still has the old default.
 

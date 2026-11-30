@@ -16,13 +16,13 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P3 | Project import | 18 | 18 | ✅ Done | G3 | ✅ 2026-11-29 (owner: "approved, proceed to Phase 4") |
 | P4 | Repository intelligence | 34 | 34 | ✅ Done (P4-33 not needed) | G4a, G4 | G4a ✅ 2026-11-29: GO (Tree-sitter, with the spike's 5 conditions); P4-33 fallback dropped · G4 ✅ 2026-11-30 (owner: "next") |
 | P5 | Learning path | 14 | 13 | ✅ Done (P5-10 conditional, not built) | G5 | ✅ 2026-11-30 (lesson default → gemma3:4b) |
-| P6 | Code Deep Dive | 18 | 17 | 🟡 Awaiting G6 review (P6-17 human ratings pending) | G6 (v0.1.0-alpha) | — |
+| P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
 | P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
 | P8 | Practice Lab | 17 | 0 | ⬜ Not started | G8 (v0.2.0-beta) | — |
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 126 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 127 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
 
 ## 2. Pending owner decisions
 
@@ -200,7 +200,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P6-14 | Deep Dive Explain tab: streaming view, sections, citation chips, sources, related cod… | L | ✅ | 2026-11-30 | p6 commit 5 | Explain tab: depth (default = learner level), ⌘↵, queued/thinking/streaming/done/stopped/incomplete/error states, sanitised AiMarkdown with citation chips (hover highlights, click reveals), related code with confidence, sources, limited-evidence + stale banners, Ask follow-up / Regenerate / Copy |
 | P6-15 | Chat tab + Tutor page (S5b) + Info tab (deterministic facts) | M | ✅ | 2026-11-30 | p6 commit 5 | Chat tab + Tutor page (S5b) on a shared ChatThread (history, streaming, context chip, Stop, Clear with confirm, limited-evidence banners) + Info tab (signature, annotations, modifiers, roles, routes, relations grouped with confidence) |
 | P6-16 | Learning links: concept chips → topic, "Find in learning path", return-path pill | S | ✅ | 2026-11-30 | p6 commit 5 | GET /learning-paths/active/topics/lookup (anchor file/symbol, concept key/label, title); Explain shows “In your learning path” links → /learn?topic=&from=; Learn opens the topic and shows a ← Back to code pill (only for this project's code URLs) |
-| P6-17 | Grounding evaluation (DS-EXP, DS-CIT) + manual quality review | M | 🔵 | | | Automated part done (MODEL_EVALUATION Run #5): displayed citation validity 1.00, raw 0.89, fact coverage 1.00 (gemma3:4b), qwen3:4b empty answers found and handled; human ratings pending in docs/qa/G6_REVIEW_SHEET.md |
+| P6-17 | Grounding evaluation (DS-EXP, DS-CIT) + manual quality review | M | ✅ | 2026-11-30 | p6 commit 8 | MODEL_EVALUATION Run #5 (displayed citation validity 1.00; gemma3:4b raw 0.89, coverage 1.00, 22/22). G6: routing → gemma3:4b for EXPLANATION/TUTOR_CHAT (V064). Human ratings deferred by the owner to before v1.0 (docs/qa/G6_REVIEW_SHEET.md) |
 | P6-18 | E2E journeys (explore → explain → citation → stop. Sensitive file) + docs → gate G6,… | M | ✅ | 2026-11-30 | p6 commit 7 | Journeys 4 (mocked + live: real model, Stop → stopped in 59–120 ms, citation click), 5 (sensitive file), 10 (Ollama down) at 3 viewports; live smoke 8/8 twice on a production build; release notes draft docs/releases/v0.1.0-alpha.md (tag after G6) |
 
 ### Phase 7 — Lessons

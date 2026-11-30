@@ -46,6 +46,11 @@ public interface AiGateway {
    */
   String configuredModel(TaskType task);
 
+  /**
+   * The "Prefetch next lesson" setting (LESSON_GENERATION.md §4.4; BALANCED on, LOW_MEMORY off).
+   */
+  boolean prefetchNextLesson();
+
   /** The active version of a prompt template (a cache-key part, PROMPT_DESIGN.md §9). */
   int promptVersion(String templateId);
 

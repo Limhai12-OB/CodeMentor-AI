@@ -1,0 +1,115 @@
+package com.codementor.learning.internal;
+
+import com.codementor.learning.Topics;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+
+@Service
+class DefaultTopics implements Topics {
+
+  private static final Map<String, Integer> RANK =
+      Map.of("NOT_STARTED", 0, "SKIPPED", 0, "IN_PROGRESS", 1, "COMPLETED", 2);
+
+  private final LearningRepository repository;
+  private final ConceptCatalogue catalogue;
+
+  DefaultTopics(LearningRepository repository, ConceptCatalogue catalogue) {
+    this.repository = repository;
+    this.catalogue = catalogue;
+  }
+
+  @Override
+  public Optional<TopicContext> context(UUID topicId, UUID userId) {
+    Optional<UUID> pathId = repository.pathOfTopic(topicId);
+    if (pathId.isEmpty()) return Optional.empty();
+    var path = repository.pathRow(pathId.get()).orElseThrow();
+    List<LearningRepository.TopicRow> topics = repository.topics(path.id(), userId);
+    Map<UUID, LearningRepository.TopicRow> byId = new LinkedHashMap<>();
+    topics.forEach(t -> byId.put(t.id(), t));
+    var t = byId.get(topicId);
+    Map<String, String> labels = new LinkedHashMap<>();
+    catalogue.concepts().forEach(c -> labels.put(c.key(), c.label()));
+    catalogue.foundational().forEach(c -> labels.put(c.key(), c.label()));
+    List<String> concepts = new ArrayList<>();
+    for (String key : repository.topicConcepts(topicId))
+      concepts.add(labels.getOrDefault(key, key));
+    List<Anchor> anchors =
+        repository.anchors(topicId).stream()
+            .map(a ->
+                new Anchor(a.fileId(), a.path(), a.startLine(), a.endLine(), a.symbol(), a.valid()))
+            .toList();
+    String level =
+        repository
+            .profile(path.projectId(), userId)
+            .map(LearningRepository.ProfileRow::level)
+            .orElse("INTERMEDIATE");
+    return Optional.of(
+        new TopicContext(
+            topicId,
+            path.projectId(),
+            path.id(),
+            path.status().equals("ACTIVE"),
+            t.title(),
+            t.description(),
+            t.difficulty(),
+            t.estMinutes(),
+            t.objectives(),
+            concepts,
+            t.prerequisites().stream()
+                .map(byId::get)
+                .filter(java.util.Objects::nonNull)
+                .map(LearningRepository.TopicRow::title)
+                .toList(),
+            anchors,
+            t.generalConcept(),
+            level,
+            t.status()));
+  }
+
+  @Override
+  public Progress advance(UUID topicId, UUID userId, String status) {
+    UUID pathId = repository.pathOfTopic(topicId).orElseThrow();
+    String current =
+        repository.topics(pathId, userId).stream()
+            .filter(x -> x.id().equals(topicId))
+            .map(LearningRepository.TopicRow::status)
+            .findFirst()
+            .orElse("NOT_STARTED");
+    if (RANK.getOrDefault(status, 0) <= RANK.getOrDefault(current, 0)) {
+      return new Progress(topicId, current, "AUTO");
+    }
+    var p = repository.upsertProgress(topicId, userId, status, "AUTO");
+    return new Progress(p.topicId(), p.status(), p.source());
+  }
+
+  @Override
+  public Optional<UUID> next(UUID topicId, UUID userId) {
+    UUID pathId = repository.pathOfTopic(topicId).orElseThrow();
+    List<LearningRepository.TopicRow> topics = repository.topics(pathId, userId);
+    boolean after = false;
+    for (var t : topics) {
+      if (after && !t.status().equals("COMPLETED") && !t.status().equals("SKIPPED"))
+        return Optional.of(t.id());
+      if (t.id().equals(topicId)) after = true;
+    }
+    return Optional.empty();
+  }
+
+  @Override
+  public List<TopicItem> activePathTopics(UUID projectId, UUID userId) {
+    Optional<UUID> pathId = repository.activePathId(projectId, userId);
+    if (pathId.isEmpty()) return List.of();
+    Map<UUID, String> moduleTitles = new LinkedHashMap<>();
+    repository.modules(pathId.get()).forEach(m -> moduleTitles.put(m.id(), m.title()));
+    return repository.topics(pathId.get(), userId).stream()
+        .map(t ->
+            new TopicItem(
+                t.id(), t.title(), moduleTitles.getOrDefault(t.moduleId(), ""), t.status()))
+        .toList();
+  }
+}

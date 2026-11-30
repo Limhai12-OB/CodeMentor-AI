@@ -218,6 +218,11 @@ class DefaultAiGateway implements AiGateway {
   }
 
   @Override
+  public boolean prefetchNextLesson() {
+    return router.prefetchNextLesson();
+  }
+
+  @Override
   public int promptVersion(String templateId) {
     return templates.latest(templateId).version();
   }

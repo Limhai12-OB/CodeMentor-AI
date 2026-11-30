@@ -866,6 +866,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lessons of the active path's topics, in path order */
+        get: operations["listLessons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/modules": {
         parameters: {
             query?: never;
@@ -1133,6 +1150,58 @@ export interface paths {
         get: operations["topic"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics/{topicId}/lesson": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The current lesson of a topic (404 LESSON_NOT_GENERATED) */
+        get: operations["getLesson"];
+        put?: never;
+        /** Generate (or replay) the topic's lesson (SSE; the previous version stays until success) */
+        post: operations["generateLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics/{topicId}/lesson/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The learner finished the lesson (topic → COMPLETED) */
+        post: operations["lessonComplete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics/{topicId}/lesson/viewed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The learner opened the lesson (topic → IN_PROGRESS if not started) */
+        post: operations["lessonViewed"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1585,6 +1654,10 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        KnowledgeCheck: {
+            answer: string;
+            question: string;
+        };
         LearnerProfile: {
             /** @description Read-only: technologies detected by analysis */
             detectedTechnologies: string[];
@@ -1646,6 +1719,78 @@ export interface components {
             status: "GENERATING" | "ACTIVE" | "ARCHIVED" | "FAILED";
             /** Format: int32 */
             topicCount: number;
+        };
+        LessonCitation: {
+            /** Format: int32 */
+            endLine: number;
+            /** Format: uuid */
+            fileId: string;
+            marker: string;
+            path: string;
+            /** Format: int32 */
+            startLine: number;
+        };
+        LessonListItem: {
+            /** @enum {string} */
+            lessonStatus: "NONE" | "READY" | "GENERATING" | "FAILED";
+            moduleTitle: string;
+            /** Format: uuid */
+            topicId: string;
+            /** @enum {string} */
+            topicStatus: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "SKIPPED";
+            topicTitle: string;
+            /** Format: int32 */
+            version: number | null;
+        };
+        LessonReference: {
+            /** Format: int32 */
+            endLine: number;
+            /** Format: uuid */
+            fileId: string;
+            /** @enum {string} */
+            kind: "CITATION" | "EXCERPT" | "ANCHOR";
+            path: string;
+            /** Format: int32 */
+            startLine: number;
+        };
+        LessonRequest: {
+            depth: string | null;
+            regenerate: boolean | null;
+        };
+        LessonSections: {
+            analogy: string | null;
+            commonMistakes: string | null;
+            concept: string | null;
+            implementation: string | null;
+            knowledgeChecks: components["schemas"]["KnowledgeCheck"][];
+            summary: string | null;
+            walkthrough: string | null;
+            whyItExists: string | null;
+        };
+        LessonTopicProgress: {
+            status: string;
+            /** Format: uuid */
+            topicId: string;
+        };
+        LessonView: {
+            citations: components["schemas"]["LessonCitation"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            depth: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+            /** Format: uuid */
+            id: string;
+            markdown: string;
+            model: string;
+            references: components["schemas"]["LessonReference"][];
+            sections: components["schemas"]["LessonSections"];
+            stale: boolean;
+            /** Format: uuid */
+            topicId: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: int32 */
+            wordCount: number;
         };
         LoadedModel: {
             /** Format: int32 */
@@ -3800,6 +3945,28 @@ export interface operations {
             };
         };
     };
+    listLessons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LessonListItem"][];
+                };
+            };
+        };
+    };
     modules: {
         parameters: {
             query?: never;
@@ -4192,6 +4359,96 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["TopicView"];
                 };
+            };
+        };
+    };
+    getLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LessonView"];
+                };
+            };
+        };
+    };
+    generateLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LessonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
+    lessonComplete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LessonTopicProgress"];
+                };
+            };
+        };
+    };
+    lessonViewed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

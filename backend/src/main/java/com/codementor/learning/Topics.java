@@ -1,0 +1,59 @@
+package com.codementor.learning;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Topics of learning paths for other modules (lessons, later assessment and progress): what a
+ * lesson needs to know about its topic, topic status, and path order.
+ */
+public interface Topics {
+
+  /** A topic anchor resolved against the current analysis ({@code valid} as in the topic view). */
+  record Anchor(
+      UUID fileId,
+      String path,
+      int startLine,
+      int endLine,
+      @Nullable String symbol,
+      boolean valid) {}
+
+  /** Everything a lesson is generated from (LESSON_GENERATION.md §4.1). */
+  record TopicContext(
+      UUID topicId,
+      UUID projectId,
+      UUID pathId,
+      boolean pathActive,
+      String title,
+      @Nullable String description,
+      String difficulty,
+      int estMinutes,
+      List<String> objectives,
+      List<String> conceptLabels,
+      List<String> prerequisiteTitles,
+      List<Anchor> anchors,
+      boolean generalConcept,
+      String learnerLevel,
+      String status) {}
+
+  /** A topic of a path, in path order (lesson lists). */
+  record TopicItem(UUID topicId, String title, String moduleTitle, String status) {}
+
+  /** Status after a change (topic progress, FR-058). */
+  record Progress(UUID topicId, String status, String source) {}
+
+  Optional<TopicContext> context(UUID topicId, UUID userId);
+
+  /**
+   * Sets the status with source AUTO; only moves forward (NOT_STARTED → IN_PROGRESS → COMPLETED).
+   */
+  Progress advance(UUID topicId, UUID userId, String status);
+
+  /** The next topic after this one in path order that isn't completed or skipped, or empty. */
+  Optional<UUID> next(UUID topicId, UUID userId);
+
+  /** Topics of the active path of a project for this learner, in path order. */
+  List<TopicItem> activePathTopics(UUID projectId, UUID userId);
+}

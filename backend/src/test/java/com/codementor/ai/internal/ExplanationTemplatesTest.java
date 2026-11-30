@@ -182,4 +182,41 @@ class ExplanationTemplatesTest {
           .isEqualTo(Files.readString(file, StandardCharsets.UTF_8));
     }
   }
+
+  @Test
+  void theLessonTemplateRendersTheExcerptPlaceholderLiterally() {
+    var v = vars("{\"topic\":\"Transactions\"}", EVIDENCE);
+    v.put("topic_title", "Transactions in PetService");
+    v.put("objectives", "Explain transactions; Identify @Transactional");
+    v.put("excerpt_syntax", "{{excerpt:E#:start-end}}");
+    var p = registry.render("lesson.generate", v);
+    assertThat(p.user())
+        .contains("teaches \"Transactions in PetService\"")
+        .contains("{{excerpt:E#:start-end}}")
+        .contains("## How this project implements it")
+        .contains("Q: <question>")
+        .endsWith("Use excerpt placeholders for code.");
+    assertThat(p.system()).contains("Never invent files");
+    var addon =
+        registry.render(
+            "lesson.addon",
+            Map.of(
+                "topic_title",
+                "T",
+                "missing",
+                "analogy",
+                "lesson_excerpt",
+                "x",
+                "schema_summary",
+                "{}"));
+    assertThat(addon.output()).isEqualTo("json:lesson-addon");
+    assertThat(
+            structured
+                .check(
+                    "lesson-addon",
+                    "{\"analogy\":\"Like a bank.\",\"commonMistakes\":[],\"knowledgeChecks\":[{\"question\":\"Why is it here?\",\"answer\":\"Because.\"}]}")
+                .valid())
+        .isTrue();
+    assertThat(structured.check("lesson-addon", "{\"analogy\":1}").valid()).isFalse();
+  }
 }

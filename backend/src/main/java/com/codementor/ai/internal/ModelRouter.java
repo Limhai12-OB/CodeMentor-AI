@@ -39,6 +39,10 @@ class ModelRouter {
     this.catalog = catalog;
   }
 
+  boolean prefetchNextLesson() {
+    return settings.runtime().prefetchNextLesson();
+  }
+
   /** The model assigned in settings, without availability checks. */
   String configured(TaskType task) {
     return settings.route(task).model();

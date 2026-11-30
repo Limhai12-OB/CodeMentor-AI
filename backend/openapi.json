@@ -1214,6 +1214,18 @@
         "required" : [ "counters", "createdAt", "elapsedMs", "error", "etaMs", "id", "message", "progress", "projectId", "resultRef", "resumable", "stage", "status", "type", "updatedAt" ],
         "type" : "object"
       },
+      "KnowledgeCheck" : {
+        "properties" : {
+          "answer" : {
+            "type" : "string"
+          },
+          "question" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "answer", "question" ],
+        "type" : "object"
+      },
       "LearnerProfile" : {
         "properties" : {
           "detectedTechnologies" : {
@@ -1383,6 +1395,196 @@
           }
         },
         "required" : [ "activatedAt", "archivedAt", "completedTopics", "createdAt", "generationJobId", "goal", "id", "model", "moduleCount", "status", "topicCount" ],
+        "type" : "object"
+      },
+      "LessonCitation" : {
+        "properties" : {
+          "endLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "marker" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "startLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "endLine", "fileId", "marker", "path", "startLine" ],
+        "type" : "object"
+      },
+      "LessonListItem" : {
+        "properties" : {
+          "lessonStatus" : {
+            "enum" : [ "NONE", "READY", "GENERATING", "FAILED" ],
+            "type" : "string"
+          },
+          "moduleTitle" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "topicStatus" : {
+            "enum" : [ "NOT_STARTED", "IN_PROGRESS", "COMPLETED", "SKIPPED" ],
+            "type" : "string"
+          },
+          "topicTitle" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "lessonStatus", "moduleTitle", "topicId", "topicStatus", "topicTitle", "version" ],
+        "type" : "object"
+      },
+      "LessonReference" : {
+        "properties" : {
+          "endLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fileId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "CITATION", "EXCERPT", "ANCHOR" ],
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "startLine" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "endLine", "fileId", "kind", "path", "startLine" ],
+        "type" : "object"
+      },
+      "LessonRequest" : {
+        "properties" : {
+          "depth" : {
+            "pattern" : "BEGINNER|INTERMEDIATE|ADVANCED",
+            "type" : [ "string", "null" ]
+          },
+          "regenerate" : {
+            "type" : [ "boolean", "null" ]
+          }
+        },
+        "required" : [ "depth", "regenerate" ],
+        "type" : "object"
+      },
+      "LessonSections" : {
+        "properties" : {
+          "analogy" : {
+            "type" : [ "string", "null" ]
+          },
+          "commonMistakes" : {
+            "type" : [ "string", "null" ]
+          },
+          "concept" : {
+            "type" : [ "string", "null" ]
+          },
+          "implementation" : {
+            "type" : [ "string", "null" ]
+          },
+          "knowledgeChecks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/KnowledgeCheck"
+            },
+            "type" : "array"
+          },
+          "summary" : {
+            "type" : [ "string", "null" ]
+          },
+          "walkthrough" : {
+            "type" : [ "string", "null" ]
+          },
+          "whyItExists" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "analogy", "commonMistakes", "concept", "implementation", "knowledgeChecks", "summary", "walkthrough", "whyItExists" ],
+        "type" : "object"
+      },
+      "LessonTopicProgress" : {
+        "properties" : {
+          "status" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "status", "topicId" ],
+        "type" : "object"
+      },
+      "LessonView" : {
+        "properties" : {
+          "citations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LessonCitation"
+            },
+            "type" : "array"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "depth" : {
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "ADVANCED" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "markdown" : {
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "references" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LessonReference"
+            },
+            "type" : "array"
+          },
+          "sections" : {
+            "$ref" : "#/components/schemas/LessonSections"
+          },
+          "stale" : {
+            "type" : "boolean"
+          },
+          "topicId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wordCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "citations", "createdAt", "depth", "id", "markdown", "model", "references", "sections", "stale", "topicId", "version", "wordCount" ],
         "type" : "object"
       },
       "LoadedModel" : {
@@ -5528,6 +5730,37 @@
         "tags" : [ "Learning" ]
       }
     },
+    "/api/v1/projects/{projectId}/lessons" : {
+      "get" : {
+        "operationId" : "listLessons",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LessonListItem"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lessons of the active path's topics, in path order",
+        "tags" : [ "Lessons" ]
+      }
+    },
     "/api/v1/projects/{projectId}/modules" : {
       "get" : {
         "operationId" : "modules",
@@ -6146,6 +6379,118 @@
         },
         "summary" : "A topic with objectives, prerequisites and anchors",
         "tags" : [ "Learning" ]
+      }
+    },
+    "/api/v1/topics/{topicId}/lesson" : {
+      "get" : {
+        "operationId" : "getLesson",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The current lesson of a topic (404 LESSON_NOT_GENERATED)",
+        "tags" : [ "Lessons" ]
+      },
+      "post" : {
+        "operationId" : "generateLesson",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/event-stream" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SseEmitter"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Generate (or replay) the topic's lesson (SSE; the previous version stays until success)",
+        "tags" : [ "Lessons" ]
+      }
+    },
+    "/api/v1/topics/{topicId}/lesson/complete" : {
+      "post" : {
+        "operationId" : "lessonComplete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonTopicProgress"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The learner finished the lesson (topic → COMPLETED)",
+        "tags" : [ "Lessons" ]
+      }
+    },
+    "/api/v1/topics/{topicId}/lesson/viewed" : {
+      "post" : {
+        "operationId" : "lessonViewed",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "topicId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "The learner opened the lesson (topic → IN_PROGRESS if not started)",
+        "tags" : [ "Lessons" ]
       }
     },
     "/api/v1/topics/{topicId}/progress" : {

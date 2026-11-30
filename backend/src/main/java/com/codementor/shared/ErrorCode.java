@@ -27,6 +27,7 @@ public enum ErrorCode {
   DEFINITION_NOT_FOUND(HttpStatus.NOT_FOUND, "Definition not found"),
   GENERATION_NOT_FOUND(HttpStatus.NOT_FOUND, "Generation not found"),
   NARRATIVE_NOT_GENERATED(HttpStatus.NOT_FOUND, "Narrative not generated yet"),
+  LESSON_NOT_GENERATED(HttpStatus.NOT_FOUND, "Lesson not generated yet"),
   MODEL_NOT_FOUND(HttpStatus.NOT_FOUND, "Model not found"),
   // 405 / 406 / 413 / 415
   METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),
@@ -38,6 +39,7 @@ public enum ErrorCode {
   JOB_ALREADY_RUNNING(HttpStatus.CONFLICT, "Job already running"),
   PROJECT_NOT_READY(HttpStatus.CONFLICT, "Project not ready"),
   FILE_SENSITIVE(HttpStatus.CONFLICT, "Sensitive file"),
+  PATH_ARCHIVED(HttpStatus.CONFLICT, "Learning path archived"),
   JOB_NOT_RESUMABLE(HttpStatus.CONFLICT, "Job not resumable"),
   // 412
   SETTINGS_VERSION_CONFLICT(HttpStatus.PRECONDITION_FAILED, "Settings changed meanwhile"),

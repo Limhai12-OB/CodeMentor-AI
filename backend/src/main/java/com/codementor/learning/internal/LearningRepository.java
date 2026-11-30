@@ -41,9 +41,26 @@ class LearningRepository {
   private static final Set<String> DONE = Set.of("COMPLETED", "SKIPPED");
 
   private final JdbcClient jdbc;
+  private final org.springframework.beans.factory.ObjectProvider<
+          com.codementor.learning.LessonStates>
+      lessons;
 
-  LearningRepository(JdbcClient jdbc) {
+  LearningRepository(
+      JdbcClient jdbc,
+      org.springframework.beans.factory.ObjectProvider<com.codementor.learning.LessonStates>
+          lessons) {
     this.jdbc = jdbc;
+    this.lessons = lessons;
+  }
+
+  /**
+   * The lesson module's state for a topic; none while lessons don't exist (P7, LessonStates SPI).
+   */
+  private LessonState lessonState(UUID topicId) {
+    var provider = lessons.getIfAvailable();
+    if (provider == null) return new LessonState(false, null, false);
+    var st = provider.of(topicId);
+    return new LessonState(st.exists(), st.version(), st.stale());
   }
 
   // ------------------------------------------------------------------ profile
@@ -631,9 +648,17 @@ class LearningRepository {
         prerequisites,
         requiredBy,
         anchors(topicId),
-        new LessonState(false, null, false),
+        lessonState(topicId),
         new PracticeState(0, null),
         !pathStatus.equals("ACTIVE"));
+  }
+
+  List<String> topicConcepts(UUID topicId) {
+    return jdbc.sql(
+            "SELECT concept_key FROM topic_concept WHERE topic_id = :t ORDER BY concept_key")
+        .param("t", topicId)
+        .query(String.class)
+        .list();
   }
 
   /**

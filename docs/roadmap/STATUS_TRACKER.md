@@ -17,12 +17,12 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P4 | Repository intelligence | 34 | 34 | ✅ Done (P4-33 not needed) | G4a, G4 | G4a ✅ 2026-11-29: GO (Tree-sitter, with the spike's 5 conditions); P4-33 fallback dropped · G4 ✅ 2026-11-30 (owner: "next") |
 | P5 | Learning path | 14 | 13 | ✅ Done (P5-10 conditional, not built) | G5 | ✅ 2026-11-30 (lesson default → gemma3:4b) |
 | P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
-| P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
+| P7 | Lessons | 11 | 7 | 🔵 In progress (backend done) | G7 | — |
 | P8 | Practice Lab | 17 | 0 | ⬜ Not started | G8 (v0.2.0-beta) | — |
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 127 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 134 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
 
 ## 2. Pending owner decisions
 
@@ -207,16 +207,16 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 
 | ID | Task | Size | Status | Date | Commit | Notes |
 |---|---|---|---|---|---|---|
-| P7-01 | Flyway `V060b`: lesson, lesson_reference | S | ⬜ | | | |
-| P7-02 | `ExcerptRenderer` + lesson section parser + validation rules | M | ⬜ | | | |
-| P7-03 | Templates `lesson.generate`, `lesson-addon` schema | S | ⬜ | | | |
-| P7-04 | Lesson service: streamed generation, versioning (keep old), add-ons, references, view… | L | ⬜ | | | |
-| P7-05 | Prefetch next lesson (background, idle-only, cancellable) | S | ⬜ | | | |
-| P7-06 | Lesson APIs: get, project list, recent | S | ⬜ | | | |
+| P7-01 | Flyway `V060b`: lesson, lesson_reference | S | ✅ | 2026-11-30 | p7 commit 1 | V065 (planned V060b): lesson (one READY per topic: partial unique), lesson_reference |
+| P7-02 | `ExcerptRenderer` + lesson section parser + validation rules | M | ✅ | 2026-11-30 | p7 commit 1 | CitationValidator excerpt mode ({{excerpt:E#:a-b}} → verbatim masked lines, fence longer than any backtick run, + citation) + LessonSections parser (lenient headings/synonyms, Q/A checks, word count) |
+| P7-03 | Templates `lesson.generate`, `lesson-addon` schema | S | ✅ | 2026-11-30 | p7 commit 1 | lesson.generate v1 (excerpt syntax passed as a variable: Mustache), lesson.addon + lesson-addon schema; render/schema tests |
+| P7-04 | Lesson service: streamed generation, versioning (keep old), add-ons, references, view… | L | ✅ | 2026-11-30 | p7 commit 1 | LessonService: anchor evidence (P0) + neighbours + retrieval; streamed with in-stream citations/excerpts; required sections / ≥1 excerpt / anchor grounding → one non-streamed regeneration, else INVALID_OUTPUT and the previous lesson stays; add-ons fill optional parts; versions (SUPERSEDED after success, keep 3); references; learning.Topics facade + LessonStates SPI (no cycle) |
+| P7-05 | Prefetch next lesson (background, idle-only, cancellable) | S | ✅ | 2026-11-30 | p7 commit 1 | LessonPrefetch job (GENERATE_LESSON_PREFETCH) on LessonReady when the setting is on; background priority; cancels itself as soon as an interactive request waits (LessonIT: explanation served < 5 s, prefetch stopped, no partial lesson) |
+| P7-06 | Lesson APIs: get, project list, recent | S | ✅ | 2026-11-30 | p7 commit 1 | GET/POST /topics/{id}/lesson (SSE; replay when READY), viewed (→ IN_PROGRESS), complete (→ COMPLETED), GET /projects/{id}/lessons; PATH_ARCHIVED, LESSON_NOT_GENERATED |
 | P7-07 | Lesson UI (S6): reading layout, sections, excerpts, knowledge checks, right rail, foo… | L | ⬜ | | | |
 | P7-08 | Topic progress integration: auto IN_PROGRESS/COMPLETED, undo toasts, map updates | S | ⬜ | | | |
 | P7-09 | Project lessons list. Conditional global `/lessons` index (FR-157) | S | ⬜ | | | |
-| P7-10 | Adversarial stub tests (invalid excerpts, failure keeps old version) | S | ⬜ | | | |
+| P7-10 | Adversarial stub tests (invalid excerpts, failure keeps old version) | S | ✅ | 2026-11-30 | p7 commit 1 | LessonIT: failure keeps the old version (READY/FAILED), no-excerpt lesson regenerated once (SUPERSEDED/FAILED/READY), invalid excerpts removed (CitationValidatorTest) |
 | P7-11 | Live evaluation DS-LES → gate G7 | M | ⬜ | | | |
 
 ### Phase 8 — Practice Lab

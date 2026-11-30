@@ -600,7 +600,8 @@ See §12 for conventions. Initial versions (M1–M9 add them as features land, n
 | `V020__project_inventory.sql` ✅ | P3 | `project`, `project_language`, `project_file`, `processing_diagnostic`, FK `job.project_id → project(id)` **ON DELETE SET NULL** (changed: a failed import deletes its project, but its job must keep the failure reason), `job.error_hint`. `project.archive_sha256` nullable for GITHUB until downloaded. `project.active_index_version_id` and `project_file.module_node_id` are added in P4 with their target tables |
 | `V030__analysis.sql` | M4 | `technology*`, `external_dependency`, `symbol`, `symbol_relation*`, `file_dependency`, `route`, `entry_point`, `module_*`, `file_analysis_cache` |
 | `V040__indexing.sql` | M5 | `index_version`, `file_index_state`, `chunk` (+ generated tsvectors), `chunk_embedding`, `embedding_cache`, `vector_index_registry` + 1024 HNSW index, FK `project.active_index_version_id` |
-| `V050__explanation_chat.sql` | M6 | `explanation`, `chat_message` |
+| `V063__explanation_chat.sql` ✅ | P6 | `explanation`, `chat_message`. **Changed 2026-11-30:** planned as `V050`, but Phase 5 had already applied `V060`–`V062` and Flyway runs with `out-of-order=false` |
+| `V062__lesson_route_default.sql` ✅ | P5 (G5) | Data: `LESSON_GENERATION` route → gemma3:4b where the old default is untouched |
 | `V060__learning.sql` | M7 | `learner_*`, `concept_candidate*`, `learning_path`, `learning_module`, `topic*`, `lesson`, `lesson_reference` |
 | `V070__assessment.sql` | M8 | `quiz*`, `quiz_attempt`, `quiz_answer`, `answer_evaluation` |
 | `V080__progress.sql` | M9 | `learning_session`, `learning_event`, `topic_progress`, `concept_mastery` |

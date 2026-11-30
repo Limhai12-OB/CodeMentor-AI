@@ -16,13 +16,13 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P3 | Project import | 18 | 18 | ✅ Done | G3 | ✅ 2026-11-29 (owner: "approved, proceed to Phase 4") |
 | P4 | Repository intelligence | 34 | 34 | ✅ Done (P4-33 not needed) | G4a, G4 | G4a ✅ 2026-11-29: GO (Tree-sitter, with the spike's 5 conditions); P4-33 fallback dropped · G4 ✅ 2026-11-30 (owner: "next") |
 | P5 | Learning path | 14 | 13 | ✅ Done (P5-10 conditional, not built) | G5 | ✅ 2026-11-30 (lesson default → gemma3:4b) |
-| P6 | Code Deep Dive | 18 | 0 | ⬜ Not started | G6 (v0.1.0-alpha) | — |
+| P6 | Code Deep Dive | 18 | 2 | 🔵 In progress | G6 (v0.1.0-alpha) | — |
 | P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
 | P8 | Practice Lab | 17 | 0 | ⬜ Not started | G8 (v0.2.0-beta) | — |
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 109 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 111 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
 
 ## 2. Pending owner decisions
 
@@ -184,8 +184,8 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 
 | ID | Task | Size | Status | Date | Commit | Notes |
 |---|---|---|---|---|---|---|
-| P6-01 | Flyway `V050`: explanation, chat_message | S | ⬜ | | | |
-| P6-02 | `CitationParser`/`CitationValidator` + streaming citation filter | M | ⬜ | | | |
+| P6-01 | Flyway `V050`: explanation, chat_message | S | ✅ | 2026-11-30 | p6 commit 1 | V063 (planned V050; out-of-order=false): explanation (cache key unique, 90-day prune index), chat_message; ExplanationSchemaIT |
+| P6-02 | `CitationParser`/`CitationValidator` + streaming citation filter | M | ✅ | 2026-11-30 | p6 commit 1 | grounding.CitationValidator: [E#], [E#:a-b], [path:a-b], lists; canonical {{cite:fileId:a-b}}; strips model-written markers; incremental Stream filter (char-by-char = whole); 9 adversarial tests |
 | P6-03 | Context recipes for SYMBOL/RANGE/FILE/CONCEPT targets | M | ⬜ | | | |
 | P6-04 | Templates `explanation.*`, `chat.answer`, `chat.rewrite_query`, `overview.narrative`… | M | ⬜ | | | |
 | P6-05 | Explanation service + SSE endpoint, cache, limited evidence, section validation | L | ⬜ | | | |

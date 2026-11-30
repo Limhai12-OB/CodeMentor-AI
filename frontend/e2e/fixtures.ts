@@ -112,6 +112,8 @@ export async function mockBackendDown(page: Page) {
 
 /** Full WCAG 2.1 AA scan in a real browser, including colour contrast. */
 export async function expectAccessible(page: Page) {
+  // Next.js streams page metadata: wait for the <title> so axe doesn't scan a moment too early.
+  await expect(page).toHaveTitle(/\S/);
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

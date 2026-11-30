@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpen,
   Check,
   ChevronDown,
   ChevronRight,
@@ -24,6 +25,7 @@ import {
   type TopicStatus,
   type TopicSummary,
 } from "./api";
+import { useLessons } from "@/features/lesson/api";
 
 const STATUS_LABEL: Record<TopicStatus, string> = {
   NOT_STARTED: "Not started",
@@ -93,7 +95,7 @@ export function LearningMap({
   initialTopicId?: string | null;
 }) {
   const wide = useWide();
-  const [view, setView] = useState<"MAP" | "LIST" | null>(null);
+  const [view, setView] = useState<"MAP" | "LIST" | "LESSONS" | null>(null);
   const effective = view ?? (wide ? "MAP" : "LIST");
   const [selected, setSelected] = useState<string | null>(
     (initialTopicId && path.modules.some((m) => m.topics.some((t) => t.id === initialTopicId))
@@ -142,7 +144,7 @@ export function LearningMap({
           aria-label="Learning map view"
           className="inline-flex rounded-md border border-border p-0.5 text-xs"
         >
-          {(["MAP", "LIST"] as const).map((v) => (
+          {(["MAP", "LIST", "LESSONS"] as const).map((v) => (
             <button
               key={v}
               type="button"
@@ -153,7 +155,7 @@ export function LearningMap({
                 effective === v ? "bg-surface-2 font-medium" : "text-foreground-secondary",
               )}
             >
-              {v === "MAP" ? "Map" : "List"}
+              {v === "MAP" ? "Map" : v === "LIST" ? "List" : "Lessons"}
             </button>
           ))}
         </div>
@@ -161,95 +163,101 @@ export function LearningMap({
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="flex min-w-0 flex-col gap-3">
-          {path.modules.map((m, mi) => {
-            const isCollapsed = collapsed.has(m.id);
-            return (
-              <section
-                key={m.id}
-                aria-labelledby={`module-${m.id}`}
-                className="rounded-lg border border-border bg-surface-1 p-3"
-              >
-                <h2
-                  id={`module-${m.id}`}
-                  className="flex items-center justify-between gap-2 text-sm font-semibold"
+          {effective === "LESSONS" ? (
+            <LessonsList projectId={projectId} readOnly={readOnly} />
+          ) : null}
+          {effective !== "LESSONS" &&
+            path.modules.map((m, mi) => {
+              const isCollapsed = collapsed.has(m.id);
+              return (
+                <section
+                  key={m.id}
+                  aria-labelledby={`module-${m.id}`}
+                  className="rounded-lg border border-border bg-surface-1 p-3"
                 >
-                  <button
-                    type="button"
-                    aria-expanded={!isCollapsed}
-                    onClick={() =>
-                      setCollapsed((s) => {
-                        const n = new Set(s);
-                        if (n.has(m.id)) n.delete(m.id);
-                        else n.add(m.id);
-                        return n;
-                      })
-                    }
-                    className="flex items-center gap-1 text-left"
+                  <h2
+                    id={`module-${m.id}`}
+                    className="flex items-center justify-between gap-2 text-sm font-semibold"
                   >
-                    {isCollapsed ? (
-                      <ChevronRight className="size-4" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown className="size-4" aria-hidden="true" />
-                    )}
-                    Module {mi + 1} · {m.title}
-                  </button>
-                  <span className="text-xs font-normal text-foreground-secondary">
-                    {m.progress.completed}/{m.progress.total}
-                    {m.progress.total > 0 && m.progress.completed === m.progress.total ? " ✓" : ""}
-                  </span>
-                </h2>
-                {m.summary && !isCollapsed ? (
-                  <p className="mt-1 text-xs text-foreground-secondary">{m.summary}</p>
-                ) : null}
-                {isCollapsed ? null : effective === "MAP" ? (
-                  <ol className="mt-3 flex flex-wrap items-center gap-2">
-                    {m.topics.map((t, ti) => (
-                      <li key={t.id} className="flex items-center gap-2">
-                        {ti > 0 ? (
-                          <span aria-hidden="true" className="h-px w-3 bg-border-strong" />
-                        ) : null}
-                        <TopicNode
-                          topic={t}
-                          selected={selected === t.id}
-                          dimmed={related !== null && !related.has(t.id)}
-                          highlighted={related !== null && related.has(t.id) && t.id !== focus}
-                          onSelect={() => setSelected(t.id)}
-                          onFocusChange={(on) => setHovered(on ? t.id : null)}
-                        />
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <ul className="mt-2 divide-y divide-border">
-                    {m.topics.map((t) => (
-                      <li key={t.id}>
-                        <button
-                          type="button"
-                          onClick={() => setSelected(t.id)}
-                          aria-pressed={selected === t.id}
-                          className={cn(
-                            "flex w-full flex-wrap items-center gap-2 py-2 text-left text-sm",
-                            selected === t.id && "font-medium",
-                          )}
-                        >
-                          <StatusIcon status={t.status} />
-                          <span className="min-w-0 flex-1">{t.title}</span>
-                          <span className="text-xs text-foreground-secondary">
-                            {STATUS_LABEL[t.status]} · {t.difficulty.toLowerCase()} · ~
-                            {t.estMinutes} min
-                            {t.optional ? " · optional" : ""}
-                            {t.generalConcept ? " · general concept" : ""}
-                            {t.recommended ? " · recommended" : ""}
-                            {!t.prerequisitesMet ? " · recommended after its prerequisites" : ""}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            );
-          })}
+                    <button
+                      type="button"
+                      aria-expanded={!isCollapsed}
+                      onClick={() =>
+                        setCollapsed((s) => {
+                          const n = new Set(s);
+                          if (n.has(m.id)) n.delete(m.id);
+                          else n.add(m.id);
+                          return n;
+                        })
+                      }
+                      className="flex items-center gap-1 text-left"
+                    >
+                      {isCollapsed ? (
+                        <ChevronRight className="size-4" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="size-4" aria-hidden="true" />
+                      )}
+                      Module {mi + 1} · {m.title}
+                    </button>
+                    <span className="text-xs font-normal text-foreground-secondary">
+                      {m.progress.completed}/{m.progress.total}
+                      {m.progress.total > 0 && m.progress.completed === m.progress.total
+                        ? " ✓"
+                        : ""}
+                    </span>
+                  </h2>
+                  {m.summary && !isCollapsed ? (
+                    <p className="mt-1 text-xs text-foreground-secondary">{m.summary}</p>
+                  ) : null}
+                  {isCollapsed ? null : effective === "MAP" ? (
+                    <ol className="mt-3 flex flex-wrap items-center gap-2">
+                      {m.topics.map((t, ti) => (
+                        <li key={t.id} className="flex items-center gap-2">
+                          {ti > 0 ? (
+                            <span aria-hidden="true" className="h-px w-3 bg-border-strong" />
+                          ) : null}
+                          <TopicNode
+                            topic={t}
+                            selected={selected === t.id}
+                            dimmed={related !== null && !related.has(t.id)}
+                            highlighted={related !== null && related.has(t.id) && t.id !== focus}
+                            onSelect={() => setSelected(t.id)}
+                            onFocusChange={(on) => setHovered(on ? t.id : null)}
+                          />
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <ul className="mt-2 divide-y divide-border">
+                      {m.topics.map((t) => (
+                        <li key={t.id}>
+                          <button
+                            type="button"
+                            onClick={() => setSelected(t.id)}
+                            aria-pressed={selected === t.id}
+                            className={cn(
+                              "flex w-full flex-wrap items-center gap-2 py-2 text-left text-sm",
+                              selected === t.id && "font-medium",
+                            )}
+                          >
+                            <StatusIcon status={t.status} />
+                            <span className="min-w-0 flex-1">{t.title}</span>
+                            <span className="text-xs text-foreground-secondary">
+                              {STATUS_LABEL[t.status]} · {t.difficulty.toLowerCase()} · ~
+                              {t.estMinutes} min
+                              {t.optional ? " · optional" : ""}
+                              {t.generalConcept ? " · general concept" : ""}
+                              {t.recommended ? " · recommended" : ""}
+                              {!t.prerequisitesMet ? " · recommended after its prerequisites" : ""}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              );
+            })}
         </div>
         <aside
           aria-label="Topic details"
@@ -430,6 +438,18 @@ function TopicDetails({
           </ul>
         )}
       </div>
+      {t.lesson.exists || !readOnly ? (
+        <Button
+          asChild
+          size="sm"
+          variant={t.lesson.exists ? "default" : "secondary"}
+          className="w-fit"
+        >
+          <Link href={`/projects/${projectId}/learn/topics/${t.id}`}>
+            <BookOpen aria-hidden="true" /> {t.lesson.exists ? "Open lesson" : "Start lesson"}
+          </Link>
+        </Button>
+      ) : null}
       {readOnly ? (
         <p className="text-xs text-foreground-secondary">This path is archived and read-only.</p>
       ) : (
@@ -486,5 +506,51 @@ function TopicDetails({
         </p>
       ) : null}
     </div>
+  );
+}
+
+const LESSON_STATUS: Record<string, string> = {
+  READY: "Ready",
+  GENERATING: "Generating…",
+  FAILED: "Last attempt failed",
+  NONE: "Not generated yet",
+};
+
+/** Lessons of this path in path order with their state (P7-09). */
+function LessonsList({ projectId, readOnly }: { projectId: string; readOnly: boolean }) {
+  const lessons = useLessons(projectId);
+  if (lessons.isPending) return <Skeleton className="h-40" />;
+  if (lessons.isError)
+    return <ErrorState error={lessons.error} onRetry={() => void lessons.refetch()} />;
+  if (readOnly)
+    return (
+      <p className="text-sm text-foreground-secondary">Lessons are listed for the active path.</p>
+    );
+  return (
+    <section aria-label="Lessons" className="rounded-lg border border-border bg-surface-1 p-3">
+      <ul className="divide-y divide-border">
+        {lessons.data.map((l) => (
+          <li
+            key={l.topicId}
+            className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+          >
+            <span className="min-w-0">
+              <Link
+                href={`/projects/${projectId}/learn/topics/${l.topicId}`}
+                className="font-medium hover:underline"
+              >
+                {l.topicTitle}
+              </Link>
+              <span className="block text-xs text-foreground-secondary">{l.moduleTitle}</span>
+            </span>
+            <span className="text-xs text-foreground-secondary">
+              {LESSON_STATUS[l.lessonStatus] ?? l.lessonStatus}
+              {l.version ? ` · version ${l.version}` : ""} ·{" "}
+              {STATUS_LABEL[l.topicStatus as TopicStatus] ?? l.topicStatus}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -542,7 +542,7 @@ Use per screen when implementing (each line ticks only when verified by tests or
 | S5 Code Deep Dive | ☑ | ☑ E4–E8, E17–E19 (E19 queue = “Waiting for model”) | ☑ | ☑ | ☑ | ☑ | ☑ |
 | S5a Search | ☑ (preview is a plain viewer until Monaco, P6-10) | ☑ E4, E11, E12 (+ E16, E26, not-ready) | ☑ | ☑ | ☑ | ☑ (live e2e) | ☑ |
 | S5b Tutor | ☑ | ☑ E5, E8, E17, E18 | ☑ | ☑ | ☑ | ☑ | ☑ |
-| S6 Lesson | ☐ | ☐ E9, E17, E20 | ☐ | ☐ | ☐ | ☐ | ☐ |
+| S6 Lesson | ☑ (Take quiz arrives with P8) | ☑ E9, E17 | ☑ | ☑ | ☑ | ☑ | ☑ |
 | S7/S7a/S7b Practice | ☐ | ☐ E13, E21, E24 | ☐ | ☐ | ☐ | ☐ | ☐ |
 | S8 Progress | ☐ | ☐ E20–E22 | ☐ | ☐ | ☐ | ☐ | ☐ |
 | S9/S9a Settings | ☐ | ☐ E5, E6 | ☐ | ☐ | ☐ | ☐ | ☐ |

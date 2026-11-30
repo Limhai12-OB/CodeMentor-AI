@@ -313,8 +313,12 @@ describe("Learn page", () => {
       "href",
       `/projects/${ID}/code?path=${encodeURIComponent("petshop/src/model/Pet.java")}&line=5&end=20`,
     );
-    // Lessons and quizzes belong to later phases: no buttons for them yet.
-    expect(within(details).queryByRole("button", { name: /lesson|quiz/i })).not.toBeInTheDocument();
+    // Lessons (Phase 7): the topic's lesson opens from the details panel. Quizzes arrive in Phase 8.
+    expect(within(details).getByRole("link", { name: /Start lesson/ })).toHaveAttribute(
+      "href",
+      `/projects/${ID}/learn/topics/t2`,
+    );
+    expect(within(details).queryByRole("button", { name: /quiz/i })).not.toBeInTheDocument();
 
     // Hovering Transactions highlights its prerequisite (Repositories) and dims the rest. (The test
     // viewport is narrow, so the list view is the default: switch to the map.)
@@ -346,6 +350,41 @@ describe("Learn page", () => {
         /Not started · beginner · ~10 min · optional · recommended after its prerequisites/,
       ),
     ).toBeInTheDocument();
+  });
+
+  it("the Lessons view lists each topic's lesson state (P7-09)", async () => {
+    handlers({ active: path() });
+    server.use(
+      http.get(apiUrl(`/api/v1/projects/${ID}/lessons`), () =>
+        HttpResponse.json([
+          {
+            topicId: "t1",
+            topicTitle: "Entities",
+            moduleTitle: "Persistence",
+            lessonStatus: "READY",
+            topicStatus: "COMPLETED",
+            version: 2,
+          },
+          {
+            topicId: "t2",
+            topicTitle: "Repositories",
+            moduleTitle: "Persistence",
+            lessonStatus: "NONE",
+            topicStatus: "NOT_STARTED",
+            version: null,
+          },
+        ]),
+      ),
+    );
+    renderWithProviders(<LearnPage projectId={ID} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Lessons" }));
+    const list = await screen.findByRole("region", { name: "Lessons" });
+    expect(within(list).getByRole("link", { name: "Entities" })).toHaveAttribute(
+      "href",
+      `/projects/${ID}/learn/topics/t1`,
+    );
+    expect(list).toHaveTextContent("Ready · version 2 · Completed");
+    expect(list).toHaveTextContent("Not generated yet · Not started");
   });
 
   it("regenerating asks for confirmation and replaces the active path (FR-061)", async () => {

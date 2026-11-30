@@ -45,6 +45,16 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - Covered by four fixture projects with reviewed golden files.
   - Search quality, live bge-m3 hybrid recall@10: next-blog 0.933, express-todo 1.000.
 
+## Working since Phase 7 (in progress): lessons
+- **A lesson for every topic, built from your code:**
+  - concept, why it exists here, how this project implements it, step-by-step walkthrough, analogy, common mistakes, summary and self-checks;
+  - the code shown is the project's own, verbatim (masked secrets stay masked);
+  - every citation is validated.
+- **Quality checks:** a lesson must have its key sections and must teach from the topic's own code. Otherwise it is regenerated once, and if that fails the previous lesson is kept.
+- **Opening and finishing:** opening a lesson marks the topic in progress; Mark complete has Undo. Simpler/Deeper regenerates the lesson at another depth.
+- **Prefetch:** the next lesson is prepared in the background (if enabled) and steps aside the moment you ask the AI for something.
+- **Not yet:** the live lesson-quality evaluation (P7-11).
+
 ## Working since Phase 6 (v0.1.0-alpha): Code Deep Dive and tutor
 - **Code workspace** (`/projects/{id}/code`, replaces the Files page; old links redirect):
   - file tree, outline, tabs and breadcrumb;

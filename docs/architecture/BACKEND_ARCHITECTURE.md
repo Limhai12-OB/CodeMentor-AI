@@ -77,6 +77,7 @@ flowchart BT
 
     explanation --> grounding
     explanation --> analysis
+    explanation --> indexing
     explanation --> ai
 
     learning --> grounding

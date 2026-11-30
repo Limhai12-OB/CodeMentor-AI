@@ -15,6 +15,7 @@ import com.codementor.explanation.internal.ExplanationWeb.RelatedCode;
 import com.codementor.grounding.CitationValidator;
 import com.codementor.grounding.CitationValidator.FileRef;
 import com.codementor.grounding.EvidenceBlock;
+import com.codementor.grounding.GenerationStreams;
 import com.codementor.project.InventoryFile;
 import com.codementor.project.ProjectStatus;
 import com.codementor.project.Projects;

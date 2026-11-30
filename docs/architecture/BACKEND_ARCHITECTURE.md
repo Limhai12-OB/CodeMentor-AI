@@ -74,6 +74,7 @@ flowchart BT
     grounding --> search
     grounding --> analysis
     grounding --> workspace
+    grounding --> ai
 
     explanation --> grounding
     explanation --> analysis

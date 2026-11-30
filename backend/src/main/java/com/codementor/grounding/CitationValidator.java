@@ -48,8 +48,14 @@ public final class CitationValidator {
   /** A removed citation and why (logged with model and template by the caller). */
   public record Rejection(String token, String reason) {}
 
-  /** Validated text, the distinct citations in order of appearance, and the rejections. */
-  public record Result(String text, List<Citation> citations, List<Rejection> rejections) {}
+  /** A verbatim code excerpt inserted for an {@code {{excerpt:E#:a-b}}} placeholder (ADR-9). */
+  public record Excerpt(String evidenceId, UUID fileId, String path, int startLine, int endLine) {}
+
+  /**
+   * Validated text, the distinct citations in order of appearance, excerpts, and the rejections.
+   */
+  public record Result(
+      String text, List<Citation> citations, List<Rejection> rejections, List<Excerpt> excerpts) {}
 
   /** Longest bracket content still treated as a possible citation; longer is ordinary text. */
   static final int MAX_TOKEN = 400;
@@ -58,11 +64,15 @@ public final class CitationValidator {
 
   private static final Pattern EVIDENCE =
       Pattern.compile("E(\\d{1,4})(?::(\\d{1,7})(?:-(\\d{1,7}))?)?");
+  private static final Pattern EXCERPT =
+      Pattern.compile("\\{\\{excerpt:E(\\d{1,4}):(\\d{1,7})-(\\d{1,7})\\}\\}");
+  private static final Pattern NUMBERED = Pattern.compile("^\\s*(\\d+) \\| ?(.*)$");
   private static final Pattern PATH =
       Pattern.compile("([^\\s\\[\\]:,]+):(\\d{1,7})(?:-(\\d{1,7}))?");
 
   private final Map<String, EvidenceBlock> evidence;
   private final Function<String, @Nullable FileRef> files;
+  private final boolean excerpts;
 
   /**
    * @param evidence the request's evidence blocks
@@ -70,6 +80,17 @@ public final class CitationValidator {
    */
   public CitationValidator(
       List<EvidenceBlock> evidence, Function<String, @Nullable FileRef> files) {
+    this(evidence, files, false);
+  }
+
+  /**
+   * @param excerpts whether {@code {{excerpt:E#:a-b}}} placeholders (lessons, LESSON_GENERATION.md
+   *     §4.2) become the verbatim, already-masked lines of that evidence as a fenced code block
+   *     plus its citation. Otherwise they are removed like any model-written marker.
+   */
+  public CitationValidator(
+      List<EvidenceBlock> evidence, Function<String, @Nullable FileRef> files, boolean excerpts) {
+    this.excerpts = excerpts;
     Map<String, EvidenceBlock> m = new LinkedHashMap<>();
     for (EvidenceBlock e : evidence) m.put(e.id(), e);
     this.evidence = Collections.unmodifiableMap(m);
@@ -80,7 +101,7 @@ public final class CitationValidator {
   public Result validate(String text) {
     Stream s = stream();
     String out = s.accept(text) + s.finish();
-    return new Result(out, s.citations(), s.rejections());
+    return new Result(out, s.citations(), s.rejections(), s.excerpts());
   }
 
   public Stream stream() {
@@ -92,6 +113,7 @@ public final class CitationValidator {
     private final StringBuilder pending = new StringBuilder();
     private final Map<String, Citation> citations = new LinkedHashMap<>();
     private final List<Rejection> rejections = new ArrayList<>();
+    private final List<Excerpt> excerptList = new ArrayList<>();
 
     /** Feeds a chunk; returns the text that is now safe to show. */
     public String accept(String chunk) {
@@ -112,6 +134,10 @@ public final class CitationValidator {
       return List.copyOf(rejections);
     }
 
+    public List<Excerpt> excerpts() {
+      return List.copyOf(excerptList);
+    }
+
     private String drain(boolean end) {
       StringBuilder out = new StringBuilder();
       int i = 0;
@@ -127,7 +153,10 @@ public final class CitationValidator {
             }
             break;
           }
-          rejections.add(new Rejection(pending.substring(i, close + 2), "model-written marker"));
+          String token = pending.substring(i, close + 2);
+          Matcher ex = EXCERPT.matcher(token);
+          if (excerpts && ex.matches()) out.append(excerpt(ex, token));
+          else rejections.add(new Rejection(token, "model-written marker"));
           i = close + 2;
           continue;
         }
@@ -195,6 +224,41 @@ public final class CitationValidator {
       return out.toString();
     }
 
+    /** Verbatim lines of the evidence as a fenced block, then its citation; "" if invalid. */
+    private String excerpt(Matcher m, String token) {
+      EvidenceBlock b = evidence.get("E" + Integer.parseInt(m.group(1)));
+      if (b == null) {
+        reject(token, "unknown evidence id");
+        return "";
+      }
+      int start = Integer.parseInt(m.group(2));
+      int end = Integer.parseInt(m.group(3));
+      if (start > end || start < b.startLine() || end > b.endLine()) {
+        reject(token, "excerpt outside evidence " + b.id());
+        return "";
+      }
+      StringBuilder code = new StringBuilder();
+      for (String line : b.text().split("\n", -1)) {
+        Matcher n = NUMBERED.matcher(line);
+        if (!n.matches()) continue;
+        int no = Integer.parseInt(n.group(1));
+        if (no >= start && no <= end) code.append(n.group(2)).append('\n');
+      }
+      if (code.isEmpty()) {
+        reject(token, "excerpt lines not in evidence " + b.id());
+        return "";
+      }
+      // A fence longer than any backtick run in the code, so the excerpt can't close it.
+      int longest = 0;
+      Matcher ticks = TICKS.matcher(code);
+      while (ticks.find()) longest = Math.max(longest, ticks.group().length());
+      String fence = "`".repeat(Math.max(3, longest + 1));
+      Citation c = new Citation(b.fileId(), b.path(), start, end, b.id(), true);
+      citations.putIfAbsent(c.marker(), c);
+      excerptList.add(new Excerpt(b.id(), b.fileId(), b.path(), start, end));
+      return "\n\n" + fence + language(b.path()) + "\n" + code + fence + "\n" + c.marker() + "\n\n";
+    }
+
     private @Nullable Citation evidence(MatchResult m, String token) {
       EvidenceBlock b = evidence.get("E" + Integer.parseInt(m.group(1)));
       if (b == null) return reject(token, "unknown evidence id");
@@ -238,4 +302,31 @@ public final class CitationValidator {
   }
 
   private record PathPart(String path, String start, @Nullable String end) {}
+
+  private static final Pattern TICKS = Pattern.compile("`+");
+
+  /** A fence language hint from the file extension (display only). */
+  static String language(String path) {
+    String ext = path.substring(path.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT);
+    return switch (ext) {
+      case "java",
+          "kt",
+          "js",
+          "jsx",
+          "ts",
+          "tsx",
+          "py",
+          "go",
+          "sql",
+          "xml",
+          "yaml",
+          "yml",
+          "json",
+          "css",
+          "html" ->
+          ext;
+      case "mjs", "cjs" -> "js";
+      default -> "";
+    };
+  }
 }

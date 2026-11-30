@@ -163,4 +163,86 @@ class CitationValidatorTest {
     var s = validator.stream();
     assertThat(s.accept("list [a\n")).isEqualTo("list [a\n");
   }
+
+  // ------------------------------------------------------------------ excerpts (ADR-9, P7-02)
+
+  static EvidenceBlock numbered(String id, UUID file, String path, int start, String... lines) {
+    StringBuilder t = new StringBuilder();
+    for (int k = 0; k < lines.length; k++) {
+      if (k > 0) t.append('\n');
+      t.append(start + k).append(" | ").append(lines[k]);
+    }
+    return new EvidenceBlock(
+        id,
+        file,
+        path,
+        start,
+        start + lines.length - 1,
+        "SYMBOL",
+        null,
+        "target",
+        t.toString(),
+        10);
+  }
+
+  final CitationValidator lessons =
+      new CitationValidator(
+          List.of(
+              numbered(
+                  "E1",
+                  SERVICE,
+                  "petshop/src/PetService.java",
+                  20,
+                  "@Transactional",
+                  "public Pet addPet(Pet p) {",
+                  "  return pets.save(p);",
+                  "}"),
+              numbered("E2", REPO, "petshop/src/PetRepository.java", 1, "String s = \"```\";")),
+          FILES::get,
+          true);
+
+  @Test
+  void excerptPlaceholdersBecomeVerbatimCodeWithTheirCitation() {
+    var r = lessons.validate("Here it is:\n{{excerpt:E1:21-22}}\nThat's all.");
+    assertThat(r.text())
+        .isEqualTo(
+            "Here it is:\n\n\n```java\npublic Pet addPet(Pet p) {\n  return pets.save(p);\n```\n"
+                + m(SERVICE, 21, 22)
+                + "\n\n\nThat's all.");
+    assertThat(r.excerpts())
+        .extracting(CitationValidator.Excerpt::evidenceId)
+        .containsExactly("E1");
+    assertThat(r.citations()).extracting(CitationValidator.Citation::startLine).containsExactly(21);
+  }
+
+  @Test
+  void invalidExcerptsAreRemovedAndExcerptsAreOffOutsideLessons() {
+    var r = lessons.validate("A {{excerpt:E1:18-21}} B {{excerpt:E9:1-2}} C {{excerpt:E1:23-21}}");
+    assertThat(r.text()).isEqualTo("A  B  C ");
+    assertThat(r.excerpts()).isEmpty();
+    assertThat(r.rejections())
+        .extracting(CitationValidator.Rejection::reason)
+        .containsExactly(
+            "excerpt outside evidence E1", "unknown evidence id", "excerpt outside evidence E1");
+    // Explanations don't render excerpts: the placeholder is a model-written marker.
+    assertThat(validator.validate("X {{excerpt:E1:21-22}}").text()).isEqualTo("X ");
+  }
+
+  @Test
+  void codeWithBackticksCannotCloseItsFence() {
+    var r = lessons.validate("{{excerpt:E2:1-1}}");
+    assertThat(r.text()).contains("\n````java\nString s = \"```\";\n````\n");
+  }
+
+  @Test
+  void excerptsStreamCharByCharLikeTheWholeText() {
+    String text = "Intro {{excerpt:E1:20-21}} then [E1:22] and {{excerpt:E1:99-100}} end.";
+    var whole = lessons.validate(text);
+    var s = lessons.stream();
+    StringBuilder out = new StringBuilder();
+    for (char c : text.toCharArray()) out.append(s.accept(String.valueOf(c)));
+    out.append(s.finish());
+    assertThat(out.toString()).isEqualTo(whole.text());
+    assertThat(s.excerpts()).hasSize(1);
+  }
 }

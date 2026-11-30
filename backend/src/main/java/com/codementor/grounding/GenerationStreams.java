@@ -1,10 +1,9 @@
-package com.codementor.explanation.internal;
+package com.codementor.grounding;
 
 import com.codementor.ai.AiGateway;
 import com.codementor.ai.GenerationRequest;
 import com.codementor.ai.GenerationResult;
 import com.codementor.ai.StreamListener;
-import com.codementor.grounding.CitationValidator;
 import com.codementor.shared.ApiException;
 import com.codementor.shared.Correlation;
 import com.codementor.shared.ErrorCode;
@@ -34,17 +33,17 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  * client (AI_ARCHITECTURE §11.2). A client disconnect cancels the generation (MR §7.8; AC-DD-06).
  */
 @Component
-class GenerationStreams implements DisposableBean {
+public class GenerationStreams implements DisposableBean {
 
   private static final Logger log = LoggerFactory.getLogger(GenerationStreams.class);
   static final long EMITTER_TIMEOUT_MS = TimeUnit.MINUTES.toMillis(10);
   static final long HEARTBEAT_SECONDS = 15;
 
   /** What happened, handed to the caller to persist and build the {@code done} payload. */
-  record Finished(GenerationResult result, CitationValidator.Result validated) {}
+  public record Finished(GenerationResult result, CitationValidator.Result validated) {}
 
   /** The caller's part: the {@code meta} payload and, at the end, the {@code done} payload. */
-  interface Handler {
+  public interface Handler {
     Map<String, Object> meta(@Nullable String generationId, String model, boolean fallbackUsed);
 
     Map<String, Object> done(Finished finished);
@@ -59,12 +58,13 @@ class GenerationStreams implements DisposableBean {
         return t;
       });
 
-  GenerationStreams(AiGateway ai) {
+  public GenerationStreams(AiGateway ai) {
     this.ai = ai;
   }
 
   /** Starts a generation; returns the emitter immediately. */
-  SseEmitter generate(GenerationRequest request, CitationValidator validator, Handler handler) {
+  public SseEmitter generate(
+      GenerationRequest request, CitationValidator validator, Handler handler) {
     Stream s = new Stream();
     String correlationId = Correlation.current();
     executor.execute(() -> {
@@ -79,7 +79,7 @@ class GenerationStreams implements DisposableBean {
   }
 
   /** Serves a finished answer (cache hit): {@code meta} then {@code done}, no generation. */
-  SseEmitter replay(Map<String, Object> meta, Map<String, Object> done) {
+  public SseEmitter replay(Map<String, Object> meta, Map<String, Object> done) {
     Stream s = new Stream();
     executor.execute(() -> {
       s.send("meta", meta);

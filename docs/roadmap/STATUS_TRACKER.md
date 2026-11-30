@@ -15,7 +15,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P2 | Ollama integration | 16 | 16 | ✅ Implemented, awaiting review | G2a, G2 | Pending (owner proceeded to P3 without a recorded G2 decision) |
 | P3 | Project import | 18 | 18 | ✅ Done | G3 | ✅ 2026-11-29 (owner: "approved, proceed to Phase 4") |
 | P4 | Repository intelligence | 34 | 34 | ✅ Done (P4-33 not needed) | G4a, G4 | G4a ✅ 2026-11-29: GO (Tree-sitter, with the spike's 5 conditions); P4-33 fallback dropped · G4 ✅ 2026-11-30 (owner: "next") |
-| P5 | Learning path | 14 | 13 | 🟡 Awaiting G5 review (P5-10 conditional, not built) | G5 | — |
+| P5 | Learning path | 14 | 13 | ✅ Done (P5-10 conditional, not built) | G5 | ✅ 2026-11-30 (lesson default → gemma3:4b) |
 | P6 | Code Deep Dive | 18 | 0 | ⬜ Not started | G6 (v0.1.0-alpha) | — |
 | P7 | Lessons | 11 | 0 | ⬜ Not started | G7 | — |
 | P8 | Practice Lab | 17 | 0 | ⬜ Not started | G8 (v0.2.0-beta) | — |
@@ -178,7 +178,7 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P5-11 | Path history (archived, read-only) UI | S | ✅ | 2026-11-30 | phase-5b commit | Path history menu + archived path view (read-only, E25 banner, Go to active path) |
 | P5-12 | Path generation progress + failure/retry UI | S | ✅ | 2026-11-30 | phase-5b commit | Generation progress (stages Concepts → Outline → Topics → Validating, cancel), failure alert with reason/hint and Try again; resumes a running generation after reload |
 | P5-13 | Prompt/validation hardening from stub adversarial cases (invalid anchors, cycles, sch… | S | ✅ | 2026-11-30 | phase-5b commit | Adversarial cases: invented concepts/outline, duplicates, invalid anchors (incl. src/FakeService.java), cycles, forward refs, weak objectives, schema failure (no partial path), injection text escaped (PathPlannerTest, LearningIT, GroundingTest) |
-| P5-14 | Live evaluation: paths for fixtures, validation stats, latency → gate G5 | M | ✅ | 2026-11-30 | phase-5b commit | Live eval (MODEL_EVALUATION Run #4): qwen3:4b fails 3/3 (reasoning exhausts budget); gemma3:4b 3/3, module.topics v2 cut repairs 56→26; default-model decision pending at G5 |
+| P5-14 | Live evaluation: paths for fixtures, validation stats, latency → gate G5 | M | ✅ | 2026-11-30 | phase-5b commit | Live eval (MODEL_EVALUATION Run #4): qwen3:4b fails 3/3 (reasoning exhausts budget); gemma3:4b 3/3, module.topics v2 cut repairs 56→26; default changed to gemma3:4b at G5 (V062) |
 
 ### Phase 6 — Code Deep Dive
 

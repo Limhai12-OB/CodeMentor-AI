@@ -60,7 +60,8 @@ final class AiSettings {
             route(TaskType.TUTOR_CHAT, "qwen3:4b", "llama3.2:3b", "0.40", 8192, 1200, null),
             route(TaskType.EXPLANATION, "qwen3:4b", "llama3.2:3b", "0.30", 8192, 1200, null),
             route(TaskType.EXPLANATION_DEEP, "qwen2.5:7b", "qwen3:4b", "0.30", 8192, 1600, null),
-            route(TaskType.LESSON_GENERATION, "qwen3:4b", "gemma3:4b", "0.40", 8192, 2000, null),
+            // G5 (Run #4): qwen3:4b failed 3/3 path generations (reasoning exhausts the budget).
+            route(TaskType.LESSON_GENERATION, "gemma3:4b", "qwen3:4b", "0.40", 8192, 2000, null),
             route(TaskType.QUIZ_GENERATION, "qwen3:4b", "qwen2.5:7b", "0.50", 8192, 2500, null),
             route(TaskType.QUIZ_VERIFICATION, "qwen2.5:7b", "qwen3:4b", "0.00", 6144, 600, 11),
             route(TaskType.ANSWER_EVALUATION, "qwen2.5:7b", "qwen3:4b", "0.00", 6144, 600, 42),

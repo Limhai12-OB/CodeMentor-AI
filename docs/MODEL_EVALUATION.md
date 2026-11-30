@@ -160,4 +160,4 @@ Those values minus rounding are the floors the build enforces.
   - it sometimes invents anchor ids (removed by the validator; the topic falls back to the concept's top deterministic anchor);
   - each of the 5 weak-objective cases was resolved by the one allowed regeneration or deterministic completion.
 
-**Recommendation (owner decision at G5; tied to G2a):** route `LESSON_GENERATION` to **gemma3:4b** by default. Keep qwen3:4b selectable, with a warning that it is a reasoning model. Defaults are unchanged until the owner approves.
+**Recommendation (owner decision at G5; tied to G2a):** route `LESSON_GENERATION` to **gemma3:4b** by default. Keep qwen3:4b selectable, with a warning that it is a reasoning model. **Approved at G5 (2026-11-30):** the default is now gemma3:4b (`AiSettings`, migration `V062` for existing installs whose route still has the old default).

@@ -74,12 +74,14 @@ The PRD FR-133 task list gains one task, **`EXPLANATION_DEEP`**, to realise the 
 | `TUTOR_CHAT` | **qwen3:4b** | qwen2.5:7b | llama3.2:3b |
 | `EXPLANATION` | **qwen3:4b** | gemma3:4b | llama3.2:3b |
 | `EXPLANATION_DEEP` | **qwen2.5:7b** | qwen3:4b | qwen3:4b |
-| `LESSON_GENERATION` | **qwen3:4b** | **gemma3:4b** (owner: "alternative lesson generation") | gemma3:4b |
+| `LESSON_GENERATION` | **gemma3:4b** (changed at G5, 2026-11-30) | qwen3:4b | gemma3:4b |
 | `QUIZ_GENERATION` | **qwen3:4b** | qwen2.5:7b | qwen2.5:7b |
 | `QUIZ_VERIFICATION` | **qwen2.5:7b** | qwen3:4b | qwen3:4b |
 | `ANSWER_EVALUATION` | **qwen2.5:7b** | qwen3:4b | qwen3:4b |
 | `QUICK_TASK` | **llama3.2:3b** | qwen3:4b | qwen3:4b |
 | `EMBEDDING` | **bge-m3:latest** | — | **none** (vectors from another model are incompatible) |
+
+**G5 decision (2026-11-30):** `LESSON_GENERATION` defaults to gemma3:4b. In MODEL_EVALUATION Run #4, qwen3:4b failed 3/3 live path generations because its always-on reasoning used the whole output budget; gemma3:4b succeeded 3/3. Migration `V062` switches existing installs only where the route still has the old default.
 
 These are **initial defaults, not conclusions**. M2's evaluation (AI_EVALUATION §7) decides whether, for example, `LESSON_GENERATION` should default to gemma3:4b because qwen3's always-on thinking makes it too slow on this machine. All assignments are editable in Settings (FR-133).
 

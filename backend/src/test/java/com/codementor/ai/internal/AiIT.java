@@ -350,9 +350,9 @@ class AiIT extends AbstractIntegrationTest {
                 .path("embeddingDim")
                 .asInt())
         .isEqualTo(1024);
-    // 3 distinct generation models (qwen3:4b, qwen2.5:7b, llama3.2:3b) probed once each, not
-    // once per task, then unloaded
-    assertThat(OLLAMA.requests("/api/chat")).hasSize(3);
+    // 4 distinct generation models (qwen3:4b, qwen2.5:7b, gemma3:4b for lessons since G5,
+    // llama3.2:3b) probed once each, not once per task, then unloaded
+    assertThat(OLLAMA.requests("/api/chat")).hasSize(4);
     assertThat(OLLAMA.loaded()).isEmpty();
   }
 

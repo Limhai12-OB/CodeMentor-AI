@@ -223,7 +223,7 @@ class LearningIT extends AbstractFixtureIT {
     assertThat(difficulty("jpa.entity")).isEqualTo("INTERMEDIATE");
     // Recommended next: first open required topic whose prerequisites are met.
     assertThat(path.path("recommendedTopicId").isNull()).isFalse();
-    assertThat(path.path("model").asString()).isEqualTo("qwen3:4b");
+    assertThat(path.path("model").asString()).isEqualTo("gemma3:4b"); // G5 default
   }
 
   @Test

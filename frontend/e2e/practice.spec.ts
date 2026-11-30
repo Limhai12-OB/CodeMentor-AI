@@ -143,6 +143,11 @@ async function mockQuiz(page: Page) {
     topicCompleted: true,
   };
   await page.route("**/api/v1/attempts/at1/submit", (r) => r.fulfill({ json: graded }));
+  await page.route("**/api/v1/attempts/at1/answers/a2/dispute", (r) =>
+    r.fulfill({
+      json: { ...graded.results[1], disputed: true, disputeReason: "My answer covers it." },
+    }),
+  );
   await page.route("**/api/v1/attempts/at1", (r) => r.fulfill({ json: graded }));
 }
 
@@ -175,4 +180,12 @@ test("a quiz is answered, reviewed and submitted, and the results are accessible
   await expect(page.getByText("confidence: medium")).toBeVisible();
   await expect(page.getByText(/Topic completed/)).toBeVisible();
   await expectAccessible(page);
+
+  // Journey 8 ends with a dispute (AC-QZ-06).
+  const written = page.getByRole("article", { name: /Explain why the owner update/ });
+  await written.getByRole("button", { name: "I disagree" }).click();
+  await written.getByLabel(/Why do you disagree/).fill("My answer covers it.");
+  const disputed = page.waitForRequest("**/api/v1/attempts/at1/answers/a2/dispute");
+  await written.getByRole("button", { name: "Mark as disputed" }).click();
+  expect((await disputed).postDataJSON()).toEqual({ reason: "My answer covers it." });
 });

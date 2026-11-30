@@ -45,7 +45,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - Covered by four fixture projects with reviewed golden files.
   - Search quality, live bge-m3 hybrid recall@10: next-blog 0.933, express-todo 1.000.
 
-## In progress (Phase 8): quizzes and grading
+## Implemented in Phase 8 (awaiting gate G8): quizzes and grading
 - **Quizzes per topic (API):** 3–10 questions of six types (multiple choice, true/false, code reading, explanation, short answer, debugging).
   - Code is the project's own lines, inserted by the system.
   - Debugging questions are about a deterministic change, such as a removed `@Transactional` or a flipped condition. The model never invents bugs.
@@ -64,7 +64,13 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - the quiz runner (one question per screen, hints, autosave, a review step);
   - results with feedback, the rubric, confidence, sources, disputes and pending evaluations;
   - "Take quiz" links from the lesson and the Learning Map.
-- **Not yet:** the grading evaluation set (DS-GRD, needs a second rater), the live quiz evaluation run (DS-QZ), and "Practice weak areas" (needs mastery, Phase 9).
+- **Evaluated live** (MODEL_EVALUATION Run #7):
+  - **Quizzes (DS-QZ, 14 topics):** qwen2.5:7b 14/14 quizzes, 0.96 of generated questions valid. gemma3:4b 12/14, 0.88. qwen3:4b, the current default, 0/14 (reasoning uses up the output budget), so routing is decided at G8.
+  - **Grading (DS-GRD, 50 answers):** the same score on 3 seeds for 47/47, and no injection gained marks. Agreement with the labels is provisional until two raters have scored the set. 3 of 50 gradings failed format checks and stay pending.
+- **Not yet:**
+  - human review of the generated questions (`docs/qa/G8_REVIEW_SHEET.md`);
+  - two-rater grading labels (`docs/qa/G8_GRADING_RATER_SHEET.md`);
+  - "Practice weak areas" (needs mastery, Phase 9).
 
 ## Working since Phase 7 (in progress): lessons
 - **A lesson for every topic, built from your code:**

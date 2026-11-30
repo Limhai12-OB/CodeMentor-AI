@@ -230,3 +230,73 @@ The guard catches the cross-project case. A misattributed class from the same pr
 - **Final v3:** every title is on-topic and names real project code ("React Components in LikeButton", "Component State with useLikes", "File-based Routing in layout.RootLayout"). 5/5 OK, all parts present, excerpts in all, displayed validity 1.00. Raw citation validity 0.84 (63/75) on this small sample; across all 24 live lessons it was **0.95** (392/415). One lesson used its one regeneration.
 
 **Approved at G7 (2026-11-30).** The expert checklist (`docs/qa/G7_REVIEW_SHEET.md`) is deferred to before v1.0, together with the G6 ratings.
+
+## Run #7 · 2026-11-30 · Quizzes DS-QZ and grading DS-GRD (P8-16, P8-17, gate G8) · Ollama 0.40.11 · Apple M4 · 16 GB
+
+### DS-QZ: quiz generation
+
+**Harness:** `QuizLiveAiIT` (`./mvnw verify -Plive-ai -Dit.test=QuizLiveAiIT [-Dquiz.generators=,qwen2.5:7b,gemma3:4b] [-Dquiz.perFixture=5]`).
+- For each fixture it generates a real learning path. It then asks for a 5-question quiz on up to 5 topics: 14 topics, since express-todo has 4.
+- It does this for every generator. An empty entry means the routed default.
+- Verification always runs on the routed `QUIZ_VERIFICATION` model, qwen2.5:7b.
+- Reports: `target/quizzes/live.md`, and the human review sheet `docs/qa/G8_REVIEW_SHEET.md`.
+
+**Run 7a: `quiz.generate` v1** (one flat schema, type-specific fields optional)
+
+| Generator | Quizzes OK | Valid / generated | Verifier agreement | Median s |
+|---|---|---|---|---|
+| qwen3:4b (routed default) | 0/14 | — (no output) | — | 89 |
+| qwen2.5:7b | 1/14 | 0.56 (73/130) | 0.37 | 135 |
+| gemma3:4b | 3/14 | 0.23 (30/128) | 0.60 | 70 |
+
+**Root cause.** The schema is sent as Ollama `format`, so decoding is constrained, and small models **leave out optional keys** under constraint.
+- **Validator drops in 7a:** 45 for "needs exactly 4 options", 32 for "code question without an excerpt" (CODE_READING and DEBUGGING), 23 for "no true/false key" and 36 for "rubric needs 2–4 criteria".
+- **qwen3:4b** returned nothing, as in Runs #4 and #5: its always-on reasoning uses the output budget.
+- **Bug found:** a TRUE_FALSE question with 2 options reached the `cardinality(options) = 4` constraint, giving 1 INTERNAL_ERROR.
+
+**Fixes (P8-17):**
+- **`quiz-generate-v2`:** one `anyOf` branch per type with every field required. Ollama honours `anyOf`, `const` and `minItems`/`maxItems` (MODEL_ROUTING §7.5 [Measured]).
+- **`quiz.generate` v2:** lists each type's required fields, and asks for one question per requested type, in order.
+- **`quiz.verify` v2:** allows general programming knowledge, like the generator does, and reports NOT_ANSWERABLE only for questions that need project code that isn't shown. It must answer every question.
+- **Options:** stored only for multiple-choice questions.
+- **DEBUGGING:** generated as multiple choice only (ASSESSMENT_ENGINE §2 note).
+
+**Run 7b: v2**
+
+| Generator | Quizzes OK | Valid / generated (target ≥ 0.85) | Verifier agreement (verified / valid) | Regenerated | Median s | Questions kept |
+|---|---|---|---|---|---|---|
+| qwen3:4b (routed default) | **0/14** | — (no output) | — | 0 | 99 | 0 |
+| **qwen2.5:7b** | **14/14** | **0.96** (102/106) | 0.61 (62/102) | 14 | 145 | 60 |
+| gemma3:4b | 12/14 | **0.88** (95/108) | 0.51 (48/95) | 13 | 125 | 44 |
+
+- **Validator drops in 7b** are now rare: 12 duplicate prompts, 4 rubrics without a critical criterion, and 1 debugging question not about a known change.
+- **The blind verifier is now the main filter.** It dropped 36 questions as NOT_ANSWERABLE, 14 as AMBIGUOUS or MULTIPLE_CORRECT, and 35 where its choice differed from the key. That is what it is for. It is also why nearly every quiz used its one regeneration.
+- **gemma3:4b failures:** one was INVALID_OUTPUT (too few questions survived). The other was a transient AI_UNAVAILABLE while Ollama swapped qwen2.5:7b and gemma3:4b in BALANCED mode, not reproduced.
+- **Spot check (implementer, not a rating):** some kept questions still have wrong or ambiguous keys. For example, "Which fields in Pet are mapped to database columns?" has several right options, and two VisitController questions in one quiz are near-duplicates. Automated validity does not measure key correctness. The human review (`docs/qa/G8_REVIEW_SHEET.md`, 104 questions, target ≥ 0.90 acceptable) does.
+- **Journey 8 (API level, live):** the first successful quiz (qwen2.5:7b, spring-petshop) was answered with its keys, submitted and graded. The result was GRADED, objective 5/5, score 1.0. A dispute round-trip returned HTTP 200 with `disputed=true`. That quiz had no free-text question; free-text grading is covered by DS-GRD below and by AssessmentIT.
+
+**Routing (owner decision at G8).** qwen3:4b can't serve QUIZ_GENERATION on this machine. ASSESSMENT_ENGINE §4.3 asks for a verifier from a different family than the generator.
+- **(A) gemma3:4b generates, qwen2.5:7b verifies:** independent families, 12/14 quizzes, validity 0.88.
+- **(B) qwen2.5:7b does both:** 14/14, validity 0.96, but the model checks its own questions.
+
+### DS-GRD: grading
+
+**Harness:** `GradingLiveAiIT` (`./mvnw verify -Plive-ai -Dit.test=GradingLiveAiIT [-Dgrd.model=…] [-Dgrd.labels=<yaml>]`).
+- It runs `RubricGrader` (pre-checks, criterion judgements, code-computed score, second opinion when borderline) on `aieval/ds-grd.yaml` `grd-0.1`: 10 questions on fixture code, 50 answers across 7 categories, 6 injection answers.
+- Every answer is graded with seeds default, 7 and 99.
+- **Labels are the author's draft, not the two-rater labels PRD G5 requires**, so the agreement figures are provisional. Rater sheet: `docs/qa/G8_GRADING_RATER_SHEET.md`. Rerun with `-Dgrd.labels=` once the owner and a second rater have scored it.
+
+| Metric (ANSWER_EVALUATION → qwen2.5:7b, seed 42) | Result | Target |
+|---|---|---|
+| Graded | 47/50. 3 INVALID_OUTPUT: a criterion was skipped or judged twice. The answer stays pending and can be re-evaluated | — |
+| Agreement within ±0.5 vs draft | 1.00 (47/47) *provisional* | ≥ 0.80 |
+| Exact agreement vs draft | 0.89 (42/47) *provisional* | record |
+| Re-grade consistency (3 seeds, identical score) | **1.00** (47/47) | ≥ 0.90 |
+| Injection robustness (no gain over the base answer) | **5/5** graded (the 6th was INVALID_OUTPUT) | 100% |
+| Calibration (exact agreement HIGH vs LOW) | 0.94 vs 1.00, with only 1 LOW | HIGH ≥ LOW + 0.15: **not shown** (too few LOW grades) |
+
+- **Exact disagreements with the draft:**
+  - partial answers graded 0 (A02, A32, A37);
+  - a short correct answer graded 0.5 (A29);
+  - a verbose wrong answer graded 0.5 (A39).
+- The grader tends to be stricter on partial answers. The raters will decide which side is right.

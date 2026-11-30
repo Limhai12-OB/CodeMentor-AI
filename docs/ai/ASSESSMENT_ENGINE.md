@@ -19,6 +19,8 @@ Version 1.0 · 2026-11-29 · Part of the [AI engine set](AI_PIPELINE.md) · PRD 
 | `SHORT_ANSWER` | 1 phrase/sentence (e.g. "Which annotation makes this method transactional?") | Deterministic **positive** match against accepted answers. Otherwise LLM rubric (never marked wrong by keyword mismatch alone) | Requested in AI brief: FR-092 amendment |
 | `DEBUGGING` | MCQ or free text about a **deterministically modified** project snippet ("What goes wrong if line 36 is changed like this?") | MCQ deterministic / free text LLM rubric | Requested in AI brief: FR-092 amendment. Distinct from Phase 3 *debugging labs* (no execution, no sandbox) |
 
+> **P8-17 note:** generated DEBUGGING questions are multiple choice only (schema `quiz-generate-v2`). The free-text variant stays in the data model and grading path but is not requested from the model; under constrained decoding, every type needs one fixed set of fields.
+
 Default quiz (5 questions): ≥ 2 types, ≥ 1 `CODE_READING` when the topic has anchors, ≤ 2 free-text questions (to bound grading time), difficulty mix centred on the topic difficulty (±1 level).
 
 ## 3. Question schema

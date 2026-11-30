@@ -33,19 +33,29 @@ class AssessmentTemplatesTest {
         "<evidence id=\"E1\" path=\"a\" lines=\"1-2\" kind=\"X\">\n1 | x\n</evidence>");
     v.put("schema_summary", "{\"questions\": [...]}");
     var gen = registry.render("quiz.generate", v);
-    assertThat(gen.output()).isEqualTo("json:quiz-generate");
+    assertThat(gen.output()).isEqualTo("json:quiz-generate-v2");
     assertThat(gen.system()).contains("Never invent files");
     assertThat(gen.user())
-        .contains("Write 5 quiz questions")
-        .contains("\"excerpt\": {\"evidence\": \"E#\"")
+        .contains("Write exactly 5 quiz questions")
+        .contains("one question per type, in this order: CODE_READING, MCQ")
+        .contains("{\"evidence\": \"E#\", \"startLine\"")
         .contains("all/none of the above");
     var verify =
         registry.render(
             "quiz.verify",
-            Map.of("questions_json", "[]", "evidence_blocks", "", "schema_summary", "{}"));
+            Map.of(
+                "question_count",
+                2,
+                "questions_json",
+                "[]",
+                "evidence_blocks",
+                "",
+                "schema_summary",
+                "{}"));
     assertThat(verify.system()).isNull();
     assertThat(verify.user())
-        .contains("Using only the evidence")
+        .contains("Answer each of the 2 questions")
+        .contains("only if the question depends on project code that the evidence doesn't show")
         .doesNotContain("correctIndex")
         .contains("NOT_ANSWERABLE_FROM_EVIDENCE");
   }
@@ -87,6 +97,31 @@ class AssessmentTemplatesTest {
                 .check("quiz-generate", q.replace("\"correctIndex\":1", "\"correctIndex\":7"))
                 .valid())
         .isFalse();
+    // v2 (DS-QZ run 1): each type must carry its own fields, so constrained decoding can't drop
+    // them.
+    assertThat(structured.check("quiz-generate-v2", q).valid()).isTrue();
+    assertThat(structured.check("quiz-generate-v2", q.replace(",\"d\"]", "]")).valid()).isFalse();
+    assertThat(
+            structured
+                .check(
+                    "quiz-generate-v2",
+                    q.replace("\"options\":[\"a\",\"b\",\"c\",\"d\"],\"correctIndex\":1,", ""))
+                .valid())
+        .isFalse();
+    String tf =
+        "{\"questions\":[{\"type\":\"TRUE_FALSE\",\"difficulty\":\"beginner\",\"prompt\":\"x is y.\","
+            + "\"hint\":\"h\",\"explanation\":\"e\",\"concepts\":[]}]}";
+    assertThat(structured.check("quiz-generate-v2", tf).valid()).isFalse();
+    assertThat(
+            structured
+                .check(
+                    "quiz-generate-v2", tf.replace("\"hint\"", "\"correctBoolean\":true,\"hint\""))
+                .valid())
+        .isTrue();
+    String code =
+        "{\"questions\":[{\"type\":\"CODE_READING\",\"difficulty\":\"beginner\",\"prompt\":\"What?\","
+            + "\"options\":[\"a\",\"b\",\"c\",\"d\"],\"correctIndex\":0,\"hint\":\"h\",\"explanation\":\"e\",\"concepts\":[]}]}";
+    assertThat(structured.check("quiz-generate-v2", code).valid()).isFalse();
     assertThat(
             structured
                 .check(

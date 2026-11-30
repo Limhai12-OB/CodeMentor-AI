@@ -54,6 +54,12 @@ class QuizGenerationJob implements JobHandler {
   static final int EVIDENCE_BUDGET = 3_500;
   static final String TEMPLATE = "quiz.generate";
 
+  /**
+   * One schema branch per question type, every field required: Ollama decodes against it, and with
+   * optional fields small models left out options, keys and excerpts (DS-QZ run 1, P8-17).
+   */
+  static final String SCHEMA = "quiz-generate-v2";
+
   /** Verifier output (quiz-verify.schema.json). */
   record VerifyAnswer(
       String questionId, @Nullable Integer choice, String confidence, @Nullable String issue) {}
@@ -161,6 +167,11 @@ class QuizGenerationJob implements JobHandler {
     String verifier = ai.configuredModel(TaskType.QUIZ_VERIFICATION);
     ctx.stage("VERIFYING");
     List<Kept> kept = verify(topic, c, validated.valid());
+    // Evaluation counters (AI_EVALUATION §3: validity after semantic validation, verifier
+    // agreement).
+    int generatedTotal = generated.size();
+    int validTotal = validated.valid().size();
+    int verifiedTotal = kept.size();
 
     // Prefer unbiased questions; biased ones (long key) only if needed to reach the minimum.
     List<Kept> chosen =
@@ -181,10 +192,18 @@ class QuizGenerationJob implements JobHandler {
               all,
               mutationLines);
       second.dropped().forEach(d -> log.info("Quiz {}: dropped on retry {}", quizId, d));
-      for (Kept k : verify(topic, c, second.valid()))
+      List<Kept> secondKept = verify(topic, c, second.valid());
+      generatedTotal += second.valid().size() + second.dropped().size();
+      validTotal += second.valid().size();
+      verifiedTotal += secondKept.size();
+      ctx.counter("regenerated", 1);
+      for (Kept k : secondKept)
         if (chosen.size() < count && !k.valid().keyLengthBias()) chosen.add(k);
       for (Kept k : kept) if (chosen.size() < MIN_VALID && k.valid().keyLengthBias()) chosen.add(k);
     }
+    ctx.counter("generated", generatedTotal);
+    ctx.counter("valid", validTotal);
+    ctx.counter("verified", verifiedTotal);
     if (chosen.size() < MIN_VALID) {
       throw new ApiException(
           ErrorCode.INVALID_OUTPUT,
@@ -239,11 +258,11 @@ class QuizGenerationJob implements JobHandler {
     vars.put("evidence_blocks", c.evidenceBlocks());
     vars.put(
         "schema_summary",
-        "{\"questions\": [{\"type\", \"difficulty\", \"prompt\", \"options\"?, \"correctIndex\"?, \"correctBoolean\"?, \"accepted\"?, \"modelAnswer\"?, \"rubric\"?: [{\"criterion\", \"weight\", \"critical\"}], \"excerpt\"?: {\"evidence\", \"startLine\", \"endLine\"}, \"hint\", \"explanation\", \"concepts\"}]}");
+        "{\"questions\": [one object per question with \"type\", \"difficulty\", \"prompt\", the fields its type requires, \"hint\", \"explanation\", \"concepts\"]}");
     return ai.generateStructured(
             GenerationRequest.ofTemplate(
                 TaskType.QUIZ_GENERATION, topic.projectId(), TEMPLATE, vars, false),
-            new StructuredOutput<>("quiz-generate", GeneratedQuiz.class))
+            new StructuredOutput<>(SCHEMA, GeneratedQuiz.class))
         .value()
         .questions();
   }
@@ -278,6 +297,7 @@ class QuizGenerationJob implements JobHandler {
       shown.add(m);
     }
     Map<String, Object> vars = new LinkedHashMap<>();
+    vars.put("question_count", shown.size());
     vars.put("questions_json", assembler.facts(shown));
     vars.put("evidence_blocks", c.evidenceBlocks());
     vars.put(
@@ -388,7 +408,7 @@ class QuizGenerationJob implements JobHandler {
         q.type(),
         q.difficulty().toUpperCase(Locale.ROOT),
         q.prompt().strip(),
-        q.options(),
+        QuizValidator.objective(q) && !q.type().equals("TRUE_FALSE") ? q.options() : null,
         expected,
         rubric,
         k.valid().hint(),

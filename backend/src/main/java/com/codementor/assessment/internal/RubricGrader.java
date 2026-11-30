@@ -77,6 +77,15 @@ class RubricGrader {
    * grade could be produced; the caller then leaves the answer PENDING (§5.6).
    */
   Grade grade(UUID projectId, QuestionRow q, List<RefRow> refs, String answer) {
+    return grade(projectId, q, refs, answer, null);
+  }
+
+  /**
+   * As above with the first run's seed set ({@code null} keeps the route's seed). Used by the
+   * DS-GRD re-grade consistency check (AI_EVALUATION §3).
+   */
+  Grade grade(
+      UUID projectId, QuestionRow q, List<RefRow> refs, String answer, @Nullable Integer seed) {
     List<RubricCriterion> rubric = rubric(q);
     List<EvidenceBlock> evidence = evidence(projectId, refs);
     String modelAnswer = modelAnswer(q);
@@ -84,7 +93,8 @@ class RubricGrader {
         answer.length() > GradingRules.MAX_ANSWER_CHARS
             ? answer.substring(0, GradingRules.MAX_ANSWER_CHARS)
             : answer;
-    GenerationRequest request = request(projectId, q, rubric, evidence, modelAnswer, truncated);
+    GenerationRequest base = request(projectId, q, rubric, evidence, modelAnswer, truncated);
+    GenerationRequest request = seed == null ? base : base.withSeed(seed);
     Run first = run(request, rubric, evidence, truncated, null);
     boolean borderline =
         GradingRules.borderline(rubric, first.judgements(), first.aggregate().raw());
@@ -96,12 +106,7 @@ class RubricGrader {
           GradingRules.confidence(false, first.aggregate().score(), null, unusual));
     }
     Run second =
-        run(
-            request.withSeed(SECOND_OPINION_SEED),
-            rubric,
-            evidence,
-            truncated,
-            SECOND_OPINION_SEED);
+        run(base.withSeed(SECOND_OPINION_SEED), rubric, evidence, truncated, SECOND_OPINION_SEED);
     double a = first.aggregate().score();
     double b = second.aggregate().score();
     // Disagreement keeps the lower score, labelled uncertain (LOW).

@@ -202,6 +202,8 @@ Handling:
 ### 7.5 Structured generation
 Same endpoint with `"stream": false` and `"format": <JSON Schema object>` [Doc: `format` accepts `"json"` or a JSON schema]. Per the docs' advice, the prompt **also** instructs the model to answer in JSON matching the schema (to avoid whitespace runaway [Doc]). Content is parsed from `message.content`, never from `message.thinking`. Validation and bounded repair: AI_PIPELINE §6.
 
+**[Measured P8-17, Ollama 0.40.11]** The schema constrains decoding. It honours `anyOf` with a `const` discriminator, `required`, and `minItems`/`maxItems`: a 3-branch quiz schema came back with every branch complete on gemma3:4b. The flip side: under constraint, small models **leave out optional keys**. In DS-QZ run 1, `quiz-generate` v1 (type-specific fields optional) lost most questions to missing options, keys, excerpts and rubrics. Schemas whose fields depend on a variant therefore use one `anyOf` branch per variant with every field required (`quiz-generate-v2`). `pattern` support was not tested and is not relied on.
+
 ### 7.6 Embedding generation
 ```json
 POST /api/embed

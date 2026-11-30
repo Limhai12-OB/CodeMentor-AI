@@ -1,6 +1,6 @@
 # CodeMentor AI — Development Status Tracker
 
-Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
+Last updated: 2026-11-30 (Phase 8 awaiting G8) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
 
 **Update rule:** every task commit updates its row here (status, date, commit, notes). Gates are recorded only with the owner's explicit approval.
 
@@ -18,11 +18,11 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P5 | Learning path | 14 | 13 | ✅ Done (P5-10 conditional, not built) | G5 | ✅ 2026-11-30 (lesson default → gemma3:4b) |
 | P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
-| P8 | Practice Lab | 17 | 15 | 🔵 In progress | G8 (v0.2.0-beta) | — |
+| P8 | Practice Lab | 17 | 16 | 🔵 Implemented, awaiting G8 (P8-16 rater labels pending) | G8 (v0.2.0-beta) | — |
 | P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 153 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 154 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
 
 ## 2. Pending owner decisions
 
@@ -238,8 +238,8 @@ Last updated: 2026-11-29 (Phase 4 in progress) · Source of task definitions: [T
 | P8-13 | Quiz runner UI (S7a): all types, hints, review step, autosave, leave guard | L | ✅ | 2026-11-30 | p8 commit 3 | QuizRunner: start/resume, one question per screen with progress dots, choice/boolean/text inputs (counter), hint on request, verbatim excerpt with Open in code and the labelled modification for debugging, autosave (server + session storage), review step listing unanswered, leave guard; practice.test.tsx + e2e/practice.spec.ts (axe at 1280/1024/768) |
 | P8-14 | Attempt results UI (S7b): feedback, criteria, confidence, dispute, pending, retry/new | M | ✅ | 2026-11-30 | p8 commit 3 | AttemptResults: objective score and AI-evaluated answers separately, per-question feedback (your answer, correct/accepted/model answer, rubric judgements, AI-evaluated · model · confidence, misconception, explanation with validated citations, source links), Hint used, disputes, pending (E24) with Evaluate now, Retry / New questions / Back to lesson |
 | P8-15 | Topic auto-complete on pass ≥ 70% | S | ✅ | 2026-11-30 | p8 commit 2 | AttemptScoring: fully graded attempt with score ≥ 0.70 → Topics.advance(COMPLETED) (AUTO); AssessmentIT |
-| P8-16 | DS-GRD labelled set (owner + 1 rater) + grading evaluation (agreement, consistency, i… | M | ⬜ | | | |
-| P8-17 | DS-QZ evaluation + E2E quiz journey → gate G8, release `v0.2.0-beta` | M | ⬜ | | | |
+| P8-16 | DS-GRD labelled set (owner + 1 rater) + grading evaluation (agreement, consistency, injection, calibration) | M | 🔵 | 2026-11-30 | p8 commit 4 | `aieval/ds-grd.yaml` grd-0.1: 10 questions, 50 answers, 6 injections. `GradingLiveAiIT` live (MODEL_EVALUATION Run #7): consistency 1.00, injection 5/5, 47/50 graded (3 INVALID_OUTPUT stay pending). Agreement 1.00 (±0.5) and 0.89 exact vs the **author draft only**. **Open:** owner + 1 rater labels via `docs/qa/G8_GRADING_RATER_SHEET.md`, then rerun with `-Dgrd.labels` |
+| P8-17 | DS-QZ evaluation + E2E quiz journey → gate G8, release `v0.2.0-beta` | M | ✅ | 2026-11-30 | p8 commit 4 | `QuizLiveAiIT` (Run #7): v1 failed (constrained decoding drops optional keys). `quiz-generate-v2` (per-type `anyOf`), `quiz.generate`/`quiz.verify` v2, and the TRUE_FALSE options fix. 7b: qwen2.5:7b 14/14 valid 0.96; gemma3:4b 12/14 valid 0.88; qwen3:4b 0/14. Journey 8 live at API level (graded, dispute) + e2e dispute step. Review sheet `docs/qa/G8_REVIEW_SHEET.md`. Gate and tag pending owner |
 
 ### Phase 9 — Learning analytics
 

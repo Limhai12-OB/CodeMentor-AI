@@ -1,0 +1,482 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "v2 (P8-17): one branch per question type with every field required, because Ollama decodes against this schema and small models omit optional keys (DS-QZ run 1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "questions"
+  ],
+  "properties": {
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "difficulty",
+              "prompt",
+              "options",
+              "correctIndex",
+              "hint",
+              "explanation",
+              "concepts"
+            ],
+            "properties": {
+              "type": {
+                "const": "MCQ"
+              },
+              "difficulty": {
+                "enum": [
+                  "beginner",
+                  "intermediate",
+                  "advanced"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "options": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "correctIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "hint": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1500
+              },
+              "concepts": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "difficulty",
+              "prompt",
+              "excerpt",
+              "options",
+              "correctIndex",
+              "hint",
+              "explanation",
+              "concepts"
+            ],
+            "properties": {
+              "type": {
+                "const": "CODE_READING"
+              },
+              "difficulty": {
+                "enum": [
+                  "beginner",
+                  "intermediate",
+                  "advanced"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "excerpt": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "evidence",
+                  "startLine",
+                  "endLine"
+                ],
+                "properties": {
+                  "evidence": {
+                    "type": "string",
+                                        "maxLength": 3
+                  },
+                  "startLine": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "endLine": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "options": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "correctIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "hint": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1500
+              },
+              "concepts": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "difficulty",
+              "prompt",
+              "excerpt",
+              "options",
+              "correctIndex",
+              "hint",
+              "explanation",
+              "concepts"
+            ],
+            "properties": {
+              "type": {
+                "const": "DEBUGGING"
+              },
+              "difficulty": {
+                "enum": [
+                  "beginner",
+                  "intermediate",
+                  "advanced"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "excerpt": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "evidence",
+                  "startLine",
+                  "endLine"
+                ],
+                "properties": {
+                  "evidence": {
+                    "type": "string",
+                                        "maxLength": 3
+                  },
+                  "startLine": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "endLine": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "options": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "correctIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "hint": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1500
+              },
+              "concepts": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "difficulty",
+              "prompt",
+              "correctBoolean",
+              "hint",
+              "explanation",
+              "concepts"
+            ],
+            "properties": {
+              "type": {
+                "const": "TRUE_FALSE"
+              },
+              "difficulty": {
+                "enum": [
+                  "beginner",
+                  "intermediate",
+                  "advanced"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "correctBoolean": {
+                "type": "boolean"
+              },
+              "hint": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1500
+              },
+              "concepts": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "difficulty",
+              "prompt",
+              "accepted",
+              "rubric",
+              "modelAnswer",
+              "hint",
+              "explanation",
+              "concepts"
+            ],
+            "properties": {
+              "type": {
+                "const": "SHORT_ANSWER"
+              },
+              "difficulty": {
+                "enum": [
+                  "beginner",
+                  "intermediate",
+                  "advanced"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "accepted": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 5,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                }
+              },
+              "rubric": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "criterion",
+                    "weight",
+                    "critical"
+                  ],
+                  "properties": {
+                    "criterion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "weight": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "critical": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              "modelAnswer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "hint": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1500
+              },
+              "concepts": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "difficulty",
+              "prompt",
+              "rubric",
+              "modelAnswer",
+              "hint",
+              "explanation",
+              "concepts"
+            ],
+            "properties": {
+              "type": {
+                "const": "EXPLANATION"
+              },
+              "difficulty": {
+                "enum": [
+                  "beginner",
+                  "intermediate",
+                  "advanced"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "rubric": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "criterion",
+                    "weight",
+                    "critical"
+                  ],
+                  "properties": {
+                    "criterion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "weight": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "critical": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              "modelAnswer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "hint": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1500
+              },
+              "concepts": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

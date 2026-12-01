@@ -56,6 +56,9 @@ docker compose --profile app up -d --build
 ```
 This builds and runs the backend and frontend images next to the database. Ports are published on 127.0.0.1 only (3000, 8080, 5432). Stop with `docker compose --profile app down` (data volumes are kept; `down -v` deletes them).
 
+Ollama keeps running on the host. If you saved `http://localhost:11434` as the Ollama address while running CodeMentor directly on your computer, the Docker backend reaches it through `host.docker.internal` (`CODEMENTOR_AI_LOOPBACK_ALIAS`), so you don't need to change the setting when you switch. Verified on 2026-12-01 (P10-10).
+
+
 ## 5. Checks
 
 | What | Command | Needs |

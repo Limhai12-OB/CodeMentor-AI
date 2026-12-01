@@ -14,13 +14,17 @@ import org.springframework.validation.annotation.Validated;
  * ({@code ai_runtime_config}, {@code model_route}); these only seed them and set timeouts.
  *
  * @param defaultOllamaUrl initial Ollama URL ({@code host.docker.internal} when running in Docker)
+ * @param loopbackAlias when set (Docker: {@code host.docker.internal}), a stored local Ollama
+ *     address such as {@code http://localhost:11434} is reached through this host instead: inside a
+ *     container, localhost is the container itself, not the computer Ollama runs on
  */
 @Validated
 @ConfigurationProperties(prefix = "codementor.ai")
 public record AiProperties(
     @NotBlank String defaultOllamaUrl,
     @NotNull Timeouts timeouts,
-    Map<TaskType, Duration> taskTotalTimeouts) {
+    Map<TaskType, Duration> taskTotalTimeouts,
+    @org.jspecify.annotations.Nullable String loopbackAlias) {
 
   @ConstructorBinding
   public AiProperties {
@@ -28,7 +32,7 @@ public record AiProperties(
   }
 
   public AiProperties(String defaultOllamaUrl, Timeouts timeouts) {
-    this(defaultOllamaUrl, timeouts, Map.of());
+    this(defaultOllamaUrl, timeouts, Map.of(), null);
   }
 
   /** Total generation time for a task (MODEL_ROUTING.md §7.7), else the general total. */

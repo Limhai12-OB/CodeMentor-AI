@@ -53,6 +53,9 @@ services:
       CODEMENTOR_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
       # Ollama runs natively on the host (ADR-4).
       CODEMENTOR_AI_DEFAULT_OLLAMA_URL: http://host.docker.internal:11434
+      # A stored address like http://localhost:11434 (saved while running on the host) means this
+      # computer; inside the container that is reached as host.docker.internal.
+      CODEMENTOR_AI_LOOPBACK_ALIAS: host.docker.internal
       JAVA_TOOL_OPTIONS: -Xmx1g -XX:+UseG1GC
     extra_hosts:
       - "host.docker.internal:host-gateway"

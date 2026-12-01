@@ -65,6 +65,8 @@ codementor:
   ai:
     # Initial Ollama address (editable in Settings › AI & models). Docker uses host.docker.internal.
     default-ollama-url: ${CODEMENTOR_AI_DEFAULT_OLLAMA_URL:http://localhost:11434}
+    # Docker: reach a stored local Ollama address (localhost) through this host instead (P10-10).
+    loopback-alias: ${CODEMENTOR_AI_LOOPBACK_ALIAS:}
     timeouts:
       connect: 2s
       status: 3s

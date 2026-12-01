@@ -246,14 +246,33 @@ class OllamaClient implements DisposableBean {
     putKeepAlive(body, call.keepAlive());
 
     HttpRequest request =
-        HttpRequest.newBuilder(uri(baseUrl.get(), "/api/chat"))
+        HttpRequest.newBuilder(resolve(baseUrl.get(), "/api/chat"))
             .timeout(timeouts.firstByte())
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)))
             .build();
 
     long start = System.nanoTime();
-    HttpResponse<InputStream> response = send(request, HttpResponse.BodyHandlers.ofInputStream());
+    // Stop must work before the first byte too (a cold model load can take ~10 s, AC-DD-06): the
+    // request is sent asynchronously, and cancelling aborts it while Ollama is still loading.
+    java.util.concurrent.CompletableFuture<HttpResponse<InputStream>> pending =
+        http.sendAsync(request, HttpResponse.BodyHandlers.ofInputStream());
+    cancel.onCancel(() -> pending.cancel(true));
+    HttpResponse<InputStream> response;
+    try {
+      response = await(pending);
+    } catch (java.util.concurrent.CancellationException | OllamaCallException e) {
+      // The JDK reports our own cancel as a failed request ("Request cancelled"): that's a stop.
+      if (!(e instanceof java.util.concurrent.CancellationException) && !cancel.isCancelled())
+        throw e;
+      return new ChatOutcome(
+          "", "", null, null, null, null, (System.nanoTime() - start) / 1_000_000, true);
+    }
+    if (cancel.isCancelled()) {
+      closeQuietly(response.body());
+      return new ChatOutcome(
+          "", "", null, null, null, null, (System.nanoTime() - start) / 1_000_000, true);
+    }
     if (response.statusCode() / 100 != 2) {
       throw httpError(response.statusCode(), readQuietly(response.body()));
     }
@@ -369,13 +388,14 @@ class OllamaClient implements DisposableBean {
   // ---------------------------------------------------------------- plumbing
 
   private JsonNode getJson(String base, String path, Duration timeout) {
-    HttpRequest request = HttpRequest.newBuilder(uri(base, path)).timeout(timeout).GET().build();
+    HttpRequest request =
+        HttpRequest.newBuilder(resolve(base, path)).timeout(timeout).GET().build();
     return readJson(send(request, HttpResponse.BodyHandlers.ofInputStream()));
   }
 
   private JsonNode postJson(String path, JsonNode body, Duration timeout) {
     HttpRequest request =
-        HttpRequest.newBuilder(uri(baseUrl.get(), path))
+        HttpRequest.newBuilder(resolve(baseUrl.get(), path))
             .timeout(timeout)
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)))
@@ -428,6 +448,26 @@ class OllamaClient implements DisposableBean {
     return line.isEmpty() ? null : line.toString();
   }
 
+  /** Waits for an async response, mapping failures like {@link #send}. */
+  private static <T> HttpResponse<T> await(
+      java.util.concurrent.CompletableFuture<HttpResponse<T>> pending) {
+    try {
+      return pending.get();
+    } catch (java.util.concurrent.ExecutionException e) {
+      Throwable cause = e.getCause();
+      if (cause instanceof HttpConnectTimeoutException
+          || cause instanceof ConnectException
+          || cause instanceof UnresolvedAddressException)
+        throw new OllamaCallException(Kind.UNREACHABLE, 0, "Ollama is not reachable", cause);
+      if (cause instanceof HttpTimeoutException)
+        throw new OllamaCallException(Kind.TIMEOUT, 0, "Ollama did not respond in time", cause);
+      throw new OllamaCallException(Kind.UNREACHABLE, 0, "Ollama is not reachable", cause);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new OllamaCallException(Kind.CANCELLED, 0, "Interrupted", e);
+    }
+  }
+
   private <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> handler) {
     try {
       return http.send(request, handler);
@@ -474,6 +514,18 @@ class OllamaClient implements DisposableBean {
     } else {
       node.put("keep_alive", keepAlive);
     }
+  }
+
+  /** {@link #uri} after applying the loopback alias (P10-10, Docker). */
+  URI resolve(String base, String path) {
+    return uri(aliased(base, properties.loopbackAlias()), path);
+  }
+
+  /** A local address (localhost, 127.0.0.1, ::1) through the alias host, when one is configured. */
+  static String aliased(String base, String alias) {
+    if (alias == null || alias.isBlank()) return base;
+    return base.replaceFirst(
+        "^(https?://)(localhost|127\\.0\\.0\\.1|\\[::1\\])(?=[:/]|$)", "$1" + alias);
   }
 
   static URI uri(String base, String path) {

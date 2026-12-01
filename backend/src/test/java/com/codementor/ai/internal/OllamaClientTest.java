@@ -173,6 +173,33 @@ class OllamaClientTest {
   }
 
   @Test
+  void cancelWorksWhileTheModelIsStillLoading_AC_DD_06() throws Exception {
+    fake.enqueueChat(ChatScript.ok(null, "late answer").coldLoad(8_000));
+    CancelToken token = new CancelToken();
+    var future =
+        CompletableFuture.supplyAsync(() ->
+            client.chat(
+                call("qwen3:4b"),
+                new CallTimeouts(
+                    Duration.ofSeconds(30), Duration.ofSeconds(30), Duration.ofSeconds(60)),
+                new OllamaClient.StreamSink() {
+                  @Override
+                  public void thinking(String delta) {}
+
+                  @Override
+                  public void content(String delta) {}
+                },
+                token));
+    Thread.sleep(300); // the request is waiting for its first byte
+    long stopAt = System.nanoTime();
+    token.cancel();
+    var outcome = future.get(5, java.util.concurrent.TimeUnit.SECONDS);
+    assertThat(Duration.ofNanos(System.nanoTime() - stopAt)).isLessThan(Duration.ofSeconds(1));
+    assertThat(outcome.cancelled()).isTrue();
+    assertThat(outcome.content()).isEmpty();
+  }
+
+  @Test
   void cancelStopsTheStreamAndReturnsPartialContent() throws Exception {
     fake.enqueueChat(ChatScript.ok(null, "a long answer that keeps going and going").slow(150));
     CancelToken token = new CancelToken();

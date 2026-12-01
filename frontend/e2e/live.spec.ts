@@ -127,6 +127,8 @@ test.describe("live stack", () => {
       deepDive
         .locator("p")
         .filter({ hasText: /\w{3,}/ })
+        // Status lines (Starting…, Loading … into memory…, Thinking…) aren't the answer.
+        .filter({ hasNotText: /^(Starting|Loading|Thinking|Waiting)/ })
         .first(),
     ).toBeVisible({ timeout: 120_000 });
     const stopAt = Date.now();

@@ -29,8 +29,16 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public final class FakeOllama implements AutoCloseable {
 
-  /** A scripted chat answer: NDJSON lines written with an optional delay between them. */
-  public record ChatScript(List<String> lines, long delayMs, int status, String errorBody) {
+  /**
+   * A scripted chat answer: NDJSON lines written with an optional delay between them, and an
+   * optional delay before the response starts (a cold model load).
+   */
+  public record ChatScript(
+      List<String> lines, long delayMs, int status, String errorBody, long loadMs) {
+    public ChatScript(List<String> lines, long delayMs, int status, String errorBody) {
+      this(lines, delayMs, status, errorBody, 0);
+    }
+
     public static ChatScript ok(String thinking, String content) {
       List<String> lines = new ArrayList<>();
       if (thinking != null) {
@@ -46,15 +54,20 @@ public final class FakeOllama implements AutoCloseable {
               + "\"done_reason\":\"stop\",\"total_duration\":900000000,\"load_duration\":100000000,"
               + "\"prompt_eval_count\":42,\"prompt_eval_duration\":200000000,\"eval_count\":10,"
               + "\"eval_duration\":500000000}");
-      return new ChatScript(lines, 0, 200, null);
+      return new ChatScript(lines, 0, 200, null, 0);
     }
 
     public static ChatScript httpError(int status, String body) {
-      return new ChatScript(List.of(), 0, status, body);
+      return new ChatScript(List.of(), 0, status, body, 0);
     }
 
     public ChatScript slow(long delayMs) {
-      return new ChatScript(lines, delayMs, status, errorBody);
+      return new ChatScript(lines, delayMs, status, errorBody, loadMs);
+    }
+
+    /** Waits this long before sending any response, like Ollama loading a model. */
+    public ChatScript coldLoad(long loadMs) {
+      return new ChatScript(lines, delayMs, status, errorBody, loadMs);
     }
 
     private static String chunk(String field) {
@@ -357,6 +370,14 @@ public final class FakeOllama implements AutoCloseable {
     ChatScript script;
     synchronized (chatQueue) {
       script = chatQueue.isEmpty() ? defaultChat : chatQueue.removeFirst();
+    }
+    if (script.loadMs() > 0) {
+      try {
+        Thread.sleep(script.loadMs());
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        return;
+      }
     }
     if (script.status() != 200) {
       byte[] bytes = script.errorBody().getBytes(StandardCharsets.UTF_8);

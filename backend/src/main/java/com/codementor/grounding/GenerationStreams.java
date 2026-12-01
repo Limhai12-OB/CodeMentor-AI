@@ -113,6 +113,11 @@ public class GenerationStreams implements DisposableBean {
                 }
 
                 @Override
+                public void onLoading(String model) {
+                  s.send("loading", Map.of("model", model));
+                }
+
+                @Override
                 public void onThinking(String delta) {
                   long now = System.currentTimeMillis();
                   if (now - lastThinking >= 1000) {

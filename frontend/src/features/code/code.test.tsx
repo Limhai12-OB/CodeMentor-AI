@@ -388,6 +388,49 @@ describe("Code workspace", () => {
     expect(within(panel).getByRole("button", { name: "Continue generating" })).toBeInTheDocument();
   });
 
+  it("announces a cold model, then explains a failed generation with Try again (E7, E17)", async () => {
+    const encoder = new TextEncoder();
+    let controller: ReadableStreamDefaultController<Uint8Array> | null = null;
+    const send = (e: string, d: unknown) =>
+      controller?.enqueue(encoder.encode(`event: ${e}\ndata: ${JSON.stringify(d)}\n\n`));
+    server.use(
+      http.post(apiUrl(`/api/v1/projects/${ID}/explanations`), () => {
+        const stream = new ReadableStream<Uint8Array>({
+          start(c) {
+            controller = c;
+            send("meta", meta);
+            send("loading", { model: "qwen2.5:7b" });
+          },
+        });
+        return new HttpResponse(stream, { headers: { "Content-Type": "text/event-stream" } });
+      }),
+    );
+    setSearch(`path=${encodeURIComponent(SERVICE)}&symbol=s-add`);
+    renderWithProviders(<CodeWorkspace projectId={ID} />);
+    const panel = await screen.findByRole("complementary", { name: "Deep Dive" });
+    await waitFor(() => expect(within(panel).getAllByText("addPet").length).toBeGreaterThan(0));
+    await userEvent.click(within(panel).getByRole("button", { name: /^Explain/ }));
+    expect(
+      await within(panel).findByText(
+        "Loading qwen2.5:7b into memory… this can take up to 30 s the first time.",
+      ),
+    ).toBeInTheDocument();
+    send("error", {
+      status: 504,
+      code: "AI_TIMEOUT",
+      detail: "The model took too long to respond.",
+      hint: "Try again, or use a smaller selection.",
+      retryable: true,
+    });
+    (controller as ReadableStreamDefaultController<Uint8Array> | null)?.close();
+    expect(
+      await within(panel).findByText("The model took too long to respond."),
+    ).toBeInTheDocument();
+    expect(within(panel).getByText("Try again, or use a smaller selection.")).toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: /Try again/i })).toBeInTheDocument();
+    expect(within(panel).queryByText(/into memory/)).not.toBeInTheDocument();
+  });
+
   it("selecting lines offers Explain selection, and refuses selections over 400 lines", async () => {
     setSearch(`path=${encodeURIComponent(SERVICE)}`);
     renderWithProviders(<CodeWorkspace projectId={ID} />);

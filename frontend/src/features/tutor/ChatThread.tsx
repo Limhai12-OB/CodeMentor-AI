@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
-import { isActive, useGenerationStream } from "@/features/code/useGenerationStream";
+import { isActive, useGenerationStream, waitingMessage } from "@/features/code/useGenerationStream";
 
 export type ChatMessage = Schemas["ChatMessage"];
 export interface ChatContextChip {
@@ -171,9 +171,7 @@ export function ChatThread({
                   />
                 ) : (
                   <p className="text-sm text-foreground-secondary">
-                    {state.phase === "queued"
-                      ? "Waiting for model (another AI task is running)…"
-                      : "Thinking…"}
+                    {waitingMessage(state) ?? "Thinking…"}
                   </p>
                 )}
               </Bubble>

@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { api, ApiError, unwrap } from "@/lib/api/client";
 import { useAiAvailability } from "@/features/ai/useAiAvailability";
 import { codeHref } from "@/features/code/target";
-import { isActive, useGenerationStream } from "@/features/code/useGenerationStream";
+import { isActive, useGenerationStream, waitingMessage } from "@/features/code/useGenerationStream";
 
 /**
  * Overview AI summary (FR-048; AC-OV-03/04): generated only from the Overview's facts and the
@@ -98,7 +98,7 @@ export function NarrativeCard({ projectId }: { projectId: string }) {
       {(state.phase === "thinking" || state.phase === "connecting" || state.phase === "queued") &&
       !state.text ? (
         <p className="text-sm text-foreground-secondary">
-          {state.phase === "queued" ? "Waiting for model…" : "Writing a summary of this project…"}
+          {waitingMessage(state) ?? "Writing a summary of this project…"}
         </p>
       ) : null}
       {markdown ? (

@@ -74,6 +74,18 @@ class LoadPolicy {
     return warnings;
   }
 
+  /**
+   * Whether Ollama already has the model in memory. Unknown (Ollama's process list failed) counts
+   * as loaded, so a cold-start notice is never shown by mistake.
+   */
+  boolean isLoaded(String model) {
+    try {
+      return client.ps().stream().anyMatch(m -> m.name().equals(model));
+    } catch (RuntimeException e) {
+      return true;
+    }
+  }
+
   /** Keep-alive for a request (LOW_MEMORY unloads embeddings right away). */
   String keepAlive(boolean embedding) {
     var runtime = settings.runtime();

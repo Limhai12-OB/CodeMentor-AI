@@ -141,7 +141,7 @@ stateDiagram-v2
 | Measurable job | `JobProgress`: stage stepper + determinate bar + counters + elapsed. ETA after ~10% progress |
 | Unmeasurable job | Indeterminate bar + stage text + elapsed time |
 | Background completion | Toast (polite): "spring-petshop is ready · Open overview". Jobs indicator updates |
-| Model cold load | Explicit text "Loading {model} into memory…" (from the generation `queue`/meta timing) |
+| Model cold load | Explicit text "Loading {model} into memory… this can take up to 30 s the first time." (from the `loading` event; cleared by the first token, the end or an error) |
 
 ## 8. AI streaming
 

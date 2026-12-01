@@ -171,6 +171,11 @@ public final class FakeOllama implements AutoCloseable {
     }
   }
 
+  /** Simulates Ollama with nothing in memory (the next generation is a cold start). */
+  public void unloadAll() {
+    loaded.clear();
+  }
+
   public List<String> loaded() {
     return List.copyOf(loaded);
   }

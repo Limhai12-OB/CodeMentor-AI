@@ -46,9 +46,29 @@ export interface StreamState {
   text: string;
   done: StreamDone | null;
   error: ApiError | null;
+  /** The model is being loaded into memory (cold start, E7) until its first token arrives. */
+  loadingModel: string | null;
 }
 
-const INITIAL: StreamState = { phase: "idle", meta: null, text: "", done: null, error: null };
+const INITIAL: StreamState = {
+  phase: "idle",
+  meta: null,
+  text: "",
+  done: null,
+  error: null,
+  loadingModel: null,
+};
+
+/**
+ * Status line for a stream that hasn't produced text yet (S10 E7/E8), or null to use the screen's
+ * own wording.
+ */
+export function waitingMessage(s: StreamState): string | null {
+  if (s.phase === "queued") return "Waiting for the model (another AI task is running)…";
+  if (s.loadingModel)
+    return `Loading ${s.loadingModel} into memory… this can take up to 30 s the first time.`;
+  return null;
+}
 
 /**
  * Runs one streamed generation (INTERACTION_SPECIFICATION §8.1): POST with SSE, `queue` → `meta` →
@@ -167,6 +187,8 @@ export function reduce(s: StreamState, event: string, data: unknown): StreamStat
   switch (event) {
     case "queue":
       return { ...s, phase: "queued" };
+    case "loading":
+      return { ...s, loadingModel: (data as { model?: string }).model ?? null };
     case "meta":
       return {
         ...s,
@@ -174,16 +196,26 @@ export function reduce(s: StreamState, event: string, data: unknown): StreamStat
         phase: s.phase === "streaming" ? s.phase : "thinking",
       };
     case "thinking":
-      return s.text ? s : { ...s, phase: "thinking" };
+      return s.text ? s : { ...s, phase: "thinking", loadingModel: null };
     case "delta":
-      return { ...s, phase: "streaming", text: s.text + ((data as { text?: string }).text ?? "") };
+      return {
+        ...s,
+        phase: "streaming",
+        loadingModel: null,
+        text: s.text + ((data as { text?: string }).text ?? ""),
+      };
     case "done": {
       const done = data as StreamDone;
-      return { ...s, phase: "done", done, text: done.markdown };
+      return { ...s, phase: "done", done, text: done.markdown, loadingModel: null };
     }
     case "error": {
       const p = data as Record<string, unknown>;
-      return { ...s, phase: "error", error: new ApiError(Number(p.status ?? 500), p as never) };
+      return {
+        ...s,
+        phase: "error",
+        loadingModel: null,
+        error: new ApiError(Number(p.status ?? 500), p as never),
+      };
     }
     default:
       return s;

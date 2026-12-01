@@ -130,7 +130,7 @@ class ExplanationIT extends AbstractFixtureIT {
     assertThat(events.getLast().name()).isEqualTo("done");
     assertThat(events)
         .extracting(Event::name)
-        .isSubsetOf("meta", "delta", "done", "thinking", "queue");
+        .isSubsetOf("meta", "delta", "done", "thinking", "queue", "loading");
     JsonNode meta = events.getFirst().data();
     assertThat(meta.path("cached").asBoolean()).isFalse();
     assertThat(meta.path("generationId").asString()).isNotBlank();
@@ -306,6 +306,25 @@ class ExplanationIT extends AbstractFixtureIT {
     assertThat(OLLAMA.requests("/api/embed").toString())
         .doesNotContain("AKIAIOSFODNN7EXAMPLE")
         .doesNotContain("not-a-real-secret-0042");
+  }
+
+  @Test
+  void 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_E7() throws Exception {
+    UUID addPet = symbol("PetService#addPet(");
+    String target = "{\"type\":\"SYMBOL\",\"symbolId\":\"" + addPet + "\"}";
+    OLLAMA.unloadAll();
+    OLLAMA.enqueueChat(ChatScript.ok(null, SECTIONS.formatted(UUID.randomUUID())));
+    List<Event> cold = stream(body(target, "ADVANCED", true));
+    Event loading = cold.stream().filter(e -> e.name().equals("loading")).findFirst().orElseThrow();
+    assertThat(loading.data().path("model").asString())
+        .isEqualTo(cold.getFirst().data().path("model").asString());
+    assertThat(cold.stream().map(Event::name).toList().indexOf("loading"))
+        .isEqualTo(1); // right after meta
+    // Now the model is in memory: no loading notice.
+    OLLAMA.enqueueChat(ChatScript.ok(null, SECTIONS.formatted(UUID.randomUUID())));
+    assertThat(stream(body(target, "ADVANCED", true)))
+        .extracting(Event::name)
+        .doesNotContain("loading");
   }
 
   @Test

@@ -428,6 +428,7 @@ Pre-stream errors (normal HTTP + Problem Details): 404, 409 `FILE_SENSITIVE`, 40
 |---|---|
 | `meta` | `{ generationId, model, fallbackUsed, taskType, evidence: EvidenceRef[], relatedCode: Relation[], limitedEvidence, cached }` |
 | `queue` | `{ position, reason: "WAITING_FOR_MODEL" \| "LOADING_MODEL" }` |
+| `loading` | `{ model }`. Sent right after `meta` when the model isn't in Ollama's memory yet, so the first token waits for a cold load (S10 E7, implemented in P10-06). Not sent when Ollama's process list can't be read |
 | `thinking` | `{ text }` (only if `showThinking` is enabled) or `{ active: true }` (progress signal) |
 | `delta` | `{ text }`. Citations already canonical (`{{cite:fileId:start-end}}`) |
 | `done` | `{ id, markdown, citations: Citation[], stats: { inputTokens, outputTokens, thinkingTokens, totalMs }, outcome: "OK" \| "STOPPED" \| "INCOMPLETE" }` |

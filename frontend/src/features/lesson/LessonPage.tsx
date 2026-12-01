@@ -24,7 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useAiAvailability } from "@/features/ai/useAiAvailability";
 import { codeHref } from "@/features/code/target";
-import { isActive, useGenerationStream } from "@/features/code/useGenerationStream";
+import { isActive, useGenerationStream, waitingMessage } from "@/features/code/useGenerationStream";
 import {
   useActivePath,
   useSetTopicStatus,
@@ -276,9 +276,7 @@ export function LessonPage({ projectId, topicId }: { projectId: string; topicId:
           {showStream && !state.text ? (
             <div role="status" className="flex flex-col gap-3">
               <p className="text-sm text-foreground-secondary">
-                {state.phase === "queued"
-                  ? "Waiting for the model (another AI task is running)…"
-                  : "Generating your lesson from your project's code…"}
+                {waitingMessage(state) ?? "Generating your lesson from your project's code…"}
               </p>
               <Skeleton className="h-5 w-1/3" />
               <Skeleton className="h-20" />

@@ -298,6 +298,8 @@ class DefaultAiGateway implements AiGateway {
       running.put(generationId, token);
       warnings.addAll(loadPolicy.prepare(s.model(), s.numCtx(), false));
       listener.onStart(generationId, s.model(), s.fallbackUsed());
+      if (listener != StreamListener.NONE && !loadPolicy.isLoaded(s.model()))
+        listener.onLoading(s.model());
       ChatCall call =
           new ChatCall(
               s.model(),

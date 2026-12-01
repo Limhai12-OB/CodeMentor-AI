@@ -24,6 +24,7 @@ import {
   useGenerationStream,
   type EvidenceRef,
   type RelatedCode,
+  waitingMessage,
 } from "./useGenerationStream";
 
 export type Depth = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
@@ -177,13 +178,13 @@ export function ExplainTab({
       <div className="min-h-0 flex-1 overflow-y-auto p-3" aria-live="polite" aria-busy={active}>
         {state.phase === "connecting" || state.phase === "queued" ? (
           <p className="text-sm text-foreground-secondary">
-            {state.phase === "queued"
-              ? "Waiting for model (another AI task is running)…"
-              : "Starting…"}
+            {waitingMessage(state) ?? "Starting…"}
           </p>
         ) : null}
         {state.phase === "thinking" && !state.text ? (
-          <p className="text-sm text-foreground-secondary">Thinking…</p>
+          <p className="text-sm text-foreground-secondary">
+            {waitingMessage(state) ?? "Thinking…"}
+          </p>
         ) : null}
         {state.phase === "error" && state.error ? (
           <ErrorState

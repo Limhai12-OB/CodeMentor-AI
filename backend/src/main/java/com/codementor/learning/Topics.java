@@ -70,6 +70,15 @@ public interface Topics {
 
   Optional<ActivePath> activePath(UUID projectId, UUID userId);
 
+  /** Display labels of concept keys (catalogue and foundational concepts). */
+  java.util.Map<String, String> conceptLabels();
+
+  /** Titles of topics by id, including topics of archived paths; unknown ids are left out. */
+  java.util.Map<UUID, String> titles(java.util.Collection<UUID> topicIds);
+
+  /** Deletes the learner's topic statuses in every path of the project (FR-118 reset). */
+  void resetProgress(UUID projectId, UUID userId);
+
   Optional<TopicContext> context(UUID topicId, UUID userId);
 
   /**

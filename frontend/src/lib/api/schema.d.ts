@@ -1089,6 +1089,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Topic progress, quizzes taken and study time */
+        get: operations["getProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/progress/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Learning history, newest first */
+        get: operations["getHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/progress/mastery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Knowledge estimates per concept, as bands with their evidence */
+        get: operations["getMastery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/progress/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset the learner's progress in a project (typed confirmation) */
+        post: operations["resetProgress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/progress/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Study sessions, newest first */
+        get: operations["getSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Up to 3 deterministic recommendations with reasons */
+        get: operations["getRecommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/routes": {
         parameters: {
             query?: never;
@@ -1614,6 +1716,26 @@ export interface components {
         ConceptExplainRequest: {
             concept: string;
         };
+        ConceptMastery: {
+            /** Format: int32 */
+            aiEvaluatedCount: number;
+            /** @enum {string} */
+            band: "NOT_ENOUGH_DATA" | "NEEDS_REVIEW" | "DEVELOPING" | "STRONG";
+            /** Format: int32 */
+            disputedExcluded: number;
+            /**
+             * Format: double
+             * @description Approximate; shown only in details, labelled "estimate"
+             */
+            estimate: number | null;
+            /** Format: int32 */
+            evidenceCount: number;
+            key: string;
+            label: string;
+            /** Format: date-time */
+            lastEvidenceAt: string | null;
+            topicIds: string[];
+        };
         ConnectionInput: {
             baseUrl: string;
             confirmNonLoopback?: boolean;
@@ -1652,8 +1774,16 @@ export interface components {
             items: components["schemas"]["ChatMessage"][];
             nextCursor: string | null;
         };
+        CursorPageHistoryEntry: {
+            items: components["schemas"]["HistoryEntry"][];
+            nextCursor: string | null;
+        };
         CursorPageJobLogEntry: {
             items: components["schemas"]["JobLogEntry"][];
+            nextCursor: string | null;
+        };
+        CursorPageSessionView: {
+            items: components["schemas"]["SessionView"][];
             nextCursor: string | null;
         };
         DiagnosticCodeCount: {
@@ -1885,6 +2015,23 @@ export interface components {
         };
         HintView: {
             hint: string;
+        };
+        HistoryEntry: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            payload: {
+                [key: string]: unknown;
+            };
+            ref: components["schemas"]["Ref"];
+            /** Format: uuid */
+            sessionId: string | null;
+            title: string;
+            /** Format: uuid */
+            topicId: string | null;
+            /** @enum {string} */
+            type: "LESSON_OPENED" | "LESSON_COMPLETED" | "EXPLANATION_REQUESTED" | "QUIZ_ATTEMPTED" | "TOPIC_STATUS_CHANGED" | "PATH_GENERATED" | "HINT_USED" | "ANSWER_DISPUTED";
         };
         ImportStarted: {
             job: components["schemas"]["JobRef"];
@@ -2129,6 +2276,11 @@ export interface components {
             /** Format: int32 */
             startCol: number;
         };
+        MasteryView: {
+            concepts: components["schemas"]["ConceptMastery"][];
+            disclaimer: string;
+            thresholds: components["schemas"]["Thresholds"];
+        };
         MissingModel: {
             fallbackAvailable: boolean;
             fallbackModel: string | null;
@@ -2231,6 +2383,9 @@ export interface components {
         ModuleProgress: {
             /** Format: int32 */
             completed: number;
+            /** Format: uuid */
+            moduleId: string;
+            title: string;
             /** Format: int32 */
             total: number;
         };
@@ -2258,6 +2413,14 @@ export interface components {
         ObjectiveScore: {
             /** Format: int32 */
             correct: number;
+            /** Format: int32 */
+            total: number;
+        };
+        Overall: {
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            percent: number;
             /** Format: int32 */
             total: number;
         };
@@ -2336,6 +2499,21 @@ export interface components {
             path: string | null;
             severity: string;
             stage: string;
+        };
+        ProgressSummary: {
+            /** Format: date-time */
+            lastActivityAt: string | null;
+            modules: components["schemas"]["ModuleProgress"][];
+            overall: components["schemas"]["Overall"];
+            /** Format: uuid */
+            pathId: string | null;
+            /** Format: int32 */
+            quizzesTaken: number;
+            /**
+             * Format: int64
+             * @description Active study time over the last 7 days (informational)
+             */
+            timeThisWeekSeconds: number;
         };
         ProjectCounts: {
             /** Format: int32 */
@@ -2514,6 +2692,28 @@ export interface components {
             types: string[];
             verifierModel: string | null;
         };
+        Reason: {
+            /** @enum {string} */
+            code: "NEXT_IN_PATH" | "PREREQS_DONE" | "WEAK_CONCEPT" | "STALE";
+            facts: {
+                [key: string]: unknown;
+            };
+        };
+        Recommendation: {
+            coachNote: string | null;
+            /** @enum {string} */
+            kind: "NEXT_TOPIC" | "REVIEW_WEAK_CONCEPT" | "REVISIT_STALE_TOPIC";
+            reasonText: string;
+            reasons: components["schemas"]["Reason"][];
+            title: string;
+            /** Format: uuid */
+            topicId: string;
+        };
+        Ref: {
+            /** Format: uuid */
+            id: string;
+            type: string;
+        };
         /** @description Deterministic relation from the analysis (never generated). */
         RelatedCode: {
             /** @enum {string} */
@@ -2560,7 +2760,7 @@ export interface components {
             unresolved: string | null;
         };
         ResetInput: {
-            confirm: boolean;
+            confirmName: string;
         };
         ResultRef: {
             /** Format: uuid */
@@ -2679,6 +2879,18 @@ export interface components {
             id: string;
             kind: string;
             name: string;
+        };
+        SessionView: {
+            /** Format: int32 */
+            activeSeconds: number;
+            /** Format: date-time */
+            endedAt: string | null;
+            /** Format: int32 */
+            eventCount: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startedAt: string;
         };
         SettingsWarning: {
             /** @enum {string} */
@@ -2817,6 +3029,14 @@ export interface components {
             evidence: components["schemas"]["TechnologyEvidence"][];
             name: string;
             version: string | null;
+        };
+        Thresholds: {
+            /** Format: int32 */
+            minEvidence: number;
+            /** Format: double */
+            needsReview: number;
+            /** Format: double */
+            strong: number;
         };
         TopicAnchorView: {
             /** Format: int32 */
@@ -4704,6 +4924,147 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
+    getProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProgressSummary"];
+                };
+            };
+        };
+    };
+    getHistory: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+                type?: string | null;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CursorPageHistoryEntry"];
+                };
+            };
+        };
+    };
+    getMastery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MasteryView"];
+                };
+            };
+        };
+    };
+    resetProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getSessions: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CursorPageSessionView"];
+                };
+            };
+        };
+    };
+    getRecommendations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Recommendation"][];
                 };
             };
         };

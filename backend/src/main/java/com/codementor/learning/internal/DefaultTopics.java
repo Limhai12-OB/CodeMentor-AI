@@ -62,6 +62,24 @@ class DefaultTopics implements Topics {
   }
 
   @Override
+  public Map<String, String> conceptLabels() {
+    Map<String, String> labels = new LinkedHashMap<>();
+    catalogue.concepts().forEach(c -> labels.put(c.key(), c.label()));
+    catalogue.foundational().forEach(c -> labels.put(c.key(), c.label()));
+    return labels;
+  }
+
+  @Override
+  public Map<UUID, String> titles(java.util.Collection<UUID> topicIds) {
+    return repository.topicTitles(topicIds);
+  }
+
+  @Override
+  public void resetProgress(UUID projectId, UUID userId) {
+    repository.deleteProgress(projectId, userId);
+  }
+
+  @Override
   public Optional<TopicContext> context(UUID topicId, UUID userId) {
     Optional<UUID> pathId = repository.pathOfTopic(topicId);
     if (pathId.isEmpty()) return Optional.empty();

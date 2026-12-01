@@ -396,6 +396,27 @@ class LearningRepository {
         .list();
   }
 
+  Map<UUID, String> topicTitles(java.util.Collection<UUID> ids) {
+    Map<UUID, String> out = new HashMap<>();
+    if (ids.isEmpty()) return out;
+    jdbc.sql("SELECT id, title FROM topic WHERE id = ANY(:ids)")
+        .param("ids", ids.toArray(new UUID[0]))
+        .query((rs, n) -> out.put(rs.getObject("id", UUID.class), rs.getString("title")))
+        .list();
+    return out;
+  }
+
+  int deleteProgress(UUID projectId, UUID userId) {
+    return jdbc.sql(
+            """
+            DELETE FROM topic_progress tp USING topic t, learning_path lp
+            WHERE tp.topic_id = t.id AND t.path_id = lp.id AND lp.project_id = :p AND tp.user_id = :u
+            """)
+        .param("p", projectId)
+        .param("u", userId)
+        .update();
+  }
+
   Optional<UUID> activePathId(UUID projectId, UUID userId) {
     return jdbc.sql(
             "SELECT id FROM learning_path WHERE project_id = :p AND user_id = :u AND status = 'ACTIVE'")

@@ -579,6 +579,12 @@ interface AttemptResult extends AttemptView { score: number | null; objective: {
 | `POST /projects/{id}/progress/reset` `{ confirmName }` | 204 · 409 `CONFIRMATION_REQUIRED` |
 | `GET /dashboard` | `DashboardView` |
 
+**Implemented in P9-05 (2026-12-01):**
+- **`ProgressSummary`:** counts non-optional topics of the active path. `timeThisWeekSeconds` is the active time of sessions with activity in the last 7 days (a rolling week).
+- **`MasteryView`:** recomputed from the graded answers on every read, so recency decay is current. It lists the active path's concepts in path order, then any other concept with evidence. `estimate` is rounded to one decimal.
+- **History `type`:** must be one of the `HistoryEntry` types (`400 VALIDATION_FAILED` otherwise). Titles are rendered from the event metadata.
+- **Reset:** a confirmation name other than the project name returns `409 CONFIRMATION_REQUIRED` with `details.expectedName`.
+
 ```ts
 interface ProgressSummary { pathId: string | null;
   overall: { completed: number; total: number; percent: number };   // countable topics only (UX §6)

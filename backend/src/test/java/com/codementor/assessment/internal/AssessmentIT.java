@@ -450,4 +450,142 @@ class AssessmentIT extends AbstractFixtureIT {
                 .statusCode())
         .isEqualTo(400);
   }
+
+  // ------------------------------------------------------------------ progress (P9-05)
+
+  @Test
+  @Order(6)
+  void progressSummaryMasteryHistorySessionsAndRecommendations_P9_05() throws Exception {
+    // Expected counts come from the active path (it also holds foundational topics).
+    List<String> statuses = new java.util.ArrayList<>();
+    String firstOpen = null;
+    for (JsonNode m :
+        getJson("/api/v1/projects/" + project + "/learning-paths/active").path("modules"))
+      for (JsonNode t : m.path("topics"))
+        if (!t.path("optional").asBoolean()) {
+          statuses.add(t.path("status").asString());
+          if (firstOpen == null && t.path("status").asString().equals("NOT_STARTED"))
+            firstOpen = t.path("title").asString();
+        }
+    int completed = (int) statuses.stream().filter("COMPLETED"::equals).count();
+    JsonNode summary = getJson("/api/v1/projects/" + project + "/progress");
+    assertThat(summary.path("overall").path("total").asInt()).isEqualTo(statuses.size());
+    assertThat(summary.path("overall").path("completed").asInt()).isEqualTo(completed);
+    assertThat(completed).isPositive(); // the passed quiz completed its topic
+    assertThat(summary.path("overall").path("percent").asInt())
+        .isEqualTo(Math.round(100f * completed / statuses.size()));
+    int moduleTotal = 0;
+    for (JsonNode m : summary.path("modules")) moduleTotal += m.path("total").asInt();
+    assertThat(moduleTotal).isEqualTo(statuses.size());
+    assertThat(summary.path("quizzesTaken").asInt()).isGreaterThanOrEqualTo(2);
+    assertThat(summary.path("lastActivityAt").isNull()).isFalse();
+
+    // Bands with their evidence; the estimate is rounded to one decimal (UX §6).
+    JsonNode mastery = getJson("/api/v1/projects/" + project + "/progress/mastery");
+    JsonNode tx = null;
+    for (JsonNode c : mastery.path("concepts"))
+      if (c.path("key").asString().equals("spring.tx")) tx = c;
+    assertThat(tx).isNotNull();
+    assertThat(tx.path("label").asString()).isNotBlank();
+    assertThat(tx.path("band").asString())
+        .isIn("NOT_ENOUGH_DATA", "NEEDS_REVIEW", "DEVELOPING", "STRONG");
+    assertThat(tx.path("evidenceCount").asInt()).isPositive();
+    assertThat(tx.path("aiEvaluatedCount").asInt()).isPositive();
+    assertThat(tx.path("topicIds").toString()).contains(topic.toString());
+    double estimate = tx.path("estimate").asDouble();
+    assertThat(Math.round(estimate * 10) / 10.0).isEqualTo(estimate);
+    assertThat(mastery.path("thresholds").path("strong").asDouble()).isEqualTo(0.8);
+    assertThat(mastery.path("disclaimer").asString()).contains("AI-evaluated answers can be wrong");
+
+    // History: readable titles, newest first, cursor pagination and a type filter.
+    JsonNode first = getJson("/api/v1/projects/" + project + "/progress/history?limit=2");
+    assertThat(first.path("items")).hasSize(2);
+    String cursor = first.path("nextCursor").asString();
+    assertThat(cursor).isNotBlank();
+    JsonNode second =
+        getJson("/api/v1/projects/" + project + "/progress/history?limit=2&cursor=" + cursor);
+    assertThat(second.path("items").get(0).path("createdAt").asString())
+        .isLessThanOrEqualTo(first.path("items").get(1).path("createdAt").asString());
+    assertThat(second.path("items").get(0).path("id").asString())
+        .isNotEqualTo(first.path("items").get(1).path("id").asString());
+    JsonNode hints = getJson("/api/v1/projects/" + project + "/progress/history?type=HINT_USED");
+    assertThat(hints.path("items")).hasSize(1);
+    assertThat(hints.path("items").get(0).path("title").asString())
+        .isEqualTo("Used a hint in a quiz on “Transactions in PetService”");
+    JsonNode paths =
+        getJson("/api/v1/projects/" + project + "/progress/history?type=PATH_GENERATED");
+    assertThat(paths.path("items").get(0).path("title").asString())
+        .startsWith("Generated a learning path");
+    assertThat(
+            send("GET", "/api/v1/projects/" + project + "/progress/history?type=NOPE", "", Map.of())
+                .statusCode())
+        .isEqualTo(400);
+
+    JsonNode sessions = getJson("/api/v1/projects/" + project + "/progress/sessions");
+    assertThat(sessions.path("items")).isNotEmpty();
+    assertThat(sessions.path("items").get(0).path("eventCount").asInt()).isPositive();
+
+    // The completed topic isn't stale yet; the first open topic is next in the path.
+    JsonNode recs = getJson("/api/v1/projects/" + project + "/recommendations");
+    assertThat(recs.size()).isBetween(1, 3);
+    JsonNode next = null;
+    for (JsonNode r : recs) if (r.path("kind").asString().equals("NEXT_TOPIC")) next = r;
+    assertThat(next).as(recs.toString()).isNotNull();
+    assertThat(next.path("title").asString()).isEqualTo(firstOpen);
+    assertThat(next.path("reasons").toString()).contains("NEXT_IN_PATH");
+    assertThat(next.path("reasonText").asString())
+        .isEqualTo("Continue with “" + firstOpen + "”: it's next in your path.");
+    assertThat(next.path("coachNote").isNull()).isTrue();
+  }
+
+  @Test
+  @Order(99)
+  void resetClearsProgressButKeepsThePathAndProject_AC_PR_04() throws Exception {
+    String name = getJson("/api/v1/projects/" + project).path("name").asString();
+    HttpResponse<String> wrong =
+        send(
+            "POST",
+            "/api/v1/projects/" + project + "/progress/reset",
+            "{\"confirmName\": \"not the name\"}",
+            Map.of());
+    assertThat(wrong.statusCode()).isEqualTo(409);
+    assertThat(json.readTree(wrong.body()).path("code").asString())
+        .isEqualTo("CONFIRMATION_REQUIRED");
+    assertThat(getJson("/api/v1/projects/" + project + "/progress").path("quizzesTaken").asInt())
+        .isPositive(); // nothing was deleted
+
+    HttpResponse<String> ok =
+        send(
+            "POST",
+            "/api/v1/projects/" + project + "/progress/reset",
+            "{\"confirmName\": " + jsonString(name) + "}",
+            Map.of());
+    assertThat(ok.statusCode()).as(ok.body()).isEqualTo(204);
+
+    JsonNode summary = getJson("/api/v1/projects/" + project + "/progress");
+    assertThat(summary.path("overall").path("completed").asInt()).isZero();
+    assertThat(summary.path("overall").path("total").asInt()).isPositive(); // path remains
+    assertThat(summary.path("quizzesTaken").asInt()).isZero();
+    assertThat(summary.path("lastActivityAt").isNull()).isTrue();
+    assertThat(getJson("/api/v1/topics/" + topic).path("status").asString())
+        .isEqualTo("NOT_STARTED");
+    for (JsonNode c : getJson("/api/v1/projects/" + project + "/progress/mastery").path("concepts"))
+      assertThat(c.path("evidenceCount").asInt()).isZero();
+    assertThat(getJson("/api/v1/projects/" + project + "/progress/history").path("items"))
+        .isEmpty();
+    assertThat(getJson("/api/v1/projects/" + project + "/attempts").path("totalItems").asInt())
+        .isZero();
+    for (String table : List.of("concept_mastery", "learning_session"))
+      assertThat(
+              jdbc.sql("SELECT count(*) FROM " + table + " WHERE project_id = :p")
+                  .param("p", project)
+                  .query(Long.class)
+                  .single())
+          .as(table)
+          .isZero();
+    // Quizzes and the project stay.
+    assertThat(getJson("/api/v1/quizzes/" + quiz).path("status").asString()).isEqualTo("READY");
+    assertThat(getJson("/api/v1/projects/" + project).path("id").asString())
+        .isEqualTo(project.toString());
+  }
 }

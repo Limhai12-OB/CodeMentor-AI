@@ -164,6 +164,14 @@ export const handlers = [
       disclaimer: "Estimated from your quiz answers. AI-evaluated answers can be wrong.",
     }),
   ),
+  http.get(apiUrl("/api/v1/system/caches"), () =>
+    HttpResponse.json({
+      embeddingEntries: 0,
+      embeddingBytes: 0,
+      analysisEntries: 0,
+      analysisBytes: 0,
+    }),
+  ),
   http.get(apiUrl("/api/v1/dashboard"), () =>
     HttpResponse.json({
       continueLearning: null,

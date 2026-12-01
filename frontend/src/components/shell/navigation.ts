@@ -31,6 +31,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/settings/ai": "AI & models",
   "/settings/privacy": "Privacy & data",
   "/settings/appearance": "Appearance",
+  "/settings/about": "About",
   "/dev/gallery": "Component gallery",
 };
 

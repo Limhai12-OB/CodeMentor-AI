@@ -26,3 +26,36 @@ Measured results against PRD §8 (NFR-001…004, NFR-070…073). Each run record
 - The generated files are small and uniform: 25–45 lines and a few methods each. Real projects have larger files, deeper nesting and more imports, so parse and resolution time per file will be higher. The margin to the targets is very large (more than 40× for NFR-001), but a run on a large real repository is still needed (M5, together with the embedding throughput run).
 - Heap is measured inside the test JVM, which also runs the test client. It is a rough indicator, not the NFR-070 resident-memory measurement (that comes in P10-02).
 - Latencies are measured from the same machine over loopback, after 5 warm-up requests, using 40 samples per endpoint.
+
+## Run #2 · 2026-12-01 · Release check (P10-02) · Apple M4 (10 cores) · 16 GB · macOS · Java 21.0.13 · Ollama 0.40.11
+
+**Commands:**
+- `./mvnw verify -Pperf -Dit.test=ImportPerformanceIT` (generated projects, no AI; report `target/perf/import.md`);
+- `./mvnw verify -Plive-ai -Dit.test=LatencyLiveAiIT` (real Ollama; report `target/perf/latency.md`);
+- memory: the real stack (backend via `spring-boot:run`, `next start` production build, PostgreSQL container), driven through 11 pages plus 5 searches with a headless browser, then RSS from `ps` and `docker stats`.
+
+| Requirement | Target | Run #2 | vs Run #1 | Status |
+|---|---|---|---|---|
+| NFR-001 import + analysis, 1 000 files | ≤ 2 min | **2.6 s** | 2.8 s | Met |
+| NFR-001 analysis stage, 2 000 files | ≤ 60 s | **2.0 s** (import 3.7 s) | 2.2 s | Met |
+| NFR-002 tree / content p95 | ≤ 300 ms | 3–5 ms / 2 ms | ≤ 8 ms | Met |
+| NFR-002 keyword search p95 | ≤ 500 ms | 19–35 ms | 16–34 ms | Met |
+| NFR-003 first token, warm (median of 5, gemma3:4b) | ≤ 5 s | explanation **1.0 s**, tutor **1.2 s** | — | Met [Measured] |
+| NFR-003 first token, cold (models unloaded first) | ≤ 30 s | explanation **10.6 s**, tutor **9.0 s**; the "Loading … into memory" notice appeared both times | — | Met [Measured] |
+| NFR-070 app memory, normal use (excl. Ollama) | ≤ 2.5 GB | **≈ 0.52 GB**: backend JVM 317 MB RSS, Next.js 126 MB, PostgreSQL 79 MB | — | Met [Measured] |
+| NFR-071 one generation at a time, models unloaded after idle | default 1 / 5 min | `maxConcurrentGenerations = 1`, `keep_alive = 5m` (BALANCED); unload policy tested in AiIT | — | Met |
+| NFR-072 bounded pools | ≤ half the cores | analysers: cores / 2 (5 here); pipeline jobs: 1; generation jobs: 1 | — | Met |
+| NFR-073 disk usage shown per project | shown | My Projects and Settings → Privacy (per project) | — | Met |
+| NFR-073 index storage | ≤ 3× source | **9.7×** on spring-petshop (source 15 KB: chunk rows 43 KB, vectors 105 KB) | — | **Not met** |
+
+**Findings:**
+- **NFR-073 can't be met with 1024-dimension float vectors.**
+  - Each chunk carries a 4 KB vector (bge-m3, 1024 × float32) and a copy of its text with a full-text index. On this small project the chunk rows alone are 2.8× the source, and the vectors add another 6.9×.
+  - Larger files make fewer, fuller chunks, so the ratio drops on real projects but stays well above 3×.
+  - **Options for the owner:**
+    - (a) restate the target as an absolute budget (for example "index ≤ 12× source, shown per project");
+    - (b) store vectors as half precision (pgvector `halfvec`), which halves the vector part, needs a migration and a re-index, and costs a small retrieval-quality check;
+    - (c) both.
+  - Decision at gate G10.
+- **An import can wait behind a running embedding job.** In a combined run, the 2 000-file import took 94.7 s because it queued behind a real embedding job (one pipeline job at a time, BACKEND_ARCHITECTURE §6.1). Alone it took 3.7 s. This is the known limitation; a separate embedding executor stays a post-MVP option.
+- **The JVM has no explicit heap cap.** By default it may grow to a quarter of RAM under heavy imports. To be settled in P10-03.

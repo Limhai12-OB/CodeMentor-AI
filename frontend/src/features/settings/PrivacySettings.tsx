@@ -1,14 +1,20 @@
 "use client";
 
-import { FolderLock, Globe, HardDrive, KeyRound, ShieldCheck } from "lucide-react";
-import type { ReactNode } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Database, FolderLock, Globe, HardDrive, KeyRound, ShieldCheck } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { CopyCommand } from "@/components/common/CopyCommand";
 import { PageHeader } from "@/components/common/PageHeader";
 import { QueryState } from "@/components/common/QueryState";
 import { StatusBadge } from "@/components/common/StatusBadge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useProjects } from "@/features/projects/api";
 import { useSystemInfo, type SystemInfo } from "@/features/system/useSystemInfo";
+import { api, unwrap } from "@/lib/api/client";
+import { formatBytes } from "@/lib/format";
 
 /**
  * Settings › Privacy & data (SCREEN_SPECIFICATION.md S9a, FR-140). Every statement comes from the
@@ -26,7 +32,97 @@ export function PrivacySettings() {
       >
         {(data) => <PrivacyFacts info={data} />}
       </QueryState>
+      <Card>
+        <CardContent className="divide-y divide-border">
+          <ProjectSizes />
+          <Caches />
+        </CardContent>
+      </Card>
     </div>
+  );
+}
+
+/** S9a › per-project data size (files, analysis, index and learning data on disk). */
+function ProjectSizes() {
+  const projects = useProjects("name,asc", 100);
+  return (
+    <Statement icon={HardDrive} title="Data per project">
+      <QueryState
+        query={projects}
+        loading={<Skeleton className="h-5 w-48" />}
+        errorTitle="Couldn't load projects"
+      >
+        {(page) =>
+          page.items.length === 0 ? (
+            <p>No projects yet.</p>
+          ) : (
+            <ul className="space-y-1">
+              {page.items.map((p) => (
+                <li key={p.id} className="flex justify-between gap-3">
+                  <span className="truncate text-foreground">{p.name}</span>
+                  <span>{formatBytes(p.diskUsageBytes)}</span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </QueryState>
+      <p className="mt-2">Delete a project in My Projects to remove all of its data.</p>
+    </Statement>
+  );
+}
+
+/** S9a › reuse caches with a confirmed clear (FR-140). */
+function Caches() {
+  const client = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const usage = useQuery({
+    queryKey: ["system", "caches"],
+    queryFn: ({ signal }) => unwrap(api.GET("/api/v1/system/caches", { signal })),
+  });
+  const clear = useMutation({
+    mutationFn: () => unwrap(api.POST("/api/v1/system/caches/clear", { body: { confirm: true } })),
+    onSuccess: (data) => client.setQueryData(["system", "caches"], data),
+  });
+  return (
+    <Statement icon={Database} title="Caches">
+      <QueryState
+        query={usage}
+        loading={<Skeleton className="h-5 w-48" />}
+        errorTitle="Couldn't load cache sizes"
+      >
+        {(u) => (
+          <p>
+            Embeddings: {u.embeddingEntries} ({formatBytes(u.embeddingBytes)}) · Analysis results:{" "}
+            {u.analysisEntries} ({formatBytes(u.analysisBytes)}). They let re-imports and
+            re-indexing skip work already done.
+          </p>
+        )}
+      </QueryState>
+      <div className="mt-2 flex items-center gap-3">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setOpen(true)}
+          disabled={clear.isPending}
+        >
+          Clear caches…
+        </Button>
+        {clear.isSuccess ? <span role="status">Caches cleared.</span> : null}
+        {clear.isError ? <span role="alert">Couldn&apos;t clear the caches.</span> : null}
+      </div>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Clear caches?"
+        description="Your projects and their search indexes stay. The next import or re-index recomputes what it needs, so it may take longer."
+        confirmLabel="Clear caches"
+        onConfirm={() => {
+          setOpen(false);
+          clear.mutate();
+        }}
+      />
+    </Statement>
   );
 }
 

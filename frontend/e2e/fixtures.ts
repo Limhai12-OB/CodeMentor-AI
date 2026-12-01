@@ -101,6 +101,16 @@ export async function mockBackendUp(page: Page, status: Partial<typeof aiStatus>
       },
     }),
   );
+  await page.route("**/api/v1/system/caches", (r) =>
+    r.fulfill({
+      json: {
+        embeddingEntries: 12,
+        embeddingBytes: 49_152,
+        analysisEntries: 4,
+        analysisBytes: 8_192,
+      },
+    }),
+  );
   await page.route("**/api/v1/dashboard", (r) =>
     r.fulfill({
       json: { continueLearning: null, recommendations: [], progress: [], recentActivity: [] },

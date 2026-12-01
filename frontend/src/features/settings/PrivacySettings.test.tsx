@@ -1,4 +1,5 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { apiUrl, server, systemInfoFixture } from "@/test/msw";
@@ -51,5 +52,50 @@ describe("PrivacySettings", () => {
     );
     renderWithProviders(<PrivacySettings />);
     expect(await screen.findByText("another computer")).toBeInTheDocument();
+  });
+});
+
+describe("Privacy › data per project and caches (P10-14)", () => {
+  it("lists each project's size and clears the caches only after confirming", async () => {
+    let cleared: unknown = null;
+    server.use(
+      http.get(apiUrl("/api/v1/projects"), () =>
+        HttpResponse.json({
+          items: [{ id: "p1", name: "spring-petshop", diskUsageBytes: 3_145_728 }],
+          page: 0,
+          size: 100,
+          totalItems: 1,
+          totalPages: 1,
+        }),
+      ),
+      http.get(apiUrl("/api/v1/system/caches"), () =>
+        HttpResponse.json({
+          embeddingEntries: 120,
+          embeddingBytes: 524_288,
+          analysisEntries: 40,
+          analysisBytes: 65_536,
+        }),
+      ),
+      http.post(apiUrl("/api/v1/system/caches/clear"), async ({ request }) => {
+        cleared = await request.json();
+        return HttpResponse.json({
+          embeddingEntries: 0,
+          embeddingBytes: 0,
+          analysisEntries: 0,
+          analysisBytes: 0,
+        });
+      }),
+    );
+    renderWithProviders(<PrivacySettings />);
+    expect(await screen.findByText("spring-petshop")).toBeInTheDocument();
+    expect(screen.getByText("3 MB")).toBeInTheDocument();
+    expect(await screen.findByText(/Embeddings: 120/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Clear caches…" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(cleared).toBeNull();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Clear caches" }));
+    expect(await screen.findByText("Caches cleared.")).toBeInTheDocument();
+    expect(cleared).toEqual({ confirm: true });
+    expect(screen.getByText(/Embeddings: 0/)).toBeInTheDocument();
   });
 });

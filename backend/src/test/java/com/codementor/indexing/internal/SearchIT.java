@@ -436,6 +436,31 @@ class SearchIT extends AbstractFixtureIT {
 
   @Test
   @Order(12)
+  void cachesCanBeClearedWithConfirmationAndSearchKeepsWorking_P10_14() throws Exception {
+    // A known entry, so the test doesn't depend on what earlier tests left in the cache.
+    jdbc.sql(
+            "INSERT INTO embedding_cache (content_sha256, model, dim, embedding) VALUES (repeat('d', 64), 'p10-14', 3, '[1,2,3]') ON CONFLICT DO NOTHING")
+        .update();
+    JsonNode before = getJson("/api/v1/system/caches");
+    assertThat(before.path("embeddingEntries").asLong()).isPositive();
+    assertThat(before.path("analysisEntries").asLong()).isPositive();
+    HttpResponse<String> unconfirmed = send("POST", "/api/v1/system/caches/clear", "{}", Map.of());
+    assertThat(unconfirmed.statusCode()).isEqualTo(409);
+    assertThat(getJson("/api/v1/system/caches").path("embeddingEntries").asLong())
+        .isEqualTo(before.path("embeddingEntries").asLong());
+    HttpResponse<String> cleared =
+        send("POST", "/api/v1/system/caches/clear", "{\"confirm\":true}", Map.of());
+    assertThat(cleared.statusCode()).as(cleared.body()).isEqualTo(200);
+    JsonNode after = json.readTree(cleared.body());
+    assertThat(after.path("embeddingEntries").asLong()).isZero();
+    assertThat(after.path("analysisEntries").asLong()).isZero();
+    // Indexes keep their own vectors: semantic and keyword search still answer.
+    assertThat(paths(search("{\"query\":\"PetService addPet\"}"))).isNotEmpty();
+    assertThat(paths(search("{\"query\":\"pets of\",\"mode\":\"KEYWORD\"}"))).isNotEmpty();
+  }
+
+  @Test
+  @Order(13)
   void deletingTheProjectPurgesItsCachedEmbeddings() throws Exception {
     assertThat(delete(project).statusCode()).isEqualTo(204);
     long chunks =

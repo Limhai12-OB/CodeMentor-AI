@@ -1396,6 +1396,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/system/caches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Size of the embedding and analysis caches */
+        get: operations["getCaches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/caches/clear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clear the embedding and analysis caches (409 CONFIRMATION_REQUIRED without confirm) */
+        post: operations["clearCaches"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/system/errors": {
         parameters: {
             query?: never;
@@ -1702,6 +1736,16 @@ export interface components {
             /** Format: date-time */
             submittedAt: string | null;
         };
+        CacheUsage: {
+            /** Format: int64 */
+            analysisBytes: number;
+            /** Format: int64 */
+            analysisEntries: number;
+            /** Format: int64 */
+            embeddingBytes: number;
+            /** Format: int64 */
+            embeddingEntries: number;
+        };
         /** @description Code the learner is looking at: a file, a range of it, or a symbol. */
         ChatContext: {
             /** Format: int32 */
@@ -1740,6 +1784,9 @@ export interface components {
             path: string;
             /** Format: int32 */
             startLine: number;
+        };
+        ClearCachesInput: {
+            confirm?: boolean;
         };
         ComplexityView: {
             highestFanIn: components["schemas"]["SymbolMetric"][];
@@ -5454,6 +5501,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AttemptView"];
+                };
+            };
+        };
+    };
+    getCaches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CacheUsage"];
+                };
+            };
+        };
+    };
+    clearCaches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ClearCachesInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CacheUsage"];
                 };
             };
         };

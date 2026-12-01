@@ -461,6 +461,28 @@
         "required" : [ "answers", "id", "quizId", "startedAt", "status", "submittedAt" ],
         "type" : "object"
       },
+      "CacheUsage" : {
+        "properties" : {
+          "analysisBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "analysisEntries" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "embeddingBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "embeddingEntries" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "analysisBytes", "analysisEntries", "embeddingBytes", "embeddingEntries" ],
+        "type" : "object"
+      },
       "ChatContext" : {
         "description" : "Code the learner is looking at: a file, a range of it, or a symbol.",
         "properties" : {
@@ -571,6 +593,14 @@
           }
         },
         "required" : [ "endLine", "fileId", "marker", "path", "startLine" ],
+        "type" : "object"
+      },
+      "ClearCachesInput" : {
+        "properties" : {
+          "confirm" : {
+            "type" : "boolean"
+          }
+        },
         "type" : "object"
       },
       "ComplexityView" : {
@@ -8052,6 +8082,53 @@
         },
         "summary" : "Start an attempt (201), or resume the one in progress (200)",
         "tags" : [ "Practice" ]
+      }
+    },
+    "/api/v1/system/caches" : {
+      "get" : {
+        "operationId" : "getCaches",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CacheUsage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Size of the embedding and analysis caches",
+        "tags" : [ "System" ]
+      }
+    },
+    "/api/v1/system/caches/clear" : {
+      "post" : {
+        "operationId" : "clearCaches",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClearCachesInput"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CacheUsage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Clear the embedding and analysis caches (409 CONFIRMATION_REQUIRED without confirm)",
+        "tags" : [ "System" ]
       }
     },
     "/api/v1/system/errors" : {

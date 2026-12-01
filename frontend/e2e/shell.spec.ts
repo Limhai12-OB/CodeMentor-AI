@@ -82,6 +82,16 @@ test.describe("app shell", () => {
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Settings");
   });
 
+  test("Settings › About explains what analysis can and can't detect (P10-14)", async ({
+    page,
+  }) => {
+    await page.goto("/settings/about");
+    await expect(page.getByRole("heading", { name: "About", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "About analysis" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("About");
+    await expectAccessible(page);
+  });
+
   test("unknown routes show a helpful not-found page", async ({ page }) => {
     await page.goto("/does-not-exist");
     await expect(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible();

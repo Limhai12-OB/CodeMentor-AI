@@ -614,6 +614,8 @@ interface DashboardView { continueLearning: LessonListItem | null; recommendatio
 
 ---
 
+**Caches (P10-14):** `GET /system/caches` → `CacheUsage { embeddingEntries, embeddingBytes, analysisEntries, analysisBytes }` · `POST /system/caches/clear { confirm: true }` → `CacheUsage` (409 `CONFIRMATION_REQUIRED` without `confirm`). Clearing only removes reuse caches; project indexes keep their vectors.
+
 ## 10. AI settings
 
 ```ts

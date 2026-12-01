@@ -9,6 +9,7 @@ const SECTIONS = [
   { href: "/settings/ai", label: "AI & models" },
   { href: "/settings/privacy", label: "Privacy & data" },
   { href: "/settings/appearance", label: "Appearance" },
+  { href: "/settings/about", label: "About" },
 ];
 
 export function SettingsNav() {

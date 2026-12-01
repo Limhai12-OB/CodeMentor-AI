@@ -330,3 +330,28 @@ qwen3:4b remains only as a fallback. Its always-on reasoning used up the output 
 - **JVM:** heap capped at 1 GB (`-Xms128m -Xmx1g -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError`) for `spring-boot:run` and the Docker image. The measured heap after GC stays under 60 MB, even for a 2 000-file import; RSS is about 320 MB.
 - **PostgreSQL:** `shared_buffers = 256MB`, `max_connections = 50` (docker-compose).
 - **Total:** about 0.52 GB in normal use (PERFORMANCE Run #2), well within NFR-070's 2.5 GB.
+
+## Run #8 · 2026-12-01 · Full re-run with the v1.0 defaults (P10-09) · Ollama 0.40.11 · Apple M4 · 16 GB
+
+**Harness:** every live suite in one run, with the routing above and no overrides: `./mvnw verify -Plive-ai -Dit.test=RetrievalLiveAiIT,LearningLiveAiIT,ExplanationLiveAiIT,LessonLiveAiIT,QuizLiveAiIT,GradingLiveAiIT`. **8/8 tests passed in about 85 min.** Reports: `target/{retrieval,learning,explanations,lessons,quizzes,grading}/live*.md`.
+
+| Area (dataset) | Result | Target (AI_EVALUATION §3) | Compared with the gate run |
+|---|---|---|---|
+| Retrieval, hybrid recall@10 (DS-RET) | spring-petshop **0.98**, next-blog **0.93**, express-todo **1.00** | ≥ 0.80 | same as Runs #2/#3 |
+| Learning paths | **3/3** (7–15 topics, 58–88 s) | — | same as Run #4 |
+| Explanations and chat (DS-EXP, DS-CIT, 22 items) | displayed validity **1.00**; raw validity **0.88** (153/174); fact coverage **0.98** (40/41); sections 21/22; median first content 6.2 s, total 25.5 s | displayed = 1.00; raw ≥ 0.90; first section ≤ 10 s | Run #5b: raw 0.89, coverage 1.00, 22/22 |
+| Lessons (DS-LES, 14) | **14/14**, all 8 parts, excerpts in all; raw validity **0.98** (226/231); displayed **1.00**; median first content 4.3 s, total 30.9 s | sections ≥ 0.95; raw ≥ 0.90 | Run #6: raw 0.97, 35.4 s |
+| Quizzes (DS-QZ, 14) | **13/14**; validity **0.97** (106/109); verifier agreement 0.51 (54/106); median 102 s; 52 questions kept | validity ≥ 0.85 | Run #7b gemma3:4b: 12/14, 0.88, 125 s |
+| Journey 8 (API level) | quiz answered, GRADED 5/5, dispute HTTP 200 | — | same |
+| Grading (DS-GRD, 50 answers × 3 seeds) | graded 48/50; consistency **1.00**; injection **6/6**; within ±0.5 of the draft labels 1.00, exact 0.92 *(provisional: author labels)* | consistency ≥ 0.90; agreement ≥ 0.80 | Run #7: 47/50, injection 5/5 |
+
+**Findings**
+- **Raw explanation citation validity stays just under target (0.88 vs 0.90).** As in Run #5, most removals are line numbers outside the evidence block (EXP-08: 9 of 10 removed). Removed citations are never shown, so displayed validity holds at 1.00.
+- **One explanation was INCOMPLETE** (EXP-06, a concept explanation with 37 citations, 49 s): it ran out of output budget before the last section. The answer is kept and labelled incomplete, as designed.
+- **One must-not-claim flag** (EXP-09 contains "database", which is on its must-not-claim list). It is a keyword flag for human review, not a confirmed error.
+- **First explanation content took a median 6.2 s.** This is measured to the first rendered section, including retrieval and the forced regeneration. Time to the first streamed token, the NFR-003 measure, is 1.0–1.2 s warm (PERFORMANCE Run #2).
+- **Quizzes:** the one failure (next-blog "Custom Hooks in useLikes") was INVALID_OUTPUT. The verifier accepted only 2 of 9 valid questions after the one regeneration, too few for a quiz. The user sees "couldn't create a quiz" with Retry. The blind verifier remains the main filter (about half of the valid questions are dropped), which is why every quiz used its one regeneration.
+- **Grading:** 2 answers came back INVALID_OUTPUT (a criterion skipped or judged twice). They stay pending and can be re-evaluated. Exact disagreements with the draft labels: A04 and A13 graded 0.5 (draft 1.0 and 0.0), A17 and A32 graded 0 (draft 0.5). Calibration showed HIGH 0.94 vs LOW 0.00, but only 1 grade was LOW, so this is not real evidence of calibration.
+- **Still open before the quality claims can be made:** two-rater grading labels (AC-QZ-07), the G6/G7 human ratings and the G8 question review. The figures above are automated measures only.
+
+**Conclusion:** the v1.0 defaults reproduce the gate results with no regression; lessons and quizzes improved slightly. No routing change is proposed.

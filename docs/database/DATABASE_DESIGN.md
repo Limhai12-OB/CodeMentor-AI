@@ -584,6 +584,15 @@ Metadata only (SYSTEM_ARCHITECTURE §7.3): `id`, `created_at`, `project_id FK (S
 | AI config | App-inserted defaults on first start | Settings UI | Never (reset re-applies defaults) |
 | Logs (jobs, generation log, errors) | Runtime | — | Retention jobs |
 
+**Implemented retention (P10-11):** scheduled every 6 h (`codementor.maintenance.interval`, first run after 10 min).
+- **Jobs:** finished jobs older than 30 days are deleted, keeping each project's latest 10.
+- **Generation log:** 90 days.
+- **Explanations:** removed when not served for 90 days.
+- **Learning paths:** failed or abandoned (generating, no live job) paths are removed after 24 h.
+- **Errors:** the latest 500 are kept.
+- **Caches:** embedding and analysis caches are purged when unreferenced; a separate size cap isn't needed for the MVP.
+- **Statistics:** PostgreSQL autovacuum keeps them up to date.
+
 **Reset progress (FR-118):** deletes `topic_progress`, `concept_mastery`, `quiz_attempt` (cascade answers/evaluations), `learning_event`, `learning_session` for `(project_id, user_id)` in one transaction. Paths, lessons, and quizzes remain.
 
 ## 11. Migration plan (Flyway)

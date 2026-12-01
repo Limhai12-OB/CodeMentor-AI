@@ -20,9 +20,9 @@ Last updated: 2026-12-01 (Phase 10 in progress) · Source of task definitions: [
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
 | P8 | Practice Lab | 17 | 16 | ✅ Done (P8-16 rater labels deferred to before v1.0) | G8 (v0.2.0-beta) | ✅ 2026-12-01 (quiz generation → gemma3:4b, verifier qwen2.5:7b; reviews and rater labels before v1.0; beta tagged) |
 | P9 | Learning analytics | 11 | 10 | ✅ Done (P9-10 skipped: FR-157 declined) | G9 (v0.3.0-rc) | ✅ 2026-12-01 (FR-157 declined; partial ACs and human ratings before v1.0; rc tagged) |
-| P10 | Hardening & release | 16 | 3 | 🔵 In progress | G10 (v1.0.0) | — |
+| P10 | Hardening & release | 16 | 4 | 🔵 In progress | G10 (v1.0.0) | — |
 
-**Overall:** 167 / 183 tasks done (P4-33 dropped as not needed; P5-10 and P9-10 skipped, FR-157 declined).
+**Overall:** 168 / 183 tasks done (P4-33 dropped as not needed; P5-10 and P9-10 skipped, FR-157 declined).
 
 ## 2. Pending owner decisions
 
@@ -271,7 +271,7 @@ Last updated: 2026-12-01 (Phase 10 in progress) · Source of task definitions: [
 | P10-08 | Live smoke checklist with real Ollama (journeys 1, 4, 7, 8) | S | ⬜ | | | |
 | P10-09 | Full AI evaluation re-run + README summary | M | ⬜ | | | |
 | P10-10 | Full-stack Docker profile (app images, standalone Next, host.docker.internal) | M | ⬜ | | | |
-| P10-11 | Retention & maintenance jobs verified (pruning, LRU caches, ANALYZE) | S | ⬜ | | | |
+| P10-11 | Retention & maintenance jobs verified (pruning, LRU caches, ANALYZE) | S | ✅ | 2026-12-01 | p10 commit 5 | Added scheduled retention (every 6 h, first after 10 min), each in its own module: JobRetention (finished > 30 days, keep latest 10 per project), GenerationLogRetention (90 days), ExplanationRetention (not served for 90 days), PathRetention (FAILED / abandoned GENERATING after 24 h). Already present and verified: error-event cap (500), superseded index versions, unreferenced embedding and analysis caches, lessons keep 3 superseded. RetentionIT. Not done: an embedding-cache size cap (the unreferenced purge already bounds it to live chunks) and explicit ANALYZE (autovacuum) |
 | P10-12 | Migration upgrade test from `v0.3.0-rc` schema with seed data | S | ✅ | 2026-12-01 | p10 commit 4 | `MigrationUpgradeIT`: a separate database migrated to the v0.1.0-alpha schema (V064), seeded (project, active path, topic, completed progress, the old quiz route and a user-chosen route), then upgraded to the latest. Data intact, V067 converts only the untouched default, new tables empty, nothing pending, rerun is a no-op. No migrations after V080 yet, so the v0.3.0-rc → current step is empty |
 | P10-13 | User guide (`docs/USER_GUIDE.md`) + README final (setup, models, limitations) | M | ⬜ | | | |
 | P10-14 | "About analysis" limitations page + Privacy page final review | S | ⬜ | | | |

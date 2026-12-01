@@ -295,6 +295,7 @@ Known defects and follow-ups discovered during implementation (severity: high / 
 | 8 | 2026-11-29 | QA | low | QA-004: Tomcat-level 400s are HTML, not Problem Details | Accepted (P10-01): early rejection is safer; no information leak |
 | 9 | 2026-11-29 | QA | low | QA-005: Ollama response sizes not bounded | Fixed 2026-12-01 (P10-01): 32 MB JSON, 1 MB lines, 8 M chars of answer |
 | 10 | 2026-12-01 | CI | high | GitHub Actions red since 2026-11-30 (last green 0583d77): critical `cross-spawn` audit (fixed in P10-01), an intermittent e2e focus test at 1024 px, intermittent backend verify failures on the runner only | Open (needs CI logs) |
+| 11 | 2026-12-01 | Post-v1.0 UI | medium | Long pages scrolled the whole document (sidebar and top bar scrolled away): absolutely positioned `sr-only` text in the Learning Map had no positioned ancestor and stretched the document. Existed since P5 | Fixed 2026-12-01: shell and `<main>` are positioned; `expectAccessible` asserts the document never scrolls vertically (10 e2e fail without the fix) |
 | 4 | 2026-11-29 | P2-16 | low | Privacy page items "clear caches" and "per-project data size" need projects/caches (P3/P4); not shown as placeholders | Deferred to P3/P4 |
 
 ## 5. Gate log

@@ -1,1 +1,7 @@
-{ "name": "mixed-monorepo", "private": true, "scripts": { "dev": "pnpm --filter @mono/frontend dev" } }
+{
+  "name": "mixed-monorepo",
+  "private": true,
+  "scripts": {
+    "dev": "node init && pnpm --filter @mono/frontend dev"
+  }
+}

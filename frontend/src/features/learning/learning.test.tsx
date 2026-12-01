@@ -325,8 +325,8 @@ describe("Learn page", () => {
     await userEvent.click(screen.getByRole("button", { name: "Map" }));
     const transactions = screen.getByRole("button", { name: /Transactions/ });
     fireEvent.mouseEnter(transactions);
-    expect(screen.getByRole("button", { name: /^Entities/ })).toHaveClass("opacity-50");
-    expect(screen.getByRole("button", { name: /^Repositories/ })).not.toHaveClass("opacity-50");
+    expect(screen.getByRole("button", { name: /^Entities/ })).toHaveClass("opacity-60");
+    expect(screen.getByRole("button", { name: /^Repositories/ })).not.toHaveClass("opacity-60");
     fireEvent.mouseLeave(transactions);
 
     await userEvent.click(within(details).getByRole("button", { name: "Mark complete" }));

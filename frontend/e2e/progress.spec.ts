@@ -89,7 +89,9 @@ test("progress shows bands with evidence, recommendations and history, and reset
   });
 
   await page.goto(`/projects/${ID}/progress`);
-  await expect(page.getByRole("heading", { name: "Progress · spring-petshop" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "spring-petshop, Progress" }),
+  ).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "3 of 8 topics completed" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Developing" })).toContainText("Transactions");
   await expect(page.getByText("Continue with “Queries”: it's next in your path.")).toBeVisible();

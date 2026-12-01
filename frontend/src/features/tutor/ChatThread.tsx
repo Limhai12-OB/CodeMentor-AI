@@ -25,6 +25,14 @@ const messagesKey = (projectId: string) => ["projects", projectId, "chat"] as co
  * first), streaming answers with citations, limited-evidence banners, an optional removable context
  * chip, Stop, and Clear conversation (confirmed).
  */
+/** Starting points for an empty conversation. They work for any project: the tutor answers from its code. */
+const EXAMPLE_QUESTIONS = [
+  "What does this project do?",
+  "Where does a request enter the application?",
+  "How is data saved?",
+  "Where are inputs validated?",
+];
+
 export function ChatThread({
   projectId,
   contextChip,
@@ -78,8 +86,8 @@ export function ChatThread({
     bottom.current?.scrollIntoView?.({ block: "end" });
   }, [history.length, state.text, pending]);
 
-  const send = () => {
-    const content = draft.trim();
+  const send = (text: string = draft) => {
+    const content = text.trim();
     if (!content || active) return;
     setPending(content);
     setDraft("");
@@ -121,10 +129,34 @@ export function ChatThread({
           </Button>
         ) : null}
         {!messages.isPending && history.length === 0 && !pending ? (
-          <p className="text-sm text-foreground-secondary">
-            Ask anything about this project, for example “Where are requests validated?” Answers
-            cite the code they rely on.
-          </p>
+          <div className="flex flex-col items-center gap-4 px-2 py-8 text-center">
+            <span className="grid size-10 place-items-center rounded-full bg-ai-subtle text-ai">
+              <Sparkles className="size-5" aria-hidden="true" />
+            </span>
+            <div className="space-y-1">
+              <p className="font-medium text-foreground">Ask anything about this project</p>
+              <p className="max-w-md text-sm text-foreground-secondary">
+                Answers cite the code they rely on, so you can open every source.
+              </p>
+            </div>
+            <ul
+              aria-label="Example questions"
+              className="flex max-w-xl flex-wrap justify-center gap-2"
+            >
+              {EXAMPLE_QUESTIONS.map((q) => (
+                <li key={q}>
+                  <button
+                    type="button"
+                    disabled={active}
+                    onClick={() => send(q)}
+                    className="rounded-full border border-border bg-surface-2 px-3 py-1.5 text-sm text-foreground-secondary transition-colors hover:border-border-strong hover:text-foreground disabled:opacity-50"
+                  >
+                    {q}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : null}
         <ol className="flex flex-col gap-3">
           {history.map((m) => (
@@ -203,7 +235,7 @@ export function ChatThread({
             ) : null}
           </span>
         ) : null}
-        <div className="flex items-end gap-2">
+        <div className="flex items-center gap-2">
           <label htmlFor={`chat-input-${projectId}`} className="sr-only">
             Ask the tutor
           </label>
@@ -221,14 +253,19 @@ export function ChatThread({
               }
             }}
             placeholder="Ask about this project…"
-            className="min-h-10 flex-1 resize-none rounded-md border border-border bg-surface-1 px-2 py-1.5 text-sm"
+            className="min-h-11 flex-1 resize-none rounded-lg border border-input-border bg-surface-1 px-3 py-2 text-sm placeholder:text-foreground-muted"
           />
           {active ? (
-            <Button type="button" size="sm" variant="secondary" onClick={() => void stop()}>
+            <Button
+              type="button"
+              variant="secondary"
+              className="h-11 px-4"
+              onClick={() => void stop()}
+            >
               <Square aria-hidden="true" /> Stop
             </Button>
           ) : (
-            <Button type="submit" size="sm" disabled={!draft.trim()}>
+            <Button type="submit" className="h-11 px-4" disabled={!draft.trim()}>
               <Send aria-hidden="true" /> Send
             </Button>
           )}

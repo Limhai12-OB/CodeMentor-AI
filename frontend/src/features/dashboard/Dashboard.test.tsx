@@ -94,7 +94,7 @@ describe("Dashboard", () => {
     expect(
       screen.getByText("Review “Transactions”: your last 3 answers on it were mostly incorrect."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Transactions" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^Transactions \(spring-petshop\)/ })).toHaveAttribute(
       "href",
       `/projects/${P}/learn/topics/t2`,
     );

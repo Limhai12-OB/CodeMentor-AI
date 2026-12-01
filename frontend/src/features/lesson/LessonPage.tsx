@@ -191,7 +191,7 @@ export function LessonPage({ projectId, topicId }: { projectId: string; topicId:
         <article aria-label="Lesson" className="flex min-w-0 flex-col gap-4">
           <section
             aria-labelledby="objectives"
-            className="rounded-lg border border-border bg-surface-1 p-4"
+            className="rounded-xl border border-border bg-surface-1 p-4 shadow-card"
           >
             <h2
               id="objectives"
@@ -508,7 +508,7 @@ function Checks({ checks }: { checks: { question: string; answer: string }[] }) 
   return (
     <section
       aria-labelledby="lesson-check-yourself"
-      className="rounded-lg border border-border bg-surface-1 p-4"
+      className="rounded-xl border border-border bg-surface-1 p-4 shadow-card"
     >
       <h2 id="lesson-check-yourself" className="text-lg font-semibold">
         Check yourself

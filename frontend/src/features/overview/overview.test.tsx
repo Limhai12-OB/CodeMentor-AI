@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { apiUrl, server } from "@/test/msw";
 import { expectNoA11yViolations, renderWithProviders } from "@/test/render";
 import type { ModuleGraphView, ModuleNodeView } from "./api";
-import { layerColumns, layout, strokeWidth } from "./layout";
+import { columnHeaders, edgeSides, layerColumns, layout, strokeWidth } from "./layout";
 import { OverviewPage } from "./OverviewPage";
 
 /** S3 Overview (FR-040…FR-047, AC-OV-01/02; states E2, E3, E16, E26) and the graph layout. */
@@ -265,18 +265,34 @@ function handlers(o: object = overview(), p: object = project()) {
 }
 
 describe("graph layout", () => {
-  it("orders layers left to right and centres shorter columns", () => {
+  it("orders layers left to right, tops every column and gives modules one width", () => {
     const placed = layout(graph);
     const x = (label: string) => placed.find((p) => p.node.label === label)!.x;
-    expect([x("web"), x("service"), x("repository"), x("model")]).toEqual([0, 240, 480, 720]);
-    expect(placed.every((p) => p.y === 0)).toBe(true); // one node per column: all centred on row 0
-    expect(placed.find((p) => p.node.label === "model")!.width).toBe(140);
+    expect([x("web"), x("service"), x("repository"), x("model")]).toEqual([0, 280, 560, 840]);
+    expect(placed.every((p) => p.y === 0)).toBe(true); // one node per column: all on the top row
+    expect(new Set(placed.map((p) => p.width))).toEqual(new Set([184])); // one width: no wrapping
+    expect(columnHeaders(graph).map((h) => [h.layer, h.x, h.count])).toEqual([
+      ["CONTROLLER", 0, 1],
+      ["SERVICE", 280, 1],
+      ["REPOSITORY", 560, 1],
+      ["ENTITY", 840, 1],
+    ]);
     expect(
       layerColumns([...graph.nodes, node("m-cfg", "config", "CONFIG", 1, 0.5)]).map((c) => c.layer),
     ).toEqual(["CONTROLLER", "SERVICE", "REPOSITORY", "ENTITY", "CONFIG"]);
     expect(strokeWidth(1, 13)).toBe(1);
     expect(strokeWidth(13, 13)).toBe(5);
     expect(strokeWidth(3, 1)).toBe(1.5);
+  });
+
+  it("attaches edges on the sides that face each other, so lines don't loop around", () => {
+    const at = (x: number, y: number) => ({ node: graph.nodes[0], x, y, width: 184 });
+    expect(edgeSides(at(0, 0), at(280, 76))).toEqual({ source: "right", target: "left" });
+    expect(edgeSides(at(280, 0), at(0, 0))).toEqual({ source: "left", target: "right" });
+    expect(edgeSides(at(0, 0), at(0, 76))).toEqual({ source: "bottom", target: "top" });
+    expect(edgeSides(at(0, 76), at(0, 0))).toEqual({ source: "top", target: "bottom" });
+    // Not neighbours: bow out to the right instead of crossing the modules in between.
+    expect(edgeSides(at(0, 0), at(0, 228))).toEqual({ source: "right", target: "right" });
   });
 });
 

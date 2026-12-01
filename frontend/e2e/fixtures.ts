@@ -147,8 +147,18 @@ export async function expectAccessible(page: Page) {
   // UX_SPECIFICATION §8 (P10-05): no horizontal page scrolling at 768 px and wider.
   const overflow = await page.evaluate(() => {
     const doc = document.documentElement;
-    return { scroll: doc.scrollWidth, client: doc.clientWidth };
+    return {
+      scroll: doc.scrollWidth,
+      client: doc.clientWidth,
+      scrollHeight: doc.scrollHeight,
+      clientHeight: doc.clientHeight,
+    };
   });
   if ((page.viewportSize()?.width ?? 0) >= 768)
     expect(overflow.scroll, "page scrolls horizontally").toBeLessThanOrEqual(overflow.client);
+  // Only <main> scrolls; the document itself never does, or the sidebar and top bar scroll away
+  // (e.g. absolutely positioned sr-only text escaping the scroll area).
+  expect(overflow.scrollHeight, "the document scrolls vertically").toBeLessThanOrEqual(
+    overflow.clientHeight,
+  );
 }

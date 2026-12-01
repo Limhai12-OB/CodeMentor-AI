@@ -301,7 +301,7 @@ test("the Practice home with topic quizzes, weak areas and attempts is accessibl
     }),
   );
   await page.goto(`/projects/${ID}/practice`);
-  await expect(page.getByRole("heading", { name: "Practice Lab", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Practice$/, level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "Practice weak areas (1 concept)" })).toBeVisible();
   await expect(page.getByText(/4 of 5 correct/)).toBeVisible();
   await expectAccessible(page);

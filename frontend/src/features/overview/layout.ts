@@ -38,8 +38,10 @@ export interface PlacedNode {
   width: number;
 }
 
-export const COLUMN_GAP = 240;
-export const ROW_GAP = 90;
+export const NODE_WIDTH = 184;
+export const NODE_HEIGHT = 52;
+export const COLUMN_GAP = 280;
+export const ROW_GAP = 76;
 
 /** Modules grouped by layer, in layer order, each column sorted by centrality then name. */
 export function layerColumns(
@@ -60,20 +62,45 @@ export function layerColumns(
 }
 
 /**
- * Deterministic layered layout: one column per non-empty layer, nodes stacked and vertically
- * centred; node width grows with file count so bigger modules stand out.
+ * Deterministic layered layout: one column per non-empty layer, nodes stacked from the top so
+ * every column starts under its header. All nodes share one width so labels stay on one line.
  */
 export function layout(graph: ModuleGraphView): PlacedNode[] {
-  const columns = layerColumns(graph.nodes);
-  const tallest = Math.max(1, ...columns.map((c) => c.nodes.length));
-  return columns.flatMap((column, ci) =>
+  return layerColumns(graph.nodes).flatMap((column, ci) =>
     column.nodes.map((node, ri) => ({
       node,
       x: ci * COLUMN_GAP,
-      y: (ri + (tallest - column.nodes.length) / 2) * ROW_GAP,
-      width: Math.min(200, 120 + node.fileCount * 4),
+      y: ri * ROW_GAP,
+      width: NODE_WIDTH,
     })),
   );
+}
+
+/** Column headers: the layer's name and module count, placed above each column. */
+export function columnHeaders(
+  graph: ModuleGraphView,
+): { layer: string; x: number; count: number }[] {
+  return layerColumns(graph.nodes).map((c, ci) => ({
+    layer: c.layer,
+    x: ci * COLUMN_GAP,
+    count: c.nodes.length,
+  }));
+}
+
+export type Side = "left" | "right" | "top" | "bottom";
+
+/**
+ * Which sides an edge leaves and enters, so lines take the short way instead of looping around:
+ * left-to-right between columns, right-to-left when pointing back; within a column, top/bottom for
+ * neighbours and out to the right for modules farther apart.
+ */
+export function edgeSides(from: PlacedNode, to: PlacedNode): { source: Side; target: Side } {
+  if (to.x > from.x) return { source: "right", target: "left" };
+  if (to.x < from.x) return { source: "left", target: "right" };
+  // Same column: neighbours connect directly; farther ones bow out to the right so the line
+  // doesn't run through the modules in between.
+  if (Math.abs(to.y - from.y) > ROW_GAP) return { source: "right", target: "right" };
+  return to.y > from.y ? { source: "bottom", target: "top" } : { source: "top", target: "bottom" };
 }
 
 /** Edge stroke width from weight (1–5 px, log-scaled to the heaviest edge). */

@@ -1,6 +1,15 @@
 "use client";
 
-import { Copy, FileQuestion, FileX, MessageSquare, ShieldAlert, Sparkles, X } from "lucide-react";
+import {
+  Copy,
+  FileCode2,
+  FileQuestion,
+  FileX,
+  MessageSquare,
+  ShieldAlert,
+  Sparkles,
+  X,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -16,8 +25,9 @@ import { useMediaQuery } from "@/components/shell/useMediaQuery";
 import { useAiAvailability } from "@/features/ai/useAiAvailability";
 import { useLearnerProfile } from "@/features/learning/api";
 import { FileTree } from "@/features/projects/FileTree";
-import { ProjectNav } from "@/features/projects/ProjectNav";
+import { ProjectHeader } from "@/features/projects/ProjectHeader";
 import { useFileContent, useMarkOpened, useProject } from "@/features/projects/api";
+import { useOverview } from "@/features/overview/api";
 import { ChatThread } from "@/features/tutor/ChatThread";
 import { enclosingPath, flatten, useOutline, type SymbolNode } from "./api";
 import { ExplainTab, type Depth } from "./ExplainTab";
@@ -323,7 +333,7 @@ export function CodeWorkspace({ projectId }: { projectId: string }) {
       ) : null}
       <div className="relative min-h-0 flex-1">
         {!path ? (
-          <p className="p-6 text-sm text-foreground-secondary">Select a file from the explorer.</p>
+          <CodeStart projectId={projectId} onOpen={(p) => openFile(p)} />
         ) : content.isPending ? (
           <Skeleton className="m-2 h-64" />
         ) : content.isError ? (
@@ -484,13 +494,8 @@ export function CodeWorkspace({ projectId }: { projectId: string }) {
   );
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] flex-col gap-2 px-2 pt-2 sm:px-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold">
-          {project.data ? `${project.data.name} · Code` : "Code"}
-        </h1>
-      </div>
-      <ProjectNav projectId={projectId} />
+    <div className="flex h-[calc(100dvh-3.5rem)] flex-col gap-3 px-2 pt-3 pb-2 sm:px-8 sm:pt-4">
+      <ProjectHeader projectId={projectId} section="Code" compact />
       {wide ? (
         <Group
           orientation="horizontal"
@@ -660,4 +665,51 @@ function kindIcon(kind: string): string {
     return "◆";
   if (["METHOD", "FUNCTION", "CONSTRUCTOR"].includes(kind)) return "ƒ";
   return "·";
+}
+
+/** What the empty editor shows: where to start reading, and how to ask about code. */
+function CodeStart({ projectId, onOpen }: { projectId: string; onOpen: (path: string) => void }) {
+  const overview = useOverview(projectId);
+  const starts = [...new Set((overview.data?.entryPoints ?? []).map((e) => e.path))].slice(0, 4);
+  return (
+    <div className="mx-auto flex max-w-lg flex-col gap-6 p-8">
+      <div className="space-y-1">
+        <p className="text-lg font-semibold text-foreground">Select a file from the explorer.</p>
+        <p className="text-sm text-foreground-secondary">
+          Everything here is read-only. Nothing in the project is ever run.
+        </p>
+      </div>
+      {starts.length > 0 ? (
+        <div className="space-y-2">
+          <p className="text-xs font-medium tracking-wide text-foreground-muted uppercase">
+            Good places to start
+          </p>
+          <ul className="flex flex-col gap-1">
+            {starts.map((p) => (
+              <li key={p}>
+                <button
+                  type="button"
+                  onClick={() => onOpen(p)}
+                  className="flex w-full items-center gap-2 rounded-md border border-border bg-surface-2 px-3 py-2 text-left font-mono text-sm text-foreground hover:border-border-strong"
+                >
+                  <FileCode2 className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span className="truncate">{p}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <ul className="space-y-2 text-sm text-foreground-secondary">
+        <li className="flex gap-2">
+          <Sparkles className="mt-0.5 size-4 shrink-0 text-ai" aria-hidden="true" />
+          Select lines, a symbol in the outline, or a whole file, then choose Explain.
+        </li>
+        <li className="flex gap-2">
+          <MessageSquare className="mt-0.5 size-4 shrink-0 text-ai" aria-hidden="true" />
+          Ask follow-up questions in the Chat tab; answers cite the code they rely on.
+        </li>
+      </ul>
+    </div>
+  );
 }

@@ -148,11 +148,11 @@ test("overview renders the module graph and opens a module's files", async ({ pa
   await page.goto(`/projects/${ID}`);
   await expect(page.getByRole("heading", { level: 1, name: "petshop" })).toBeVisible();
   const graph = page.getByTestId("module-graph");
-  await expect(graph.getByRole("button", { name: /^service Services · 4 files/ })).toBeVisible();
+  await expect(graph.getByRole("button", { name: /^service 4 files.*Services/ })).toBeVisible();
   await expect(graph.locator(".react-flow__edge")).toHaveCount(3);
   await expectAccessible(page);
 
-  await graph.getByRole("button", { name: /^service Services/ }).click();
+  await graph.getByRole("button", { name: /^service 4 files/ }).click();
   const drawer = page.getByRole("dialog");
   await expect(drawer.getByRole("link", { name: "PetService.java" })).toBeVisible();
   await page.keyboard.press("Escape");

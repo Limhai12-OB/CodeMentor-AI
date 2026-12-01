@@ -57,7 +57,10 @@ export function JobProgress({
   return (
     <section
       aria-label={title}
-      className={cn("space-y-3 rounded-lg border border-border bg-surface-1 p-4", className)}
+      className={cn(
+        "space-y-3 rounded-xl border border-border bg-surface-1 p-4 shadow-card",
+        className,
+      )}
     >
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-semibold text-foreground">{title}</h3>

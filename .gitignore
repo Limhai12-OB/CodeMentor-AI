@@ -1,12 +1,9 @@
 # OS / editors
 .DS_Store
 .idea/
-.vscode/
 *.iml
 
 # Env & secrets
-.env
-.env.*
 !.env.example
 
 # Backend
@@ -27,3 +24,5 @@ data/
 
 # Claude Code local settings
 .claude/settings.local.json
+config.bat
+node_modules

@@ -15,7 +15,10 @@ import { TopBar } from "./TopBar";
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-dvh overflow-hidden">
+    // `relative` on the shell and on <main>: absolutely positioned descendants (e.g. `sr-only` text)
+    // stay inside the scroll area instead of stretching the document, which would let the whole
+    // page, sidebar and top bar included, scroll away.
+    <div className="relative flex h-dvh overflow-hidden">
       <a
         href="#main-content"
         className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -30,7 +33,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <TopBar />
         <BackendUnreachableBanner />
         <NonLoopbackBanner />
-        <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto focus:outline-none">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="relative flex-1 overflow-y-auto focus:outline-none"
+        >
           {children}
         </main>
       </div>

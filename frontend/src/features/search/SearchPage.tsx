@@ -6,7 +6,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
-import { PageHeader } from "@/components/common/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 import { useProject } from "@/features/projects/api";
-import { ProjectNav } from "@/features/projects/ProjectNav";
+import { PROJECT_PAGE, ProjectHeader, SectionIntro } from "@/features/projects/ProjectHeader";
 import { CodePreview } from "./CodePreview";
 import { codeHref } from "./links";
 import {
@@ -173,12 +172,9 @@ export function SearchPage({ projectId }: { projectId: string }) {
 
   const hasFilters = Boolean(url.lang || url.path || url.role || url.kind);
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-6 sm:px-6">
-      <PageHeader
-        title={project.data ? `Search ${project.data.name}` : "Search"}
-        description="Find code by name or by describing what it does."
-      />
-      <ProjectNav projectId={projectId} />
+    <div className={PROJECT_PAGE}>
+      <ProjectHeader projectId={projectId} section="Search" />
+      <SectionIntro>Find code by name or by describing what it does.</SectionIntro>
 
       <form
         role="search"

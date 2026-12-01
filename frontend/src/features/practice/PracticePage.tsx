@@ -4,13 +4,12 @@ import { ClipboardCheck, Route } from "lucide-react";
 import Link from "next/link";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
-import { PageHeader } from "@/components/common/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useActivePath, type TopicSummary } from "@/features/learning/api";
 import { BAND_LABEL, useMastery } from "@/features/progress/api";
-import { ProjectNav } from "@/features/projects/ProjectNav";
+import { PROJECT_PAGE, ProjectHeader, SectionIntro } from "@/features/projects/ProjectHeader";
 import {
   objectiveLabel,
   percent,
@@ -37,12 +36,11 @@ export function PracticePage({ projectId }: { projectId: string }) {
     .find((t) => t.status !== "COMPLETED" && t.status !== "SKIPPED");
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Practice Lab"
-        description="Check your understanding with questions about this project's own code."
-      />
-      <ProjectNav projectId={projectId} />
+    <div className={PROJECT_PAGE}>
+      <ProjectHeader projectId={projectId} section="Practice" />
+      <SectionIntro>
+        Check your understanding with questions about this project&apos;s own code.
+      </SectionIntro>
       {path.isPending ? (
         <Skeleton className="h-64" />
       ) : path.isError ? (

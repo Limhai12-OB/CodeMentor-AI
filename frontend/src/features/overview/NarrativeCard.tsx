@@ -62,13 +62,10 @@ export function NarrativeCard({ projectId }: { projectId: string }) {
   return (
     <section
       aria-labelledby="panel-ai-summary"
-      className="flex flex-col gap-3 rounded-lg border border-border bg-surface-1 p-4"
+      className="flex flex-col gap-3 rounded-xl border border-ai/25 bg-surface-1 bg-linear-to-br from-ai-subtle to-transparent p-5 shadow-card"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2
-          id="panel-ai-summary"
-          className="text-xs font-semibold tracking-wide text-foreground-secondary uppercase"
-        >
+        <h2 id="panel-ai-summary" className="text-sm font-semibold text-foreground">
           AI summary
         </h2>
         {active ? (
@@ -123,7 +120,8 @@ export function NarrativeCard({ projectId }: { projectId: string }) {
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-foreground-secondary">
-              A short introduction to this project, written by the local model from the facts above.
+              A short introduction to this project, written by the local model from the facts on
+              this page.
             </p>
             <Button size="sm" onClick={() => generate(false)} disabled={!!reason}>
               <Sparkles aria-hidden="true" /> Generate summary

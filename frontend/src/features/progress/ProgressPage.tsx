@@ -13,7 +13,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { EmptyState } from "@/components/common/EmptyState";
-import { PageHeader } from "@/components/common/PageHeader";
 import { QueryState } from "@/components/common/QueryState";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,7 +26,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAttemptHistory } from "@/features/practice/api";
-import { ProjectNav } from "@/features/projects/ProjectNav";
+import { PROJECT_PAGE, ProjectHeader, SectionIntro } from "@/features/projects/ProjectHeader";
 import { useProject } from "@/features/projects/api";
 import {
   BAND_LABEL,
@@ -60,11 +59,10 @@ export function ProgressPage({ projectId }: { projectId: string }) {
   const name = project.data?.name ?? "";
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-6 sm:px-6">
-      <ProjectNav projectId={projectId} />
-      <PageHeader
-        title={name ? `Progress · ${name}` : "Progress"}
-        description="Where you stand in this project, and what to do next."
+    <div className={PROJECT_PAGE}>
+      <ProjectHeader
+        projectId={projectId}
+        section="Progress"
         actions={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -85,6 +83,7 @@ export function ProgressPage({ projectId }: { projectId: string }) {
           </DropdownMenu>
         }
       />
+      <SectionIntro>Where you stand in this project, and what to do next.</SectionIntro>
       {reset.isSuccess && (
         <p role="status" className="text-sm text-foreground-secondary">
           Progress was reset. Your learning path, lessons and quizzes are still here.
@@ -391,7 +390,7 @@ function AssessmentHistoryCard({ projectId }: { projectId: string }) {
                     {a.submittedAt && (
                       <time
                         dateTime={a.submittedAt}
-                        className="w-14 shrink-0 text-foreground-secondary"
+                        className="w-16 shrink-0 whitespace-nowrap text-foreground-secondary"
                       >
                         {formatWhen(a.submittedAt)}
                       </time>
@@ -484,7 +483,10 @@ function HistoryByDay({ projectId, entries }: { projectId: string; entries: Hist
           <ul className="mt-1 space-y-1">
             {items.map((e) => (
               <li key={e.id} className="flex gap-3">
-                <time dateTime={e.createdAt} className="w-12 shrink-0 text-foreground-secondary">
+                <time
+                  dateTime={e.createdAt}
+                  className="w-16 shrink-0 whitespace-nowrap text-foreground-secondary"
+                >
                   {new Date(e.createdAt).toLocaleTimeString(undefined, {
                     hour: "2-digit",
                     minute: "2-digit",

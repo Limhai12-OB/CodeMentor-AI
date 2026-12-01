@@ -2,6 +2,22 @@
 
 All notable changes to CodeMentor AI. Release notes with details: [`docs/releases/`](docs/releases/).
 
+## Unreleased
+
+UI refresh after v1.0.0, requested by the owner. No API or data changes.
+
+**Changed**
+- **One project header on every project tab:** name, status, source and size, with tabs that have icons and never move.
+- **Visual refresh:** deeper dark surfaces, softer card shadows, rounder corners, a top glow; empty states with a tinted icon.
+- **Learning Map topics are numbered cards** with full titles and difficulty, prerequisites and "Recommended" written out, instead of truncated chips with icon-only cues.
+- **Architecture graph:** layer column headers, one module width, lines attached on facing sides; hover or focus a module to trace what it uses and what uses it.
+- **Dropdowns** look the same on every OS and follow the theme; inputs and dropdowns share one height.
+- **Tutor** suggests example questions; the Code editor suggests entry points to start reading; the Dashboard is rebalanced with clickable recommendations.
+
+**Fixed**
+- **The whole page could scroll on long pages** (sidebar and top bar scrolled away): hidden screen-reader text escaped the scroll area. Every browser test now checks the page never scrolls.
+- Practice tab had no page margins; Learn showed its intro twice; history times wrapped; the AI summary said "facts above" for facts below.
+
 ## v1.0.0 — MVP (2026-12-01)
 
 Hardening and release (Phase 10). See [`docs/releases/v1.0.0.md`](docs/releases/v1.0.0.md).

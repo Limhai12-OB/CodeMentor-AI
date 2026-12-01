@@ -34,7 +34,6 @@ const STATUS_LABEL: Record<TopicStatus, string> = {
   COMPLETED: "Completed",
   SKIPPED: "Skipped",
 };
-const DIFFICULTY: Record<string, number> = { BEGINNER: 1, INTERMEDIATE: 2, ADVANCED: 3 };
 
 function StatusIcon({ status }: { status: TopicStatus }) {
   const cls = "size-4 shrink-0";
@@ -45,24 +44,6 @@ function StatusIcon({ status }: { status: TopicStatus }) {
   if (status === "SKIPPED")
     return <CircleSlash className={cn(cls, "text-foreground-muted")} aria-hidden="true" />;
   return <Circle className={cn(cls, "text-foreground-muted")} aria-hidden="true" />;
-}
-
-function DifficultyBars({ level }: { level: string }) {
-  const n = DIFFICULTY[level] ?? 1;
-  return (
-    <span
-      className="inline-flex gap-0.5"
-      aria-label={`Difficulty: ${level.toLowerCase()}`}
-      role="img"
-    >
-      {[1, 2, 3].map((i) => (
-        <span
-          key={i}
-          className={cn("h-2 w-1 rounded-sm", i <= n ? "bg-primary" : "bg-surface-2")}
-        />
-      ))}
-    </span>
-  );
 }
 
 /** List view by default below `lg` (S4); the map stays available. */
@@ -114,7 +95,9 @@ export function LearningMap({
   const related = useMemo(() => {
     if (!focus) return null;
     const t = byId.get(focus);
-    return new Set([focus, ...(t?.prerequisiteIds ?? [])]);
+    // Only worth highlighting when there is something to point at.
+    if (!t || t.prerequisiteIds.length === 0) return null;
+    return new Set([focus, ...t.prerequisiteIds]);
   }, [focus, byId]);
   const recommended = path.recommendedTopicId ? byId.get(path.recommendedTopicId) : undefined;
   const recommendedModule = recommended
@@ -211,14 +194,12 @@ export function LearningMap({
                     <p className="mt-1 text-xs text-foreground-secondary">{m.summary}</p>
                   ) : null}
                   {isCollapsed ? null : effective === "MAP" ? (
-                    <ol className="mt-3 flex flex-wrap items-center gap-2">
+                    <ol className="mt-3 grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
                       {m.topics.map((t, ti) => (
-                        <li key={t.id} className="flex items-center gap-2">
-                          {ti > 0 ? (
-                            <span aria-hidden="true" className="h-px w-3 bg-border-strong" />
-                          ) : null}
+                        <li key={t.id} className="min-w-0">
                           <TopicNode
                             topic={t}
+                            step={ti + 1}
                             selected={selected === t.id}
                             dimmed={related !== null && !related.has(t.id)}
                             highlighted={related !== null && related.has(t.id) && t.id !== focus}
@@ -262,7 +243,7 @@ export function LearningMap({
         </div>
         <aside
           aria-label="Topic details"
-          className="rounded-lg border border-border bg-surface-1 p-4 lg:sticky lg:top-4 lg:self-start"
+          className="rounded-xl border border-border bg-surface-1 p-4 shadow-card lg:sticky lg:top-4 lg:self-start"
         >
           {selected ? (
             <TopicDetails
@@ -281,8 +262,46 @@ export function LearningMap({
   );
 }
 
+const DIFFICULTY_LABEL: Record<string, string> = {
+  BEGINNER: "Beginner",
+  INTERMEDIATE: "Intermediate",
+  ADVANCED: "Advanced",
+};
+
+/** The topic's place in its module, showing its status: done, in progress, skipped or not started. */
+function StepMarker({ step, status }: { step: number; status: TopicStatus }) {
+  const base = "grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold";
+  if (status === "COMPLETED")
+    return (
+      <span aria-hidden="true" className={cn(base, "bg-success text-background")}>
+        <Check className="size-4" strokeWidth={3} />
+      </span>
+    );
+  if (status === "IN_PROGRESS")
+    return (
+      <span
+        aria-hidden="true"
+        className={cn(base, "bg-primary-subtle text-primary ring-2 ring-primary")}
+      >
+        {step}
+      </span>
+    );
+  if (status === "SKIPPED")
+    return (
+      <span aria-hidden="true" className={cn(base, "bg-surface-2 text-foreground-muted")}>
+        <CircleSlash className="size-4" />
+      </span>
+    );
+  return (
+    <span aria-hidden="true" className={cn(base, "bg-surface-2 text-foreground-secondary")}>
+      {step}
+    </span>
+  );
+}
+
 function TopicNode({
   topic,
+  step,
   selected,
   dimmed,
   highlighted,
@@ -290,6 +309,7 @@ function TopicNode({
   onFocusChange,
 }: {
   topic: TopicSummary;
+  step: number;
   selected: boolean;
   dimmed: boolean;
   highlighted: boolean;
@@ -300,37 +320,47 @@ function TopicNode({
     <button
       type="button"
       aria-pressed={selected}
+      title={topic.title}
       onClick={onSelect}
       onMouseEnter={() => onFocusChange(true)}
       onMouseLeave={() => onFocusChange(false)}
       onFocus={() => onFocusChange(true)}
       onBlur={() => onFocusChange(false)}
       className={cn(
-        "flex max-w-56 items-center gap-1.5 rounded-md border px-2 py-1.5 text-left text-xs transition-opacity",
+        "flex h-full w-full items-start gap-3 rounded-lg border p-3 text-left transition-[opacity,border-color,background-color]",
         selected
-          ? "border-primary ring-1 ring-primary"
+          ? "border-primary bg-primary-subtle"
           : highlighted
-            ? "border-primary/70"
-            : "border-border-strong",
-        dimmed && "opacity-50",
+            ? "border-primary/60 bg-surface-1"
+            : "border-border bg-surface-1 hover:border-border-strong hover:bg-surface-2",
+        dimmed && "opacity-60",
       )}
     >
-      <StatusIcon status={topic.status} />
-      <span className="truncate">{topic.title}</span> <DifficultyBars level={topic.difficulty} />
-      {topic.recommended ? (
-        <Star className="size-3.5 shrink-0 text-primary" aria-label="Recommended" />
-      ) : null}
-      {!topic.prerequisitesMet ? (
-        <LockOpen
-          className="size-3.5 shrink-0 text-foreground-muted"
-          aria-label="Recommended after its prerequisites"
-        />
-      ) : null}
-      {topic.optional ? (
-        <span className="rounded bg-surface-2 px-1 text-[10px] text-foreground-secondary">
-          Optional
+      <StepMarker step={step} status={topic.status} />
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="line-clamp-2 text-sm leading-snug font-medium text-foreground">
+          {topic.title}
         </span>
-      ) : null}
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-foreground-secondary">
+          <span>
+            {DIFFICULTY_LABEL[topic.difficulty] ?? topic.difficulty.toLowerCase()} · ~
+            {topic.estMinutes} min
+          </span>
+          {topic.recommended ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary-subtle px-1.5 py-0.5 font-medium text-primary">
+              <Star className="size-3" aria-hidden="true" /> Recommended
+            </span>
+          ) : null}
+          {!topic.prerequisitesMet ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-1.5 py-0.5">
+              <LockOpen className="size-3" aria-hidden="true" /> After prerequisites
+            </span>
+          ) : null}
+          {topic.optional ? (
+            <span className="rounded-full bg-surface-2 px-1.5 py-0.5">Optional</span>
+          ) : null}
+        </span>
+      </span>
       <span className="sr-only">
         , {STATUS_LABEL[topic.status]}
         {topic.generalConcept ? ", general concept" : ""}
@@ -370,7 +400,7 @@ function TopicDetails({
     <div className="flex flex-col gap-3 text-sm">
       <h3 className="text-base font-semibold">{t.title}</h3>
       <p className="flex flex-wrap items-center gap-2 text-xs text-foreground-secondary">
-        <DifficultyBars level={t.difficulty} /> {t.difficulty.toLowerCase()} · ~{t.estMinutes} min ·{" "}
+        {DIFFICULTY_LABEL[t.difficulty] ?? t.difficulty.toLowerCase()} · ~{t.estMinutes} min ·{" "}
         <StatusIcon status={t.status} /> {STATUS_LABEL[t.status]}
         {t.optional ? " · optional" : ""}
       </p>
@@ -535,7 +565,10 @@ function LessonsList({ projectId, readOnly }: { projectId: string; readOnly: boo
       <p className="text-sm text-foreground-secondary">Lessons are listed for the active path.</p>
     );
   return (
-    <section aria-label="Lessons" className="rounded-lg border border-border bg-surface-1 p-3">
+    <section
+      aria-label="Lessons"
+      className="rounded-xl border border-border bg-surface-1 p-3 shadow-card"
+    >
       <ul className="divide-y divide-border">
         {lessons.data.map((l) => (
           <li

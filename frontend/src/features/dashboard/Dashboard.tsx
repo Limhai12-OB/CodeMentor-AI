@@ -40,7 +40,7 @@ export function Dashboard() {
   const dashboard = useDashboard();
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto w-full max-w-[1400px] space-y-6 px-4 py-6 sm:px-8">
       <PageHeader
         title={greeting}
         description="Pick up where you left off. CodeMentor turns your own projects into lessons, entirely on this computer."
@@ -56,7 +56,7 @@ export function Dashboard() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
-          <Card>
+          <Card className="border-primary/30 bg-linear-to-br from-primary-subtle to-transparent">
             <CardHeader>
               <CardTitle>Continue learning</CardTitle>
             </CardHeader>
@@ -85,6 +85,7 @@ export function Dashboard() {
               </QueryState>
             </CardContent>
           </Card>
+          <RecentProjects />
         </div>
 
         <div className="space-y-4">
@@ -106,8 +107,6 @@ export function Dashboard() {
           </Card>
         </div>
       </div>
-
-      <RecentProjects />
 
       <Card>
         <CardHeader>
@@ -209,14 +208,23 @@ function Recommendations({ items }: { items: DashboardView["recommendations"] })
     );
   }
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-2">
       {items.map(({ projectId, projectName, recommendation: r }) => (
         <li key={`${projectId}-${r.topicId}`} className="text-sm">
-          <Link href={topicHref(projectId, r.topicId)} className="font-medium hover:underline">
-            {r.title}
-          </Link>{" "}
-          <span className="text-foreground-secondary">({projectName})</span>
-          <p className="text-foreground-secondary">{r.reasonText}</p>
+          <Link
+            href={topicHref(projectId, r.topicId)}
+            className="group flex items-center gap-3 rounded-lg border border-border bg-surface-2/50 px-3 py-2.5 transition-colors hover:border-border-strong hover:bg-surface-2"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="font-medium text-foreground group-hover:underline">{r.title}</span>{" "}
+              <span className="text-foreground-secondary">({projectName})</span>
+              <span className="block text-foreground-secondary">{r.reasonText}</span>
+            </span>
+            <ArrowRight
+              aria-hidden="true"
+              className="size-4 shrink-0 text-foreground-muted group-hover:text-primary"
+            />
+          </Link>
         </li>
       ))}
     </ul>
@@ -271,7 +279,10 @@ function RecentActivity({ items }: { items: DashboardView["recentActivity"] }) {
     <ul className="divide-y divide-border text-sm">
       {items.map(({ projectId, projectName, entry }) => (
         <li key={entry.id} className="flex flex-wrap gap-x-3 py-2 first:pt-0 last:pb-0">
-          <time dateTime={entry.createdAt} className="w-14 shrink-0 text-foreground-secondary">
+          <time
+            dateTime={entry.createdAt}
+            className="w-16 shrink-0 whitespace-nowrap text-foreground-secondary"
+          >
             {formatWhen(entry.createdAt)}
           </time>
           <span className="min-w-0 flex-1">

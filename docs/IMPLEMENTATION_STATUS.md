@@ -18,6 +18,12 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | P9 Learning analytics | ✅ Done (G9 approved, v0.3.0-rc). FR-157 global indexes declined |
 | P10 Hardening & release | ✅ Done (G10 approved, v1.0.0, [release notes](releases/v1.0.0.md)). NFR-073 restated to ≤ 12×. Open after release: human quality reviews, VoiceOver/keyboard pass, blocked-network run |
 
+## After v1.0.0: UI refresh (owner request, 2026-12-01)
+
+- Every project tab shares one header (identity, status, tabs with icons); consistent margins.
+- Visual refresh of the design tokens (both themes; contrast re-verified), Learning Map topic cards, a readable architecture graph with hover tracing, themed dropdowns, example questions in the Tutor, a start panel in the Code editor, a rebalanced Dashboard.
+- Fixed: on long pages the whole document scrolled (issue #11). Details in [CHANGELOG](../CHANGELOG.md) and [DESIGN_SYSTEM changelog](design/DESIGN_SYSTEM.md).
+
 ## Working today (Phase 3): secure project import
 
 - **Import a project** from a ZIP (drag-and-drop, up to 200 MB) or a **public GitHub URL** (branch or tag optional). The UI warns when the identical archive or commit was imported before.

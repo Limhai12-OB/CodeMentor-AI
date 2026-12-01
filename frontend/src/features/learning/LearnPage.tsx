@@ -9,7 +9,6 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { JobProgress, type JobProgressStatus } from "@/components/common/JobProgress";
-import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -21,7 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { queryKeys } from "@/lib/query/client";
 import { isTerminal, useCancelJob, useJob } from "@/features/jobs/useJob";
-import { ProjectNav } from "@/features/projects/ProjectNav";
+import { PROJECT_PAGE, ProjectHeader, SectionIntro } from "@/features/projects/ProjectHeader";
 import { useProject } from "@/features/projects/api";
 import {
   useActivePath,
@@ -119,12 +118,10 @@ export function LearnPage({ projectId }: { projectId: string }) {
   const path = active.data;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-6 sm:px-6">
-      <PageHeader
-        title={project.data ? `Learn ${project.data.name}` : "Learn"}
-        description={
-          path ? <PathFacts path={path} /> : "A learning path built from this project's own code."
-        }
+    <div className={PROJECT_PAGE}>
+      <ProjectHeader
+        projectId={projectId}
+        section="Learn"
         actions={
           path && !archivedId && !running ? (
             <div className="flex flex-wrap gap-2">
@@ -139,7 +136,11 @@ export function LearnPage({ projectId }: { projectId: string }) {
           ) : undefined
         }
       />
-      <ProjectNav projectId={projectId} />
+      {path ? (
+        <SectionIntro>
+          <PathFacts path={path} />
+        </SectionIntro>
+      ) : null}
       {returnTo ? (
         <Link
           href={returnTo}

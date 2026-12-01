@@ -7,7 +7,6 @@ import { useCallback, useEffect, useState } from "react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { JobProgress, type JobProgressStatus } from "@/components/common/JobProgress";
-import { PageHeader } from "@/components/common/PageHeader";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -20,11 +19,9 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, type Schemas } from "@/lib/api/client";
-import { formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useMarkOpened, useProject, type ProjectDetail } from "@/features/projects/api";
-import { ProjectNav } from "@/features/projects/ProjectNav";
-import { STATUS } from "@/features/projects/ProjectsPage";
+import { PROJECT_PAGE, ProjectHeader } from "@/features/projects/ProjectHeader";
 import { codeHref } from "@/features/search/links";
 import { NarrativeCard } from "./NarrativeCard";
 import {
@@ -115,13 +112,13 @@ export function OverviewPage({ projectId }: { projectId: string }) {
   const busy = o ? BUSY.has(o.status.projectStatus) : p ? BUSY.has(p.status) : false;
   const loadingFacts = !o || (busy && o.technologies.length === 0);
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-4 py-6 sm:px-6">
-      {p ? (
-        <PageHeader
-          title={p.name}
-          description={<HeaderFacts project={p} status={o?.status} />}
-          actions={
-            <div className="flex flex-wrap gap-2">
+    <div className={PROJECT_PAGE}>
+      <ProjectHeader
+        projectId={projectId}
+        projectStatus={o?.status.projectStatus}
+        actions={
+          p ? (
+            <>
               <Button asChild variant="secondary">
                 <Link href={`/projects/${projectId}/code`}>Explore code</Link>
               </Button>
@@ -130,13 +127,10 @@ export function OverviewPage({ projectId }: { projectId: string }) {
                   <Search aria-hidden="true" /> Search
                 </Link>
               </Button>
-            </div>
-          }
-        />
-      ) : (
-        <Skeleton className="h-14" />
-      )}
-      <ProjectNav projectId={projectId} />
+            </>
+          ) : undefined
+        }
+      />
       {o?.status.activeJob ? <ActiveJob status={o.status} /> : null}
       {overview.isError ? (
         <ErrorState error={overview.error} onRetry={() => void overview.refetch()} />
@@ -156,24 +150,22 @@ export function OverviewPage({ projectId }: { projectId: string }) {
         </Panel>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <ArchitecturePanel overview={o} loading={loadingFacts} onOpen={onOpen} />
-        </div>
-        <Panel title="Where to start" loading={loadingFacts}>
-          {o ? <WhereToStart projectId={projectId} overview={o} /> : null}
-        </Panel>
-      </div>
+      <ArchitecturePanel overview={o} loading={loadingFacts} onOpen={onOpen} />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        <div className="flex flex-col gap-4">
+          <Panel title="Where to start" loading={loadingFacts}>
+            {o ? <WhereToStart projectId={projectId} overview={o} /> : null}
+          </Panel>
+          <Panel title="Size & complexity" loading={loadingFacts}>
+            {o ? <ComplexityPanel projectId={projectId} overview={o} /> : null}
+          </Panel>
+        </div>
         <div className="lg:col-span-2">
           <Panel title="Project structure" loading={loadingFacts}>
             {o ? <Structure overview={o} /> : null}
           </Panel>
         </div>
-        <Panel title="Size & complexity" loading={loadingFacts}>
-          {o ? <ComplexityPanel projectId={projectId} overview={o} /> : null}
-        </Panel>
       </div>
 
       <ModuleFilesSheet
@@ -182,21 +174,6 @@ export function OverviewPage({ projectId }: { projectId: string }) {
         onClose={() => setOpenModule(null)}
       />
     </div>
-  );
-}
-
-function HeaderFacts({ project, status }: { project: ProjectDetail; status?: AnalysisStatus }) {
-  const s = STATUS[status?.projectStatus ?? project.status];
-  return (
-    <span className="flex flex-wrap items-center gap-2">
-      <StatusBadge kind={s.kind} label={s.label} />
-      <span>
-        {project.sourceType === "GITHUB" ? "GitHub" : "ZIP"}
-        {project.source.ref ? ` · ${project.source.ref}` : ""}
-        {project.source.commitSha ? ` @ ${project.source.commitSha.slice(0, 7)}` : ""} · imported{" "}
-        {new Date(project.createdAt).toLocaleDateString()} · {formatBytes(project.sizeBytes)}
-      </span>
-    </span>
   );
 }
 
@@ -232,13 +209,10 @@ function Panel({
   return (
     <section
       aria-labelledby={id}
-      className="flex h-full flex-col gap-3 rounded-lg border border-border bg-surface-1 p-4"
+      className="flex h-full flex-col gap-3 rounded-xl border border-border bg-surface-1 p-5 shadow-card"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2
-          id={id}
-          className="text-xs font-semibold tracking-wide text-foreground-secondary uppercase"
-        >
+        <h2 id={id} className="text-sm font-semibold text-foreground">
           {title}
         </h2>
         {actions}
@@ -524,8 +498,8 @@ function ArchitecturePanel({
         <>
           <ModuleGraph graph={graph} onOpen={onOpen} />
           <p className="text-xs text-foreground-secondary">
-            Arrows point from a module to the modules it uses; numbers count the dependencies.
-            Select a module to see its files.
+            Arrows point from a module to the modules it uses; a highlighted arrow shows how many
+            dependencies it stands for. Select a module to see its files.
           </p>
         </>
       ) : (

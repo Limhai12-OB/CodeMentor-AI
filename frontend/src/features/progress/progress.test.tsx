@@ -160,7 +160,7 @@ describe("ProgressPage", () => {
     const { container } = renderWithProviders(<ProgressPage projectId={P} />);
 
     expect(
-      await screen.findByRole("heading", { name: "Progress · spring-petshop" }),
+      await screen.findByRole("heading", { level: 1, name: "spring-petshop, Progress" }),
     ).toBeInTheDocument();
     expect(
       await screen.findByRole("progressbar", { name: "9 of 24 topics completed" }),
@@ -270,7 +270,7 @@ describe("ProgressPage", () => {
       }),
     );
     renderWithProviders(<ProgressPage projectId={P} />);
-    await screen.findByRole("heading", { name: "Progress · spring-petshop" });
+    await screen.findByRole("heading", { level: 1, name: "spring-petshop, Progress" });
     await userEvent.click(screen.getByRole("button", { name: "More progress actions" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: /Reset progress/ }));
     const dialog = await screen.findByRole("alertdialog");

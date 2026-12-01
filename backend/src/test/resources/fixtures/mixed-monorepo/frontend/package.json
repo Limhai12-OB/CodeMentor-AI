@@ -1,7 +1,16 @@
 {
   "name": "@mono/frontend",
   "private": true,
-  "scripts": { "dev": "vite" },
-  "dependencies": { "react": "19.0.0", "react-dom": "19.0.0", "@mono/ui": "workspace:*" },
-  "devDependencies": { "typescript": "~5.6.3", "vite": "^6.0.6" }
+  "scripts": {
+    "dev": "node init && vite"
+  },
+  "dependencies": {
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "@mono/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "~5.6.3",
+    "vite": "^6.0.6"
+  }
 }

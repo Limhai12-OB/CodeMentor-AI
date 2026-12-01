@@ -129,7 +129,7 @@ test.describe("search", () => {
   test("results, keyboard selection, preview and open in Code", async ({ page }) => {
     await mockProject(page);
     await page.goto(`/projects/${ID}/search?q=petsOf`);
-    await expect(page.getByRole("heading", { level: 1, name: "Search petshop" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "petshop, Search" })).toBeVisible();
     const list = page.getByRole("listbox", { name: "Results" });
     await expect(list.getByRole("option")).toHaveCount(2);
     await expect(list.getByRole("option").first()).toContainText("Symbol");

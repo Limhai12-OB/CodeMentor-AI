@@ -53,7 +53,7 @@ flowchart TB
 ### 2.1 Two navigation scopes
 Learning always happens **inside a project**, but the brief asks for global sections. The model:
 
-- **Global sections** (Dashboard, My Projects, Learning Paths, Lessons, Practice Lab, Progress, Settings) are always in the sidebar. The four learning sections are **cross-project indexes** that open into the corresponding project-scoped page. **[Proposal: FR-157]**
+- **Global sections** (Dashboard, My Projects, Learning Paths, Lessons, Practice Lab, Progress, Settings) are always in the sidebar. The four learning sections are **cross-project indexes** that open into the corresponding project-scoped page. **[Proposal: FR-157 — declined at G9, 2026-12-01. The sidebar keeps Dashboard, My Projects and Settings; learning lives in each project's tabs.]**
 - **Active project** = the project the user last opened (persisted locally, also visible in the URL of project pages). When there's an active project, the sidebar shows a **Project section** under the switcher: Overview · Code · Search · Tutor.
 - Clicking **Learning Paths / Lessons / Practice Lab / Progress**:
   - with exactly one project, or an active project: opens the global index with the active project's card expanded first (one click to its page). A keyboard shortcut goes straight to the active project's page (`G L`, `G E`, `G P`, `G R`; see INTERACTION §2.3),

@@ -349,7 +349,7 @@ Priority: **M** = Must (MVP), **S** = Should (MVP if time allows, otherwise firs
 | FR-154 | API errors shall be returned in a consistent structured format (problem details) with a user-safe message. Stack traces are never shown in the UI. | M |
 | FR-155 | The data directory location shall be configurable (default `~/.codementor/data`). | M |
 | FR-156 | The UI shall offer light and dark themes. **Dark is the default** (design direction, 2026-11-29). The user can choose Dark, Light, or System. | S |
-| FR-157 | **[Proposed, pending owner approval]** The primary navigation shall include global sections Dashboard, My Projects, Learning Paths, Lessons, Practice Lab, Progress, and Settings. The learning sections are cross-project indexes that open the corresponding page of the selected project (UX_SPECIFICATION §2). | M |
+| FR-157 | **[Declined by the owner at G9, 2026-12-01: learning stays project-scoped; the Dashboard covers cross-project needs]** The primary navigation shall include global sections Dashboard, My Projects, Learning Paths, Lessons, Practice Lab, Progress, and Settings. The learning sections are cross-project indexes that open the corresponding page of the selected project (UX_SPECIFICATION §2). | M |
 
 ---
 

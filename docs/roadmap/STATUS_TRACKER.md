@@ -1,6 +1,6 @@
 # CodeMentor AI — Development Status Tracker
 
-Last updated: 2026-12-01 (Phase 9 awaiting G9) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
+Last updated: 2026-12-01 (G9 approved, v0.3.0-rc) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
 
 **Update rule:** every task commit updates its row here (status, date, commit, notes). Gates are recorded only with the owner's explicit approval.
 
@@ -19,10 +19,10 @@ Last updated: 2026-12-01 (Phase 9 awaiting G9) · Source of task definitions: [T
 | P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
 | P8 | Practice Lab | 17 | 16 | ✅ Done (P8-16 rater labels deferred to before v1.0) | G8 (v0.2.0-beta) | ✅ 2026-12-01 (quiz generation → gemma3:4b, verifier qwen2.5:7b; reviews and rater labels before v1.0; beta tagged) |
-| P9 | Learning analytics | 11 | 10 | 🔵 Implemented, awaiting G9 (P9-10 conditional, not built) | G9 (v0.3.0-rc) | — |
+| P9 | Learning analytics | 11 | 10 | ✅ Done (P9-10 skipped: FR-157 declined) | G9 (v0.3.0-rc) | ✅ 2026-12-01 (FR-157 declined; partial ACs and human ratings before v1.0; rc tagged) |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 164 / 183 tasks done (P4-33 dropped as not needed; P5-10 and P9-10 conditional on FR-157, not built).
+**Overall:** 164 / 183 tasks done (P4-33 dropped as not needed; P5-10 and P9-10 skipped, FR-157 declined).
 
 ## 2. Pending owner decisions
 
@@ -32,7 +32,7 @@ Last updated: 2026-12-01 (Phase 9 awaiting G9) · Source of task definitions: [T
 | D7 | Gate G1: review Phase 1 (look & feel, CI, foundation) | Start of P2 | ✅ Treated as approved 2026-11-29 (owner: "implement the next approved milestone") |
 | D8 | Gate G2: review Phase 2 (AI module, settings UI) | Start of P3 | Open (owner requested Phase 3 directly on 2026-11-29) |
 | D9 | Gate G3: review Phase 3 (import, security report) | Start of P4 | ✅ Approved 2026-11-29 |
-| D2 | FR-157 global learning navigation (sidebar Learning Paths / Lessons / Practice / Progress indexes) | P5-10 | Open |
+| D2 | FR-157 global learning navigation (sidebar Learning Paths / Lessons / Practice / Progress indexes) | P5-10 | ✅ Decided 2026-12-01 (G9): declined; P5-10 and P9-10 skipped |
 | D3 | PRD open questions Q1–Q8 (pilot participants, UI language, Windows support, pass mark, pre/post test authoring, Phase 2 language, weak-area practice priority, progress export) | Before P8 (pilot) | Open |
 | D4 | 8 GB laptop support (currently Phase 2) | P10 | Open |
 | D5 | G2a: routing changes from the model evaluation: qwen3:4b fails structured output within budget and its first answer token is 15.5 s ([MODEL_EVALUATION.md](../MODEL_EVALUATION.md) run #1 proposals 1–4, incl. NFR-003 interpretation) | Before P6 | **Open, input ready** |
@@ -174,7 +174,7 @@ Last updated: 2026-12-01 (Phase 9 awaiting G9) · Source of task definitions: [T
 | P5-07 | Learning path APIs: paths, active, modules, topics, topic detail | M | ✅ | 2026-11-30 | phase-5a commit | Path APIs: list, active, path, modules, module, topics (filters), topic detail with prerequisites/requiredBy/anchors (re-linked by name), recommended next |
 | P5-08 | Topic progress minimal: `PUT /topics/{id}/progress`, status in topic responses | S | ✅ | 2026-11-30 | phase-5a commit | PUT /topics/{id}/progress upsert (no duplicate rows), status in topic responses; archived paths read-only. Lives in learning until the progress module exists (acyclic deps) |
 | P5-09 | Learning Map UI (S4): lanes, nodes, prerequisite highlighting, details panel, recomme… | L | ✅ | 2026-11-30 | phase-5b commit | Learn page /projects/{id}/learn: module lanes, topic nodes (status, difficulty, optional, recommended, advisory lock), prerequisite highlight on hover/focus, details panel (objectives, requires, In your code → Files range, Mark complete/Skip/Reset with Undo), Map | List (list default below lg) |
-| P5-10 | Conditional (FR-157 approved): global `/learning-paths` index | S | ➖ | — | — | Conditional (FR-157 not approved): not built |
+| P5-10 | Conditional (FR-157 approved): global `/learning-paths` index | S | ⏭ | 2026-12-01 | — | Skipped: FR-157 declined at G9 (D2) |
 | P5-11 | Path history (archived, read-only) UI | S | ✅ | 2026-11-30 | phase-5b commit | Path history menu + archived path view (read-only, E25 banner, Go to active path) |
 | P5-12 | Path generation progress + failure/retry UI | S | ✅ | 2026-11-30 | phase-5b commit | Generation progress (stages Concepts → Outline → Topics → Validating, cancel), failure alert with reason/hint and Try again; resumes a running generation after reload |
 | P5-13 | Prompt/validation hardening from stub adversarial cases (invalid anchors, cycles, sch… | S | ✅ | 2026-11-30 | phase-5b commit | Adversarial cases: invented concepts/outline, duplicates, invalid anchors (incl. src/FakeService.java), cycles, forward refs, weak objectives, schema failure (no partial path), injection text escaped (PathPlannerTest, LearningIT, GroundingTest) |
@@ -254,7 +254,7 @@ Last updated: 2026-12-01 (Phase 9 awaiting G9) · Source of task definitions: [T
 | P9-07 | Progress UI (S8): topic progress, knowledge-estimate bands, history, assessments, recommendations, reset | L | ✅ | 2026-12-01 | p9 commit 6 | `/projects/[id]/progress` + Progress tab and breadcrumb. Topic progress (labelled bar, modules, quizzes, study time), knowledge estimate grouped by band with evidence counts and an ⓘ disclaimer, details popover (estimate labelled approximate, latest answer, disputed excluded, topic link), recommendations with Go, assessment history (objective + AI-evaluated), learning history by day with type filter and Load more, reset via menu → typed confirmation. No percentages for knowledge, no streaks/points/badges. progress.test (4: data, E20, E21/E22, reset), e2e/progress.spec (axe ×3, popover after its animation) |
 | P9-08 | Weak-areas quiz (S) | S | ✅ | 2026-12-01 | p9 commit 7 | `POST /projects/{id}/quizzes/weak-areas` (409 NOT_ENOUGH_MASTERY_DATA). `assessment.WeakConcepts` SPI implemented by progress (bands NEEDS_REVIEW/DEVELOPING, weakest first); up to 3 active-path topics covering them; quiz kind WEAK_AREAS, no topic (never completes one). Job merges the topics' contexts (anchors interleaved), same validation, verification and repeat check. Practice page: Weak areas section + "Practice weak areas (N concepts)". AssessmentIT (generation, concepts tagged, 409 after reset), WeakAreasContextTest, practice.test |
 | P9-09 | Optional coach note (S, off by default) | S | ✅ | 2026-12-01 | p9 commit 8 | `coach.note` v1 + `coach-note` schema on QUICK_TASK; `CoachNotes` (facts-only prompt, validation: no mastery claims, no topics outside the recommendations, ≤ 240 chars; cache per facts; failure = no note). First project recommendation only, never on the dashboard. `AiGateway.coachNotesEnabled`; toggle in Settings → AI → Resources; Progress page labels the note "Coach note · AI-generated". CoachNotesTest, AssessmentTemplatesTest, AssessmentIT (on/off, cache, dashboard), AiSettings.test, progress.test |
-| P9-10 | Conditional (FR-157): global `/practice`, `/progress` indexes | S | ➖ | — | — | Conditional (FR-157 still pending owner approval, D2): not built, like P5-10. Project-scoped Practice and Progress tabs exist |
+| P9-10 | Conditional (FR-157): global `/practice`, `/progress` indexes | S | ⏭ | 2026-12-01 | — | Skipped: FR-157 declined at G9 (D2). Project-scoped Practice and Progress tabs exist |
 | P9-11 | AC coverage report (all MVP ACs → passing tests) → gate G9, release `v0.3.0-rc` | S | ✅ | 2026-12-01 | p9 commit 9 | `docs/qa/AC_COVERAGE.md`: 58 ACs, 55 covered, 3 partial (AC-QZ-07 rater labels, AC-AI-07 blocked-network run, AC-X-03 manual keyboard pass), 0 without tests. New tests for gaps: SearchIT stale-but-searchable (AC-AI-05), AssessmentIT second app instance on the same DB (AC-PR-03, AC-AI-03). Gate G9 and the tag await the owner |
 
 ### Phase 10 — Hardening & release

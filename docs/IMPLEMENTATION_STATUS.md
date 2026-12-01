@@ -15,7 +15,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | P6 Code Deep Dive | ✅ Done (G6 approved, v0.1.0-alpha) |
 | P7 Lessons | ✅ Done (G7 approved) |
 | P8 Practice Lab | ✅ Done (G8 approved, v0.2.0-beta). Question review and two-rater grading labels before v1.0 |
-| P9 Learning analytics | ✅ Implemented, awaiting gate G9 (v0.3.0-rc). Global `/practice` and `/progress` indexes wait for FR-157 |
+| P9 Learning analytics | ✅ Done (G9 approved, v0.3.0-rc). FR-157 global indexes declined |
 | P10 Hardening & release | ⬜ Not started |
 
 ## Working today (Phase 3): secure project import
@@ -51,7 +51,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - Covered by four fixture projects with reviewed golden files.
   - Search quality, live bge-m3 hybrid recall@10: next-blog 0.933, express-todo 1.000.
 
-## Implemented in Phase 9 (awaiting gate G9): learning analytics
+## Working since Phase 9 (v0.3.0-rc): learning analytics
 - **Learning history (recorded, not shown yet):**
   - opening and finishing lessons, topic status changes, new learning paths, explanations and tutor questions, quiz attempts, first hint use, and disputes are recorded per project;
   - only metadata is stored (type, what it refers to, small values such as a score), never your answers or messages.

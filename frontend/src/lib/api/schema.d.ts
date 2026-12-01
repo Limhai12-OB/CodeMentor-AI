@@ -2383,9 +2383,6 @@ export interface components {
         ModuleProgress: {
             /** Format: int32 */
             completed: number;
-            /** Format: uuid */
-            moduleId: string;
-            title: string;
             /** Format: int32 */
             total: number;
         };
@@ -2500,10 +2497,22 @@ export interface components {
             severity: string;
             stage: string;
         };
+        ProgressModule: {
+            /** Format: int32 */
+            completed: number;
+            /** Format: uuid */
+            moduleId: string;
+            title: string;
+            /** Format: int32 */
+            total: number;
+        };
+        ProgressResetInput: {
+            confirmName: string;
+        };
         ProgressSummary: {
             /** Format: date-time */
             lastActivityAt: string | null;
-            modules: components["schemas"]["ModuleProgress"][];
+            modules: components["schemas"]["ProgressModule"][];
             overall: components["schemas"]["Overall"];
             /** Format: uuid */
             pathId: string | null;
@@ -2760,7 +2769,7 @@ export interface components {
             unresolved: string | null;
         };
         ResetInput: {
-            confirmName: string;
+            confirm: boolean;
         };
         ResultRef: {
             /** Format: uuid */
@@ -5009,7 +5018,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ResetInput"];
+                "application/json": components["schemas"]["ProgressResetInput"];
             };
         };
         responses: {

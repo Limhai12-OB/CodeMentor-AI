@@ -2434,19 +2434,12 @@
             "format" : "int32",
             "type" : "integer"
           },
-          "moduleId" : {
-            "format" : "uuid",
-            "type" : "string"
-          },
-          "title" : {
-            "type" : "string"
-          },
           "total" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "completed", "moduleId", "title", "total" ],
+        "required" : [ "completed", "total" ],
         "type" : "object"
       },
       "ModuleView" : {
@@ -2752,6 +2745,37 @@
         "required" : [ "code", "createdAt", "fileId", "id", "line", "message", "path", "severity", "stage" ],
         "type" : "object"
       },
+      "ProgressModule" : {
+        "properties" : {
+          "completed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "moduleId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "completed", "moduleId", "title", "total" ],
+        "type" : "object"
+      },
+      "ProgressResetInput" : {
+        "properties" : {
+          "confirmName" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "confirmName" ],
+        "type" : "object"
+      },
       "ProgressSummary" : {
         "properties" : {
           "lastActivityAt" : {
@@ -2760,7 +2784,7 @@
           },
           "modules" : {
             "items" : {
-              "$ref" : "#/components/schemas/ModuleProgress"
+              "$ref" : "#/components/schemas/ProgressModule"
             },
             "type" : "array"
           },
@@ -3470,12 +3494,11 @@
       },
       "ResetInput" : {
         "properties" : {
-          "confirmName" : {
-            "minLength" : 1,
-            "type" : "string"
+          "confirm" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "confirmName" ],
+        "required" : [ "confirm" ],
         "type" : "object"
       },
       "ResultRef" : {
@@ -7327,7 +7350,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/ResetInput"
+                "$ref" : "#/components/schemas/ProgressResetInput"
               }
             }
           },

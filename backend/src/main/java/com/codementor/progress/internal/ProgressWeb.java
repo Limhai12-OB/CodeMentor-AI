@@ -15,6 +15,8 @@ final class ProgressWeb {
 
   record Overall(int completed, int total, int percent) {}
 
+  /** Distinct schema name: learning already has a {@code ModuleProgress}. */
+  @Schema(name = "ProgressModule")
   record ModuleProgress(UUID moduleId, String title, int completed, int total) {}
 
   /** Percentages only for countable facts (topics), never for knowledge (UX_SPECIFICATION §6). */
@@ -84,5 +86,7 @@ final class ProgressWeb {
       String reasonText,
       @Nullable String coachNote) {}
 
+  /** Distinct schema name: the AI settings reset already has a {@code ResetInput}. */
+  @Schema(name = "ProgressResetInput")
   record ResetInput(@NotBlank String confirmName) {}
 }

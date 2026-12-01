@@ -1,6 +1,6 @@
 # CodeMentor AI — Development Status Tracker
 
-Last updated: 2026-12-01 (G8 approved, v0.2.0-beta) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
+Last updated: 2026-12-01 (Phase 9 in progress) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
 
 **Update rule:** every task commit updates its row here (status, date, commit, notes). Gates are recorded only with the owner's explicit approval.
 
@@ -19,10 +19,10 @@ Last updated: 2026-12-01 (G8 approved, v0.2.0-beta) · Source of task definition
 | P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
 | P8 | Practice Lab | 17 | 16 | ✅ Done (P8-16 rater labels deferred to before v1.0) | G8 (v0.2.0-beta) | ✅ 2026-12-01 (quiz generation → gemma3:4b, verifier qwen2.5:7b; reviews and rater labels before v1.0; beta tagged) |
-| P9 | Learning analytics | 11 | 0 | ⬜ Not started | G9 (v0.3.0-rc) | — |
+| P9 | Learning analytics | 11 | 2 | 🔵 In progress | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 154 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 156 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
 
 ## 2. Pending owner decisions
 
@@ -245,8 +245,8 @@ Last updated: 2026-12-01 (G8 approved, v0.2.0-beta) · Source of task definition
 
 | ID | Task | Size | Status | Date | Commit | Notes |
 |---|---|---|---|---|---|---|
-| P9-01 | Flyway `V080`: learning_session, learning_event, concept_mastery | S | ⬜ | | | |
-| P9-02 | Event recording (listeners on lesson/explanation/assessment/learning events) + sessio… | M | ⬜ | | | |
+| P9-01 | Flyway `V080`: learning_session, learning_event, concept_mastery | S | ✅ | 2026-12-01 | 7baa932 | `V080__progress.sql`: learning_session (partial unique: one open session), learning_event (type check, payload ≤ 2 KB, polymorphic ref), concept_mastery. ProgressIT |
+| P9-02 | Event recording (listeners on lesson/explanation/assessment/learning events) + sessio… | M | ✅ | 2026-12-01 | 7baa932 | `shared.LearningActivity` from learning (TopicProgressWriter, path), lesson, explanation (incl. cache hits, tutor questions) and assessment (attempt, first hint, dispute); `progress.ActivityRecorder` after commit, own tx, failures logged. Session upsert per §8.7 with race guard. ProgressIT (rules, 8 concurrent events → 1 session); assertions in AssessmentIT/LessonIT/ExplanationIT |
 | P9-03 | Mastery calculator (weights, bands) + recompute on grading/dispute | M | ⬜ | | | |
 | P9-04 | Recommendation engine (scoring, reason codes, templates) | M | ⬜ | | | |
 | P9-05 | Progress APIs: summary, mastery, history, sessions, recommendations, reset | M | ⬜ | | | |

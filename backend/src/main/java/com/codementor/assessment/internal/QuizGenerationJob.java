@@ -120,10 +120,18 @@ class QuizGenerationJob implements JobHandler {
   @Override
   public void run(JobContext ctx) throws Exception {
     UUID quizId = UUID.fromString(String.valueOf(ctx.params().get("quizId")));
-    UUID topicId = UUID.fromString(String.valueOf(ctx.params().get("topicId")));
     int count = Integer.parseInt(String.valueOf(ctx.params().getOrDefault("count", "5")));
     try {
-      generate(ctx, quizId, topicId, count, plannedTypes(ctx, count));
+      if (ctx.params().get("concepts") != null) {
+        List<UUID> topicIds = new ArrayList<>();
+        for (String id : String.valueOf(ctx.params().get("topicIds")).split(","))
+          if (!id.isBlank()) topicIds.add(UUID.fromString(id.strip()));
+        List<String> concepts = List.of(String.valueOf(ctx.params().get("concepts")).split(","));
+        weakAreas(ctx, quizId, topicIds, concepts, count);
+      } else {
+        UUID topicId = UUID.fromString(String.valueOf(ctx.params().get("topicId")));
+        generate(ctx, quizId, topicId, count, plannedTypes(ctx, count));
+      }
     } catch (Exception e) {
       repository.fail(quizId);
       throw e;
@@ -142,6 +150,79 @@ class QuizGenerationJob implements JobHandler {
         topics
             .context(topicId, LocalUser.ID)
             .orElseThrow(() -> new ApiException(ErrorCode.TOPIC_NOT_FOUND, "Topic not found."));
+    generate(ctx, quizId, topic, repository.recentPrompts(topicId, 2), count, requested);
+  }
+
+  /**
+   * FR-099: one quiz across the topics that cover the learner's weak concepts. Their contexts are
+   * merged (anchors interleaved so every topic contributes) and the questions are tagged with the
+   * weak concepts; validation and blind verification are the same as for a topic quiz.
+   */
+  void weakAreas(
+      JobContext ctx, UUID quizId, List<UUID> topicIds, List<String> concepts, int count) {
+    ctx.stage("CONTEXT");
+    List<TopicContext> contexts = new ArrayList<>();
+    List<String> previous = new ArrayList<>();
+    for (UUID id : topicIds) {
+      topics.context(id, LocalUser.ID).ifPresent(contexts::add);
+      previous.addAll(repository.recentPrompts(id, 1));
+    }
+    if (contexts.isEmpty())
+      throw new ApiException(ErrorCode.TOPIC_NOT_FOUND, "The topics for your weak areas are gone.");
+    generate(ctx, quizId, merged(contexts, concepts), previous, count, List.of());
+  }
+
+  static TopicContext merged(List<TopicContext> contexts, List<String> concepts) {
+    TopicContext first = contexts.getFirst();
+    Map<String, String> labels = new LinkedHashMap<>();
+    List<String> objectives = new ArrayList<>();
+    List<Topics.Anchor> anchors = new ArrayList<>();
+    for (TopicContext t : contexts) {
+      for (int i = 0; i < t.conceptKeys().size() && i < t.conceptLabels().size(); i++)
+        labels.putIfAbsent(t.conceptKeys().get(i), t.conceptLabels().get(i));
+      for (String o : t.objectives())
+        if (objectives.size() < 6 && !objectives.contains(o)) objectives.add(o);
+    }
+    // Interleave valid anchors: the first of each topic, then the second of each, …
+    for (int round = 0; anchors.size() < 6; round++) {
+      boolean any = false;
+      for (TopicContext t : contexts) {
+        List<Topics.Anchor> valid = t.anchors().stream().filter(Topics.Anchor::valid).toList();
+        if (round < valid.size()) {
+          anchors.add(valid.get(round));
+          any = true;
+        }
+      }
+      if (!any) break;
+    }
+    List<String> keys = concepts.stream().map(String::strip).filter(k -> !k.isEmpty()).toList();
+    List<String> conceptLabels = keys.stream().map(k -> labels.getOrDefault(k, k)).toList();
+    return new TopicContext(
+        first.topicId(),
+        first.projectId(),
+        first.pathId(),
+        first.pathActive(),
+        "your weak areas: " + String.join(", ", conceptLabels),
+        null,
+        first.difficulty(),
+        first.estMinutes(),
+        objectives,
+        conceptLabels,
+        keys,
+        List.of(),
+        anchors,
+        false,
+        first.learnerLevel(),
+        first.status());
+  }
+
+  void generate(
+      JobContext ctx,
+      UUID quizId,
+      TopicContext topic,
+      List<String> previous,
+      int count,
+      List<String> requested) {
     Context c = context(topic);
     List<String> types =
         requested.isEmpty()
@@ -152,7 +233,6 @@ class QuizGenerationJob implements JobHandler {
             : requested;
     Set<String> topicConcepts = new HashSet<>(conceptKeys(topic));
     String primary = conceptKeys(topic).isEmpty() ? "general" : conceptKeys(topic).getFirst();
-    List<String> previous = repository.recentPrompts(topicId, 2);
     Set<Integer> mutationLines = new HashSet<>();
     c.mutations().forEach(m -> mutationLines.add(m.line()));
 

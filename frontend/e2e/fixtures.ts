@@ -92,6 +92,15 @@ export async function mockBackendUp(page: Page, status: Partial<typeof aiStatus>
   await page.route("**/api/v1/ai/models", (r) => r.fulfill({ json: models }));
   await page.route("**/api/v1/ai/models/loaded", (r) => r.fulfill({ json: [] }));
   await page.route("**/api/v1/ai/runtime", (r) => r.fulfill({ json: runtime }));
+  await page.route("**/api/v1/projects/*/progress/mastery", (r) =>
+    r.fulfill({
+      json: {
+        concepts: [],
+        thresholds: { strong: 0.8, needsReview: 0.5, minEvidence: 2 },
+        disclaimer: "Estimated from your quiz answers. AI-evaluated answers can be wrong.",
+      },
+    }),
+  );
   await page.route("**/api/v1/dashboard", (r) =>
     r.fulfill({
       json: { continueLearning: null, recommendations: [], progress: [], recentActivity: [] },

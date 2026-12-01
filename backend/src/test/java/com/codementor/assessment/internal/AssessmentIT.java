@@ -565,6 +565,76 @@ class AssessmentIT extends AbstractFixtureIT {
   }
 
   @Test
+  @Order(8)
+  void aWeakAreasQuizCoversTheWeakConceptsAcrossTopics_FR_099() throws Exception {
+    // Make spring.tx weak: this learner's graded answers on it become wrong.
+    jdbc.sql(
+            """
+            UPDATE quiz_answer a SET score = 0 FROM quiz_attempt t, quiz q
+            WHERE a.attempt_id = t.id AND t.quiz_id = q.id AND q.project_id = :p AND a.status = 'GRADED'
+            """)
+        .param("p", project)
+        .update();
+    JsonNode tx = null;
+    for (JsonNode c : getJson("/api/v1/projects/" + project + "/progress/mastery").path("concepts"))
+      if (c.path("key").asString().equals("spring.tx")) tx = c;
+    assertThat(tx.path("band").asString()).isEqualTo("NEEDS_REVIEW");
+
+    int before = OLLAMA.requests("/api/chat").size();
+    // New wording: the same questions as the topic quiz would be dropped as repeats.
+    String reworded =
+        generated()
+            .replace(
+                "What happens to the owner change when pets.save fails?",
+                "If saving the pet throws, what state is the owner record left in afterwards?")
+            .replace(
+                "Which annotation starts a transaction in Spring?",
+                "Name the Spring marker placed on addPet that opens a database transaction.")
+            .replace(
+                "petsOf runs inside a transaction started by addPet.",
+                "The read method petsOf declares its own transactional boundary.")
+            .replace(
+                "Explain why the owner update and the pet save succeed or fail together.",
+                "Describe how both database writes in addPet are kept consistent with each other.")
+            .replace(
+                "After the change shown, what happens if pets.save fails?",
+                "With the annotation removed as shown, which outcome follows a failed save?");
+    OLLAMA.enqueueChat(
+        ChatScript.ok(null, reworded),
+        ChatScript.ok(
+            null,
+            "{\"answers\": [{\"questionId\": \"q1\", \"choice\": 0, \"confidence\": \"high\", \"issue\": null},"
+                + "{\"questionId\": \"q2\", \"choice\": 0, \"confidence\": \"high\", \"issue\": null},"
+                + "{\"questionId\": \"q3\", \"choice\": 0, \"confidence\": \"high\", \"issue\": null},"
+                + "{\"questionId\": \"q4\", \"choice\": null, \"confidence\": \"high\", \"issue\": null},"
+                + "{\"questionId\": \"q5\", \"choice\": 0, \"confidence\": \"high\", \"issue\": null}]}"));
+    HttpResponse<String> r =
+        send(
+            "POST",
+            "/api/v1/projects/" + project + "/quizzes/weak-areas",
+            "{\"questionCount\": 5}",
+            Map.of());
+    assertThat(r.statusCode()).as(r.body()).isEqualTo(202);
+    UUID weak = UUID.fromString(json.readTree(r.body()).path("quizId").asString());
+    awaitJob(json.readTree(r.body()).path("job").path("id").asString(), "SUCCEEDED");
+
+    JsonNode view = getJson("/api/v1/quizzes/" + weak);
+    assertThat(view.path("kind").asString()).isEqualTo("WEAK_AREAS");
+    assertThat(view.path("topicId").isNull()).isTrue();
+    assertThat(view.path("questions").size()).isGreaterThanOrEqualTo(3);
+    // The prompt was about the weak concepts, built from the covering topic's code.
+    String prompt = OLLAMA.requests("/api/chat").get(before).toString();
+    assertThat(prompt).contains("your weak areas:").contains("<evidence id=\\\"E1\\\"");
+    assertThat(
+            jdbc.sql(
+                    "SELECT DISTINCT c.concept_key FROM quiz_question_concept c JOIN quiz_question q ON q.id = c.question_id WHERE q.quiz_id = :q")
+                .param("q", weak)
+                .query(String.class)
+                .list())
+        .containsExactly("spring.tx");
+  }
+
+  @Test
   @Order(99)
   void resetClearsProgressButKeepsThePathAndProject_AC_PR_04() throws Exception {
     String name = getJson("/api/v1/projects/" + project).path("name").asString();
@@ -609,6 +679,12 @@ class AssessmentIT extends AbstractFixtureIT {
                   .single())
           .as(table)
           .isZero();
+    // Without graded answers there are no weak areas to practise (FR-099).
+    HttpResponse<String> none =
+        send("POST", "/api/v1/projects/" + project + "/quizzes/weak-areas", "{}", Map.of());
+    assertThat(none.statusCode()).isEqualTo(409);
+    assertThat(json.readTree(none.body()).path("code").asString())
+        .isEqualTo("NOT_ENOUGH_MASTERY_DATA");
     // Quizzes and the project stay.
     assertThat(getJson("/api/v1/quizzes/" + quiz).path("status").asString()).isEqualTo("READY");
     assertThat(getJson("/api/v1/projects/" + project).path("id").asString())

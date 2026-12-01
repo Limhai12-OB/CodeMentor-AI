@@ -381,7 +381,7 @@ function AssessmentHistoryCard({ projectId }: { projectId: string }) {
                       href={`/projects/${projectId}/practice/attempts/${a.id}`}
                       className="min-w-0 flex-1 hover:underline"
                     >
-                      {a.topicTitle ?? "Quiz"}
+                      {a.topicTitle ?? "Weak areas"}
                     </Link>
                     <span className="text-foreground-secondary">
                       {a.objective.correct}/{a.objective.total}

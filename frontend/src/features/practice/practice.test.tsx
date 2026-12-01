@@ -318,6 +318,86 @@ describe("S7 Practice home", () => {
     expect(created).toBe(true);
   });
 
+  it("offers a weak-areas quiz when concepts need review, and opens it (FR-099)", async () => {
+    let created: unknown = null;
+    server.use(
+      http.get(apiUrl(`/api/v1/projects/${P}/learning-paths/active`), () =>
+        HttpResponse.json(path),
+      ),
+      http.get(apiUrl("/api/v1/topics/:id/quizzes"), () => HttpResponse.json([])),
+      http.get(apiUrl(`/api/v1/projects/${P}/attempts`), () =>
+        HttpResponse.json({ items: [], page: 0, size: 5, totalItems: 0, totalPages: 0 }),
+      ),
+      http.get(apiUrl(`/api/v1/projects/${P}/progress/mastery`), () =>
+        HttpResponse.json({
+          concepts: [
+            {
+              key: "spring.tx",
+              label: "Transactions",
+              band: "NEEDS_REVIEW",
+              estimate: 0.3,
+              evidenceCount: 3,
+              aiEvaluatedCount: 0,
+              disputedExcluded: 0,
+              lastEvidenceAt: null,
+              topicIds: [],
+            },
+            {
+              key: "spring.di",
+              label: "Dependency injection",
+              band: "STRONG",
+              estimate: 0.9,
+              evidenceCount: 4,
+              aiEvaluatedCount: 0,
+              disputedExcluded: 0,
+              lastEvidenceAt: null,
+              topicIds: [],
+            },
+          ],
+          thresholds: { strong: 0.8, needsReview: 0.5, minEvidence: 2 },
+          disclaimer: "d",
+        }),
+      ),
+      http.post(apiUrl(`/api/v1/projects/${P}/quizzes/weak-areas`), async ({ request }) => {
+        created = await request.json();
+        return HttpResponse.json(
+          { job: { id: "j7", type: "GENERATE_QUIZ", status: "QUEUED" }, quizId: "q7" },
+          { status: 202 },
+        );
+      }),
+      http.get(apiUrl("/api/v1/jobs/j7"), () =>
+        HttpResponse.json({
+          id: "j7",
+          type: "GENERATE_QUIZ",
+          status: "SUCCEEDED",
+          projectId: P,
+          stage: "SAVING",
+          progress: 1,
+          message: "5 questions ready",
+          counters: {},
+          error: null,
+          etaMs: null,
+          elapsedMs: 9000,
+          resumable: false,
+          resultRef: { type: "QUIZ", id: "q7" },
+          createdAt: "2026-11-30T10:00:00Z",
+          updatedAt: "2026-11-30T10:00:09Z",
+        }),
+      ),
+      http.get(apiUrl("/api/v1/jobs/j7/events"), () => new HttpResponse(null, { status: 404 })),
+    );
+    renderWithProviders(<PracticePage projectId={P} />);
+    const section = await screen.findByRole("region", { name: "Weak areas" });
+    // Only weak concepts are listed; strong ones aren't.
+    expect(within(section).getByText("Transactions")).toBeInTheDocument();
+    expect(within(section).queryByText("Dependency injection")).not.toBeInTheDocument();
+    const start = within(section).getByRole("button", { name: "Practice weak areas (1 concept)" });
+    await waitFor(() => expect(start).toBeEnabled());
+    await userEvent.click(start);
+    await waitFor(() => expect(push).toHaveBeenCalledWith(`/projects/${P}/practice/quizzes/q7`));
+    expect(created).toEqual({ questionCount: 5 });
+  });
+
   it("shows why generation failed (E13) and offers Try again", async () => {
     server.use(
       http.get(apiUrl(`/api/v1/projects/${P}/learning-paths/active`), () =>

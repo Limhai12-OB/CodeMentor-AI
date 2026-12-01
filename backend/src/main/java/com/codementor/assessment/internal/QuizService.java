@@ -1,5 +1,6 @@
 package com.codementor.assessment.internal;
 
+import com.codementor.assessment.WeakConcepts;
 import com.codementor.assessment.internal.QuizRepository.QuestionRow;
 import com.codementor.assessment.internal.QuizRepository.QuizRow;
 import com.codementor.grounding.ContextAssembler;
@@ -94,6 +95,7 @@ class QuizService {
   record QuizStarted(JobRef job, UUID quizId) {}
 
   private final QuizRepository repository;
+  private final WeakConcepts weakConcepts;
   private final Topics topics;
   private final Projects projects;
   private final Jobs jobs;
@@ -106,7 +108,9 @@ class QuizService {
       Projects projects,
       Jobs jobs,
       ContextAssembler assembler,
-      JsonMapper json) {
+      JsonMapper json,
+      WeakConcepts weakConcepts) {
+    this.weakConcepts = weakConcepts;
     this.repository = repository;
     this.topics = topics;
     this.projects = projects;
@@ -115,11 +119,50 @@ class QuizService {
     this.json = json;
   }
 
-  QuizStarted create(UUID topicId, @Nullable Integer questionCount, @Nullable List<String> types) {
-    TopicContext topic = topic(topicId);
+  /** At most this many topics feed a weak-areas quiz (bounded context, AE §4.1 budget). */
+  static final int WEAK_AREA_TOPICS = 3;
+
+  /**
+   * FR-099: a quiz across topics on the concepts the learner is weak in. The topics are the active
+   * path's topics covering those concepts, weakest concept first.
+   */
+  QuizStarted createWeakAreas(UUID projectId, @Nullable Integer questionCount) {
+    requireReady(projectId);
+    int count = count(questionCount);
+    List<String> weak = weakConcepts.weakConcepts(projectId, LocalUser.ID);
+    List<UUID> covering = new ArrayList<>();
+    List<String> covered = new ArrayList<>();
+    var path = topics.activePath(projectId, LocalUser.ID);
+    if (path.isPresent())
+      for (String concept : weak)
+        for (Topics.PathTopic t : path.get().topics())
+          if (t.conceptKeys().contains(concept) && covering.size() < WEAK_AREA_TOPICS) {
+            if (!covering.contains(t.topicId())) covering.add(t.topicId());
+            if (!covered.contains(concept)) covered.add(concept);
+          }
+    if (covering.isEmpty()) {
+      throw new ApiException(
+          ErrorCode.NOT_ENOUGH_MASTERY_DATA,
+          weak.isEmpty()
+              ? "There are no weak areas to practise yet."
+              : "None of your weak concepts is covered by a topic of the active learning path.",
+          "Answer a few more quiz questions; concepts you get wrong appear here.");
+    }
+    UUID quizId = repository.createWeakAreas(projectId, count);
+    Map<String, Object> params = new LinkedHashMap<>();
+    params.put("quizId", quizId.toString());
+    params.put("topicIds", String.join(",", covering.stream().map(UUID::toString).toList()));
+    params.put("concepts", String.join(",", covered));
+    params.put("count", String.valueOf(count));
+    JobRef job = jobs.submit(JobType.GENERATE_QUIZ, projectId, params);
+    repository.setJob(quizId, job.id());
+    return new QuizStarted(job, quizId);
+  }
+
+  private void requireReady(UUID projectId) {
     ProjectSummary p =
         projects
-            .summary(topic.projectId())
+            .summary(projectId)
             .orElseThrow(() -> new ApiException(ErrorCode.PROJECT_NOT_FOUND, "Project not found."));
     if (p.status() != ProjectStatus.READY && p.status() != ProjectStatus.PARTIAL) {
       throw new ApiException(
@@ -127,11 +170,21 @@ class QuizService {
           "The project is " + p.status() + ".",
           "Wait until analysis has finished.");
     }
+  }
+
+  private static int count(@Nullable Integer questionCount) {
     int count = questionCount == null ? 5 : questionCount;
     if (count < 3 || count > 10) {
       throw new ApiException(
           ErrorCode.VALIDATION_FAILED, "A quiz has 3 to 10 questions.", "Choose 3 to 10.");
     }
+    return count;
+  }
+
+  QuizStarted create(UUID topicId, @Nullable Integer questionCount, @Nullable List<String> types) {
+    TopicContext topic = topic(topicId);
+    requireReady(topic.projectId());
+    int count = count(questionCount);
     List<String> requested = new ArrayList<>();
     if (types != null) {
       for (String t : new LinkedHashSet<>(types)) {

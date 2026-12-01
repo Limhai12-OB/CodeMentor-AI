@@ -1191,6 +1191,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/quizzes/weak-areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate a quiz on your weak concepts across topics (409 NOT_ENOUGH_MASTERY_DATA) */
+        post: operations["createWeakAreasQuiz"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/recommendations": {
         parameters: {
             query?: never;
@@ -5127,6 +5144,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CursorPageSessionView"];
+                };
+            };
+        };
+    };
+    createWeakAreasQuiz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateQuizInput"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuizStarted"];
                 };
             };
         };

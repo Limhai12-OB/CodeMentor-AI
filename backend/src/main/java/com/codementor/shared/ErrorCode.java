@@ -48,6 +48,7 @@ public enum ErrorCode {
   QUIZ_NOT_READY(HttpStatus.CONFLICT, "Quiz not ready"),
   ATTEMPT_ALREADY_SUBMITTED(HttpStatus.CONFLICT, "Attempt already submitted"),
   ATTEMPT_NOT_SUBMITTED(HttpStatus.CONFLICT, "Attempt not submitted yet"),
+  NOT_ENOUGH_MASTERY_DATA(HttpStatus.CONFLICT, "No weak areas yet"),
   // 412
   SETTINGS_VERSION_CONFLICT(HttpStatus.PRECONDITION_FAILED, "Settings changed meanwhile"),
   // 422

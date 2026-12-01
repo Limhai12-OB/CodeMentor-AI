@@ -9,7 +9,7 @@ import { JobProgress, type JobProgressStatus } from "@/components/common/JobProg
 import { Button } from "@/components/ui/button";
 import { useAiAvailability } from "@/features/ai/useAiAvailability";
 import { useCancelJob, useJob } from "@/features/jobs/useJob";
-import { useCreateQuiz } from "./api";
+import { useCreateQuiz, useCreateWeakAreasQuiz } from "./api";
 
 const STAGES = ["Gathering code", "Writing", "Checking", "Verifying", "Saving"];
 const STAGE_NAME: Record<string, string> = {
@@ -26,8 +26,9 @@ export function runnerHref(projectId: string, quizId: string): string {
 }
 
 /**
- * Starts quiz generation for a topic and follows the job (stages, cancel). On success it opens
- * the runner; on failure it shows why (E13) with Try again and the AI settings.
+ * Starts quiz generation for a topic (or, without a topic, on the learner's weak areas, FR-099)
+ * and follows the job (stages, cancel). On success it opens the runner; on failure it shows why
+ * (E13) with Try again and the AI settings.
  */
 export function QuizGenerator({
   projectId,
@@ -37,7 +38,8 @@ export function QuizGenerator({
   resumeJobId,
 }: {
   projectId: string;
-  topicId: string;
+  /** Null: a weak-areas quiz across topics. */
+  topicId: string | null;
   label: string;
   variant?: "default" | "secondary";
   /** A generation already running for this topic (e.g. started before a reload). */
@@ -45,7 +47,9 @@ export function QuizGenerator({
 }) {
   const router = useRouter();
   const ai = useAiAvailability();
-  const create = useCreateQuiz(topicId);
+  const topicQuiz = useCreateQuiz(topicId ?? "");
+  const weakQuiz = useCreateWeakAreasQuiz(projectId);
+  const create = topicId === null ? weakQuiz : topicQuiz;
   const [started, setStarted] = useState<{ jobId: string; quizId: string } | null>(null);
   const jobId = started?.jobId ?? resumeJobId ?? null;
   const job = useJob(jobId);

@@ -79,6 +79,16 @@ class QuizRepository {
     this.json = json;
   }
 
+  /** A cross-topic quiz on the learner's weak concepts (FR-099): no topic. */
+  UUID createWeakAreas(UUID projectId, int count) {
+    UUID id = Ids.newId();
+    jdbc.sql(
+            "INSERT INTO quiz (id, project_id, topic_id, kind, status, question_count) VALUES (:id, :p, NULL, 'WEAK_AREAS', 'GENERATING', :n)")
+        .params(Map.of("id", id, "p", projectId, "n", count))
+        .update();
+    return id;
+  }
+
   UUID create(UUID projectId, UUID topicId, int count) {
     UUID id = Ids.newId();
     jdbc.sql(

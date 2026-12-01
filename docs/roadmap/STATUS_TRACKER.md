@@ -19,10 +19,10 @@ Last updated: 2026-12-01 (Phase 9 in progress) · Source of task definitions: [T
 | P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
 | P8 | Practice Lab | 17 | 16 | ✅ Done (P8-16 rater labels deferred to before v1.0) | G8 (v0.2.0-beta) | ✅ 2026-12-01 (quiz generation → gemma3:4b, verifier qwen2.5:7b; reviews and rater labels before v1.0; beta tagged) |
-| P9 | Learning analytics | 11 | 7 | 🔵 In progress | G9 (v0.3.0-rc) | — |
+| P9 | Learning analytics | 11 | 8 | 🔵 In progress | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 161 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 162 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
 
 ## 2. Pending owner decisions
 
@@ -252,7 +252,7 @@ Last updated: 2026-12-01 (Phase 9 in progress) · Source of task definitions: [T
 | P9-05 | Progress APIs: summary, mastery, history, sessions, recommendations, reset | M | ✅ | 2026-12-01 | p9 commit 4 | `ProgressController` (API §9): summary (countable = non-optional active-path topics, rolling 7-day study time), mastery (fresh from evidence, bands, disputedExcluded, labels, topicIds), history (cursor, type filter, titles from metadata), sessions (cursor), recommendations (engine), reset (typed name, one transaction across learning/assessment/progress). New APIs: `Topics.conceptLabels/titles/resetProgress`, `assessment.AttemptHistory`. AssessmentIT (P9-05 + AC-PR-04), HistoryTitlesTest. OpenAPI + schema.d.ts regenerated. AC-PR-03 (restart) to be shown in P9-11 |
 | P9-06 | Dashboard API + Dashboard UI (S1) | M | ✅ | 2026-12-01 | p9 commit 5 | `GET /dashboard` (DashboardService): continue learning (last unfinished lesson → next open topic → NO_PATH suggestion), ≤ 3 recommendations round-robin across projects, countable topic progress per project, last 8 activities; projects ordered by learning activity. `Projects.recent`. UI: Continue learning, Recommended next (reasons), AI status, Learning progress (labelled bars), Recent projects, Recent activity, installation + privacy in one card. Dashboard.test (data, E20), e2e/dashboard.spec (axe ×3), AssessmentIT |
 | P9-07 | Progress UI (S8): topic progress, knowledge-estimate bands, history, assessments, recommendations, reset | L | ✅ | 2026-12-01 | p9 commit 6 | `/projects/[id]/progress` + Progress tab and breadcrumb. Topic progress (labelled bar, modules, quizzes, study time), knowledge estimate grouped by band with evidence counts and an ⓘ disclaimer, details popover (estimate labelled approximate, latest answer, disputed excluded, topic link), recommendations with Go, assessment history (objective + AI-evaluated), learning history by day with type filter and Load more, reset via menu → typed confirmation. No percentages for knowledge, no streaks/points/badges. progress.test (4: data, E20, E21/E22, reset), e2e/progress.spec (axe ×3, popover after its animation) |
-| P9-08 | Weak-areas quiz (S) | S | ⬜ | | | |
+| P9-08 | Weak-areas quiz (S) | S | ✅ | 2026-12-01 | p9 commit 7 | `POST /projects/{id}/quizzes/weak-areas` (409 NOT_ENOUGH_MASTERY_DATA). `assessment.WeakConcepts` SPI implemented by progress (bands NEEDS_REVIEW/DEVELOPING, weakest first); up to 3 active-path topics covering them; quiz kind WEAK_AREAS, no topic (never completes one). Job merges the topics' contexts (anchors interleaved), same validation, verification and repeat check. Practice page: Weak areas section + "Practice weak areas (N concepts)". AssessmentIT (generation, concepts tagged, 409 after reset), WeakAreasContextTest, practice.test |
 | P9-09 | Optional coach note (S, off by default) | S | ⬜ | | | |
 | P9-10 | Conditional (FR-157): global `/practice`, `/progress` indexes | S | ⬜ | | | |
 | P9-11 | AC coverage report (all MVP ACs → passing tests) → gate G9, release `v0.3.0-rc` | S | ⬜ | | | |

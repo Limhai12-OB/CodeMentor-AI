@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useActivePath, type TopicSummary } from "@/features/learning/api";
+import { BAND_LABEL, useMastery } from "@/features/progress/api";
 import { ProjectNav } from "@/features/projects/ProjectNav";
 import {
   objectiveLabel,
@@ -79,38 +80,41 @@ export function PracticePage({ projectId }: { projectId: string }) {
               </div>
             ))}
           </section>
-          <section aria-labelledby="recent-attempts" className="flex flex-col gap-2">
-            <h2
-              id="recent-attempts"
-              className="text-xs font-semibold tracking-wide text-foreground-secondary uppercase"
-            >
-              Recent attempts
-            </h2>
-            {history.isPending ? (
-              <Skeleton className="h-32" />
-            ) : history.isError ? (
-              <ErrorState error={history.error} onRetry={() => void history.refetch()} />
-            ) : history.data.items.length === 0 ? (
-              <EmptyState
-                icon={ClipboardCheck}
-                title="No practice yet"
-                description="Quizzes are written from the code each topic is about."
-                action={
-                  next ? (
-                    <Button asChild size="sm">
-                      <a href={`#topic-${next.id}`}>Start a quiz for the next topic</a>
-                    </Button>
-                  ) : undefined
-                }
-              />
-            ) : (
-              <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
-                {history.data.items.map((a) => (
-                  <RecentAttempt key={a.id} projectId={projectId} attempt={a} />
-                ))}
-              </ul>
-            )}
-          </section>
+          <div className="flex flex-col gap-6">
+            <WeakAreas projectId={projectId} />
+            <section aria-labelledby="recent-attempts" className="flex flex-col gap-2">
+              <h2
+                id="recent-attempts"
+                className="text-xs font-semibold tracking-wide text-foreground-secondary uppercase"
+              >
+                Recent attempts
+              </h2>
+              {history.isPending ? (
+                <Skeleton className="h-32" />
+              ) : history.isError ? (
+                <ErrorState error={history.error} onRetry={() => void history.refetch()} />
+              ) : history.data.items.length === 0 ? (
+                <EmptyState
+                  icon={ClipboardCheck}
+                  title="No practice yet"
+                  description="Quizzes are written from the code each topic is about."
+                  action={
+                    next ? (
+                      <Button asChild size="sm">
+                        <a href={`#topic-${next.id}`}>Start a quiz for the next topic</a>
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              ) : (
+                <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
+                  {history.data.items.map((a) => (
+                    <RecentAttempt key={a.id} projectId={projectId} attempt={a} />
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
         </div>
       )}
     </div>
@@ -120,7 +124,7 @@ export function PracticePage({ projectId }: { projectId: string }) {
 function RecentAttempt({ projectId, attempt }: { projectId: string; attempt: AttemptSummary }) {
   return (
     <li className="flex flex-col gap-1 p-3 text-sm">
-      <span className="font-medium">{attempt.topicTitle ?? "Quiz"}</span>
+      <span className="font-medium">{attempt.topicTitle ?? "Weak areas"}</span>
       <span className="text-foreground-secondary">
         {attempt.objective.total > 0 ? objectiveLabel(attempt.objective) : "Written answers"}
         {attempt.submittedAt ? ` · ${new Date(attempt.submittedAt).toLocaleString()}` : ""}
@@ -190,5 +194,40 @@ function TopicQuizRow({ projectId, topic }: { projectId: string; topic: TopicSum
         />
       </div>
     </li>
+  );
+}
+
+/**
+ * S7 › Practice weak areas (FR-099): one quiz across topics on the concepts whose estimate is
+ * "needs review" or "developing". Hidden until there is such a concept.
+ */
+function WeakAreas({ projectId }: { projectId: string }) {
+  const mastery = useMastery(projectId);
+  const weak = (mastery.data?.concepts ?? []).filter(
+    (c) => c.band === "NEEDS_REVIEW" || c.band === "DEVELOPING",
+  );
+  if (weak.length === 0) return null;
+  return (
+    <section aria-labelledby="weak-areas" className="flex flex-col gap-2">
+      <h2
+        id="weak-areas"
+        className="text-xs font-semibold tracking-wide text-foreground-secondary uppercase"
+      >
+        Weak areas
+      </h2>
+      <ul className="text-sm">
+        {weak.map((c) => (
+          <li key={c.key} className="flex justify-between gap-2">
+            <span>{c.label}</span>
+            <span className="text-foreground-secondary">{BAND_LABEL[c.band]}</span>
+          </li>
+        ))}
+      </ul>
+      <QuizGenerator
+        projectId={projectId}
+        topicId={null}
+        label={`Practice weak areas (${weak.length} ${weak.length === 1 ? "concept" : "concepts"})`}
+      />
+    </section>
   );
 }

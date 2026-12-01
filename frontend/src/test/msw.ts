@@ -157,6 +157,13 @@ export const handlers = [
   http.get(apiUrl("/api/v1/projects"), () =>
     HttpResponse.json({ items: [], page: 0, size: 100, totalItems: 0, totalPages: 0 }),
   ),
+  http.get(apiUrl("/api/v1/projects/:projectId/progress/mastery"), () =>
+    HttpResponse.json({
+      concepts: [],
+      thresholds: { strong: 0.8, needsReview: 0.5, minEvidence: 2 },
+      disclaimer: "Estimated from your quiz answers. AI-evaluated answers can be wrong.",
+    }),
+  ),
   http.get(apiUrl("/api/v1/dashboard"), () =>
     HttpResponse.json({
       continueLearning: null,

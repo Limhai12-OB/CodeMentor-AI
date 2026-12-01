@@ -75,6 +75,19 @@ export function useAttemptHistory(projectId: string, size = 5) {
   });
 }
 
+/** FR-099: starts a quiz on the learner's weak concepts across topics (GENERATE_QUIZ job). */
+export function useCreateWeakAreasQuiz(projectId: string) {
+  return useMutation({
+    mutationFn: (input: { questionCount?: number }) =>
+      unwrap(
+        api.POST("/api/v1/projects/{projectId}/quizzes/weak-areas", {
+          params: { path: { projectId } },
+          body: input,
+        }),
+      ),
+  });
+}
+
 /** Starts quiz generation for a topic (GENERATE_QUIZ job). */
 export function useCreateQuiz(topicId: string) {
   const client = useQueryClient();

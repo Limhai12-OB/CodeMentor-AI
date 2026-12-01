@@ -115,6 +115,17 @@ class AssessmentController {
         input == null ? null : input.types());
   }
 
+  @PostMapping("/projects/{projectId}/quizzes/weak-areas")
+  @ResponseStatus(HttpStatus.ACCEPTED)
+  @Operation(
+      operationId = "createWeakAreasQuiz",
+      summary = "Generate a quiz on your weak concepts across topics (409 NOT_ENOUGH_MASTERY_DATA)")
+  QuizStarted createWeakAreasQuiz(
+      @PathVariable UUID projectId,
+      @RequestBody(required = false) @Nullable CreateQuizInput input) {
+    return quizzes.createWeakAreas(projectId, input == null ? null : input.questionCount());
+  }
+
   @GetMapping("/topics/{topicId}/quizzes")
   @Operation(summary = "Quizzes of a topic, newest first")
   List<QuizSummary> topicQuizzes(@PathVariable UUID topicId) {

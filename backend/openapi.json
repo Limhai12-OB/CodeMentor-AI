@@ -7541,6 +7541,43 @@
         "tags" : [ "Progress" ]
       }
     },
+    "/api/v1/projects/{projectId}/quizzes/weak-areas" : {
+      "post" : {
+        "operationId" : "createWeakAreasQuiz",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "projectId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateQuizInput"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuizStarted"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Generate a quiz on your weak concepts across topics (409 NOT_ENOUGH_MASTERY_DATA)",
+        "tags" : [ "Practice" ]
+      }
+    },
     "/api/v1/projects/{projectId}/recommendations" : {
       "get" : {
         "operationId" : "getRecommendations",

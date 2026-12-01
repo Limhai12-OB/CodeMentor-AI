@@ -15,7 +15,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | P6 Code Deep Dive | ✅ Done (G6 approved, v0.1.0-alpha) |
 | P7 Lessons | ✅ Done (G7 approved) |
 | P8 Practice Lab | ✅ Done (G8 approved, v0.2.0-beta). Question review and two-rater grading labels before v1.0 |
-| P9 Learning analytics | 🔵 In progress (7/11: history, sessions, mastery, recommendations, progress APIs, Dashboard, Progress screen) |
+| P9 Learning analytics | 🔵 In progress (8/11: history, sessions, mastery, recommendations, progress APIs, Dashboard, Progress screen, weak-areas quiz) |
 | P10 Hardening & release | ⬜ Not started |
 
 ## Working today (Phase 3): secure project import
@@ -76,7 +76,8 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - **Assessment history.**
   - **Learning history:** by day, with a filter and Load more.
   - **Reset progress:** you type the project name to confirm.
-- **Next:** the weak-areas quiz, then the AC coverage report for gate G9.
+- **Practice weak areas:** when a concept needs review or is developing, the Practice tab offers one quiz across the topics that cover it. It uses the same quality checks as topic quizzes.
+- **Next:** the optional coach note (off by default), then the AC coverage report for gate G9.
 
 ## Working since Phase 8 (v0.2.0-beta): quizzes and grading
 - **Quizzes per topic (API):** 3–10 questions of six types (multiple choice, true/false, code reading, explanation, short answer, debugging).
@@ -102,8 +103,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - **Grading (DS-GRD, 50 answers):** the same score on 3 seeds for 47/47, and no injection gained marks. Agreement with the labels is provisional until two raters have scored the set. 3 of 50 gradings failed format checks and stay pending.
 - **Not yet:**
   - human review of the generated questions (`docs/qa/G8_REVIEW_SHEET.md`);
-  - two-rater grading labels (`docs/qa/G8_GRADING_RATER_SHEET.md`);
-  - "Practice weak areas" (needs mastery, Phase 9).
+  - two-rater grading labels (`docs/qa/G8_GRADING_RATER_SHEET.md`).
 
 ## Working since Phase 7: lessons
 - **A lesson for every topic, built from your code:**

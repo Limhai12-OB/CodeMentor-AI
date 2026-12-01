@@ -15,7 +15,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | P6 Code Deep Dive | ✅ Done (G6 approved, v0.1.0-alpha) |
 | P7 Lessons | ✅ Done (G7 approved) |
 | P8 Practice Lab | ✅ Done (G8 approved, v0.2.0-beta). Question review and two-rater grading labels before v1.0 |
-| P9 Learning analytics | 🔵 In progress (3/11: history, sessions, mastery estimates) |
+| P9 Learning analytics | 🔵 In progress (4/11: history, sessions, mastery estimates, recommendation engine) |
 | P10 Hardening & release | ⬜ Not started |
 
 ## Working today (Phase 3): secure project import
@@ -61,7 +61,8 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - Disputed answers don't count.
   - The estimate is shown as a band (not enough data, needs review, developing, strong), never as "mastered".
   - It updates whenever a quiz is graded or a grade is disputed.
-- **Next:** recommendations, progress APIs, the Dashboard and Progress screens, and the weak-areas quiz.
+- **Recommendations (engine only, not shown yet):** up to 3 suggestions: the next topic in your path, a topic whose concept you're weak on, or a finished topic worth revisiting. Each comes with the facts behind it ("your last 3 answers on it were mostly incorrect"). The text comes from templates, not from the model.
+- **Next:** progress APIs, the Dashboard and Progress screens, and the weak-areas quiz.
 
 ## Working since Phase 8 (v0.2.0-beta): quizzes and grading
 - **Quizzes per topic (API):** 3–10 questions of six types (multiple choice, true/false, code reading, explanation, short answer, debugging).

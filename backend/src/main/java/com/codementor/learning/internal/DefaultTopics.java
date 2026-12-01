@@ -27,6 +27,41 @@ class DefaultTopics implements Topics {
   }
 
   @Override
+  public Optional<ActivePath> activePath(UUID projectId, UUID userId) {
+    Optional<UUID> pathId = repository.activePathId(projectId, userId);
+    if (pathId.isEmpty()) return Optional.empty();
+    Map<UUID, String> moduleTitles = new LinkedHashMap<>();
+    repository.modules(pathId.get()).forEach(m -> moduleTitles.put(m.id(), m.title()));
+    Map<UUID, LearningRepository.TopicFacts> facts = repository.topicFacts(pathId.get(), userId);
+    List<PathTopic> topics = new ArrayList<>();
+    for (LearningRepository.TopicRow t : repository.topics(pathId.get(), userId)) {
+      var f = facts.get(t.id());
+      List<String> concepts =
+          f == null || f.concepts().isEmpty() ? List.of(t.concept()) : f.concepts();
+      topics.add(
+          new PathTopic(
+              t.id(),
+              t.title(),
+              t.moduleId(),
+              moduleTitles.getOrDefault(t.moduleId(), ""),
+              t.status(),
+              t.difficulty(),
+              t.optional(),
+              t.generalConcept(),
+              concepts,
+              t.prerequisites(),
+              f == null ? null : f.completedAt(),
+              f == null ? 0 : f.anchorFanIn()));
+    }
+    String level =
+        repository
+            .profile(projectId, userId)
+            .map(LearningRepository.ProfileRow::level)
+            .orElse("INTERMEDIATE");
+    return Optional.of(new ActivePath(pathId.get(), level, List.copyOf(topics)));
+  }
+
+  @Override
   public Optional<TopicContext> context(UUID topicId, UUID userId) {
     Optional<UUID> pathId = repository.pathOfTopic(topicId);
     if (pathId.isEmpty()) return Optional.empty();

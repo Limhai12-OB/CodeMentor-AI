@@ -505,6 +505,34 @@ class LearningRepository {
         .list();
   }
 
+  /** Per-topic facts for recommendations: concepts, completion time and anchor fan-in. */
+  record TopicFacts(List<String> concepts, @Nullable Instant completedAt, int anchorFanIn) {}
+
+  Map<UUID, TopicFacts> topicFacts(UUID pathId, UUID userId) {
+    Map<UUID, TopicFacts> out = new HashMap<>();
+    jdbc.sql(
+            """
+            SELECT t.id,
+                   ARRAY(SELECT c.concept_key FROM topic_concept c WHERE c.topic_id = t.id ORDER BY c.concept_key) AS concepts,
+                   tp.completed_at,
+                   (SELECT count(*) FROM topic_anchor a JOIN symbol_relation r ON r.to_symbol_id = a.symbol_id
+                     WHERE a.topic_id = t.id AND r.confidence IN ('EXACT', 'NAME_MATCH') AND r.kind <> 'ANNOTATED_WITH') AS fan_in
+            FROM topic t LEFT JOIN topic_progress tp ON tp.topic_id = t.id AND tp.user_id = :u
+            WHERE t.path_id = :p
+            """)
+        .param("p", pathId)
+        .param("u", userId)
+        .query((rs, n) ->
+            out.put(
+                rs.getObject("id", UUID.class),
+                new TopicFacts(
+                    strings(rs.getArray("concepts")),
+                    instant(rs, "completed_at"),
+                    rs.getInt("fan_in"))))
+        .list();
+    return out;
+  }
+
   record ModuleRow(UUID id, UUID pathId, int position, String title, @Nullable String summary) {}
 
   List<ModuleRow> modules(UUID pathId) {

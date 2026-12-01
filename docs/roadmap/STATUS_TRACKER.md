@@ -19,10 +19,10 @@ Last updated: 2026-12-01 (Phase 9 in progress) · Source of task definitions: [T
 | P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
 | P8 | Practice Lab | 17 | 16 | ✅ Done (P8-16 rater labels deferred to before v1.0) | G8 (v0.2.0-beta) | ✅ 2026-12-01 (quiz generation → gemma3:4b, verifier qwen2.5:7b; reviews and rater labels before v1.0; beta tagged) |
-| P9 | Learning analytics | 11 | 3 | 🔵 In progress | G9 (v0.3.0-rc) | — |
+| P9 | Learning analytics | 11 | 4 | 🔵 In progress | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 157 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 158 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
 
 ## 2. Pending owner decisions
 
@@ -248,7 +248,7 @@ Last updated: 2026-12-01 (Phase 9 in progress) · Source of task definitions: [T
 | P9-01 | Flyway `V080`: learning_session, learning_event, concept_mastery | S | ✅ | 2026-12-01 | 7baa932 | `V080__progress.sql`: learning_session (partial unique: one open session), learning_event (type check, payload ≤ 2 KB, polymorphic ref), concept_mastery. ProgressIT |
 | P9-02 | Event recording (listeners on lesson/explanation/assessment/learning events) + sessio… | M | ✅ | 2026-12-01 | 7baa932 | `shared.LearningActivity` from learning (TopicProgressWriter, path), lesson, explanation (incl. cache hits, tutor questions) and assessment (attempt, first hint, dispute); `progress.ActivityRecorder` after commit, own tx, failures logged. Session upsert per §8.7 with race guard. ProgressIT (rules, 8 concurrent events → 1 session); assertions in AssessmentIT/LessonIT/ExplanationIT |
 | P9-03 | Mastery calculator (weights, bands) + recompute on grading/dispute | M | ✅ | 2026-12-01 | p9 commit 2 | `assessment.GradedAnswers` (graded answers with concepts, confidence, grader, dispute, time). `MasteryCalculator` (pure: 0.5^(age/14) × confidence × not-disputed; bands per AE §6). `MasteryUpdater` recomputes after QUIZ_ATTEMPTED / ANSWER_DISPUTED (own tx). MasteryCalculatorTest; AssessmentIT: dispute drops the answer from mastery and withdrawing restores it (AC-QZ-06). Also fixed a session race (a concurrent first event closed a fresh session) |
-| P9-04 | Recommendation engine (scoring, reason codes, templates) | M | ⬜ | | | |
+| P9-04 | Recommendation engine (scoring, reason codes, templates) | M | ✅ | 2026-12-01 | p9 commit 3 | `RecommendationEngine` (pure): AE §7.1 formula, candidates = open topics + stale completed ones, top 3 with at most one per kind, reason codes with facts (WEAK_CONCEPT, NEXT_IN_PATH, PREREQS_DONE, STALE), template text. A NEXT_TOPIC candidate with no reason is not recommended. `Topics.activePath` (learning API: status, difficulty, concepts, prerequisites, completion, anchor fan-in, learner level). RecommendationEngineTest (formula components, bands, staleness rules, kinds) |
 | P9-05 | Progress APIs: summary, mastery, history, sessions, recommendations, reset | M | ⬜ | | | |
 | P9-06 | Dashboard API + Dashboard UI (S1) | M | ⬜ | | | |
 | P9-07 | Progress UI (S8): topic progress, knowledge-estimate bands, history, assessments, rec… | L | ⬜ | | | |

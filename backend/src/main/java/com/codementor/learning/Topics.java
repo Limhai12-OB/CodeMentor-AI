@@ -45,6 +45,31 @@ public interface Topics {
   /** Status after a change (topic progress, FR-058). */
   record Progress(UUID topicId, String status, String source) {}
 
+  /**
+   * A topic of the active path with what progress needs for summaries and recommendations
+   * (ASSESSMENT_ENGINE.md §7.1).
+   *
+   * @param anchorFanIn incoming references to the topic's anchored symbols (project importance)
+   */
+  record PathTopic(
+      UUID topicId,
+      String title,
+      UUID moduleId,
+      String moduleTitle,
+      String status,
+      String difficulty,
+      boolean optional,
+      boolean generalConcept,
+      List<String> conceptKeys,
+      List<UUID> prerequisiteIds,
+      java.time.@org.jspecify.annotations.Nullable Instant completedAt,
+      int anchorFanIn) {}
+
+  /** The learner's active path, topics in path order. */
+  record ActivePath(UUID pathId, String learnerLevel, List<PathTopic> topics) {}
+
+  Optional<ActivePath> activePath(UUID projectId, UUID userId);
+
   Optional<TopicContext> context(UUID topicId, UUID userId);
 
   /**

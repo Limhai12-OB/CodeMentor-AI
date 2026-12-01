@@ -34,13 +34,17 @@ class ProgressRepository {
   UUID touchSession(UUID userId, UUID projectId) {
     Optional<UUID> open = extendOpen(userId, projectId);
     if (open.isPresent()) return open.get();
+    // Close only a session that is really stale: one opened a moment ago by a concurrent event
+    // (not yet visible to extendOpen) must stay open, and the insert below then joins it.
     jdbc.sql(
             """
             UPDATE learning_session SET ended_at = last_activity_at
             WHERE user_id = :u AND project_id = :p AND ended_at IS NULL
+              AND last_activity_at <= now() - make_interval(mins => :timeout)
             """)
         .param("u", userId)
         .param("p", projectId)
+        .param("timeout", SESSION_TIMEOUT_MINUTES)
         .update();
     Optional<UUID> created =
         jdbc.sql(

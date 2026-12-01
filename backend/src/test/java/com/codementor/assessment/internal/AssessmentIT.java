@@ -81,6 +81,14 @@ class AssessmentIT extends AbstractFixtureIT {
     anchorEnd = anchor.path("endLine").asInt();
   }
 
+  private int masteryEvidence() {
+    return jdbc.sql(
+            "SELECT evidence_count FROM concept_mastery WHERE project_id = :p AND concept_key = 'spring.tx'")
+        .param("p", project)
+        .query(Integer.class)
+        .single();
+  }
+
   static String q(String json) {
     return json;
   }
@@ -304,14 +312,21 @@ class AssessmentIT extends AbstractFixtureIT {
   @Order(3)
   void disputesAndHistory_AC_QZ_05() throws Exception {
     String base = "/api/v1/attempts/" + attempt + "/answers/" + questionId(2) + "/dispute";
+    // P9-03: grading produced a mastery estimate for the topic's concept.
+    int counted = masteryEvidence();
+    assertThat(counted).isPositive();
     HttpResponse<String> d =
         send("POST", base, "{\"reason\": \"I think my answer was fine.\"}", Map.of());
     assertThat(d.statusCode()).as(d.body()).isEqualTo(200);
     assertThat(json.readTree(d.body()).path("disputed").asBoolean()).isTrue();
     assertThat(json.readTree(d.body()).path("disputeReason").asString())
         .isEqualTo("I think my answer was fine.");
+    // AC-QZ-06: a disputed answer no longer counts towards mastery...
+    assertThat(masteryEvidence()).isEqualTo(counted - 1);
     HttpResponse<String> u = send("DELETE", base, "", Map.of());
     assertThat(json.readTree(u.body()).path("disputed").asBoolean()).isFalse();
+    // ...and counts again once the dispute is withdrawn.
+    assertThat(masteryEvidence()).isEqualTo(counted);
 
     JsonNode page = getJson("/api/v1/projects/" + project + "/attempts");
     assertThat(page.path("totalItems").asInt()).isEqualTo(1);

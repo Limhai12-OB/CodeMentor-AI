@@ -15,7 +15,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | P6 Code Deep Dive | ✅ Done (G6 approved, v0.1.0-alpha) |
 | P7 Lessons | ✅ Done (G7 approved) |
 | P8 Practice Lab | ✅ Done (G8 approved, v0.2.0-beta). Question review and two-rater grading labels before v1.0 |
-| P9 Learning analytics | 🔵 In progress (2/11: history and sessions) |
+| P9 Learning analytics | 🔵 In progress (3/11: history, sessions, mastery estimates) |
 | P10 Hardening & release | ⬜ Not started |
 
 ## Working today (Phase 3): secure project import
@@ -56,7 +56,12 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - opening and finishing lessons, topic status changes, new learning paths, explanations and tutor questions, quiz attempts, first hint use, and disputes are recorded per project;
   - only metadata is stored (type, what it refers to, small values such as a score), never your answers or messages.
 - **Study sessions:** activity is grouped into study sessions. A session ends after 30 idle minutes, and only gaps of up to 5 minutes count as study time.
-- **Next:** mastery estimates, recommendations, progress APIs, the Dashboard and Progress screens, and the weak-areas quiz.
+- **Knowledge estimates (computed, not shown yet):** per concept, from your graded quiz answers.
+  - Recent answers count more (half the weight every 14 days), and less confident AI grades count less.
+  - Disputed answers don't count.
+  - The estimate is shown as a band (not enough data, needs review, developing, strong), never as "mastered".
+  - It updates whenever a quiz is graded or a grade is disputed.
+- **Next:** recommendations, progress APIs, the Dashboard and Progress screens, and the weak-areas quiz.
 
 ## Working since Phase 8 (v0.2.0-beta): quizzes and grading
 - **Quizzes per topic (API):** 3–10 questions of six types (multiple choice, true/false, code reading, explanation, short answer, debugging).

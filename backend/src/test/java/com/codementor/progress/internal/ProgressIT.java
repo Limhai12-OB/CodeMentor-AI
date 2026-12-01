@@ -105,7 +105,7 @@ class ProgressIT extends AbstractIntegrationTest {
 
   @Test
   void concurrentEventsNeverDuplicateASession() throws Exception {
-    int n = 8;
+    int n = 16;
     ExecutorService pool = Executors.newFixedThreadPool(n);
     CountDownLatch start = new CountDownLatch(1);
     try {

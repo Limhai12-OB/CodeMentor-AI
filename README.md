@@ -44,6 +44,8 @@ Checks: `cd backend && ./mvnw verify` (needs Docker; `-Plive-ai` adds tests agai
 
 | Doc | Purpose |
 |---|---|
+| [**User guide**](docs/USER_GUIDE.md) | Using CodeMentor: import, explore, learn, practise, track progress, settings, privacy, limitations, troubleshooting |
+| [QA reports](docs/qa/) | Acceptance-criteria coverage, security, accessibility and error-state audits, review sheets |
 | [PRD](docs/product/PRD.md) | Problem, goals, modules, requirements (FR/NFR), acceptance criteria, risks |
 | [Personas](docs/product/USER_PERSONAS.md) · [User stories](docs/product/USER_STORIES.md) · [MVP scope](docs/product/MVP_SCOPE.md) | Who it's for, what they need, what's in and out of the MVP |
 | [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) | Principles, containers, deployment, observability, ADRs, links to backend / frontend / AI / repository processing / security / API docs |

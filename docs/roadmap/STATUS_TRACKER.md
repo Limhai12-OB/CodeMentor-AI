@@ -267,7 +267,7 @@ Last updated: 2026-12-01 (Phase 10 in progress) · Source of task definitions: [
 | P10-04 | Accessibility audit (axe all pages, keyboard flows, VoiceOver pass) + fixes | M | 🔵 | 2026-12-01 | p10 commit 2 | `docs/qa/ACCESSIBILITY_AUDIT.md`: axe on every page at 3 viewports (Practice home added), keyboard-only quiz journey, route-focus race fixed (the CI flake). **Open:** VoiceOver pass and full keyboard walkthrough (owner, manual) |
 | P10-05 | Responsive audit 1280/1024/768 + fixes | S | ✅ | 2026-12-01 | p10 commit 2 | Every axe scan also asserts no horizontal page scrolling at ≥ 768 px (UX §8); all pages pass at 1280/1024/768. No fixes needed |
 | P10-06 | Error-state audit: S10 catalogue E1–E26 each verified | M | ✅ | 2026-12-01 | p10 commit 3 | `docs/qa/ERROR_STATE_AUDIT.md`: all 26 states verified by automated tests. Found and fixed: E7 cold-model notice was missing (new `loading` SSE event from the backend; all streaming screens show it), and E17 had no panel test (added). ExplanationIT cold/warm test |
-| P10-07 | Full E2E suite (13 journeys) in CI with stub Ollama | M | ⬜ | | | |
+| P10-07 | Full E2E suite (13 journeys) in CI with stub Ollama | M | 🔵 | 2026-12-01 | p10 commit 9 | All 13 journeys mapped to passing tests (`docs/qa/E2E_JOURNEYS.md`); added journeys.spec for J2, J10, J12, J13. 103 browser tests at 3 viewports. **Open:** CI run (owner chose to skip CI for now, issue #10); the planned Docker/WireMock e2e environment wasn't built (mocked API + backend ITs instead) |
 | P10-08 | Live smoke checklist with real Ollama (journeys 1, 4, 7, 8) | S | ⬜ | | | |
 | P10-09 | Full AI evaluation re-run + README summary | M | ⬜ | | | |
 | P10-10 | Full-stack Docker profile (app images, standalone Next, host.docker.internal) | M | ⬜ | | | |

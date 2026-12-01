@@ -15,7 +15,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | P6 Code Deep Dive | ✅ Done (G6 approved, v0.1.0-alpha) |
 | P7 Lessons | ✅ Done (G7 approved) |
 | P8 Practice Lab | ✅ Done (G8 approved, v0.2.0-beta). Question review and two-rater grading labels before v1.0 |
-| P9 Learning analytics | 🔵 In progress (6/11: history, sessions, mastery, recommendations, progress APIs, Dashboard) |
+| P9 Learning analytics | 🔵 In progress (7/11: history, sessions, mastery, recommendations, progress APIs, Dashboard, Progress screen) |
 | P10 Hardening & release | ⬜ Not started |
 
 ## Working today (Phase 3): secure project import
@@ -69,7 +69,14 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - **Learning progress:** topics completed per project.
   - **Recent activity:** your latest learning actions across projects.
   - AI status and recent projects stay; installation facts and privacy now share one card.
-- **Next:** the Progress screen, and the weak-areas quiz.
+- **Progress tab (per project):**
+  - **Topic progress:** per module.
+  - **Knowledge estimate:** shown as bands with how many answers they're based on. The number appears only in details, labelled approximate. Disputed answers are listed as excluded.
+  - **Recommendations** with their reasons.
+  - **Assessment history.**
+  - **Learning history:** by day, with a filter and Load more.
+  - **Reset progress:** you type the project name to confirm.
+- **Next:** the weak-areas quiz, then the AC coverage report for gate G9.
 
 ## Working since Phase 8 (v0.2.0-beta): quizzes and grading
 - **Quizzes per topic (API):** 3–10 questions of six types (multiple choice, true/false, code reading, explanation, short answer, debugging).

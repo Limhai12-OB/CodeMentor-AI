@@ -9,6 +9,7 @@ const SECTIONS = [
   { segment: "", label: "Overview" },
   { segment: "learn", label: "Learn" },
   { segment: "practice", label: "Practice" },
+  { segment: "progress", label: "Progress" },
   { segment: "code", label: "Code" },
   { segment: "search", label: "Search" },
   { segment: "tutor", label: "Tutor" },

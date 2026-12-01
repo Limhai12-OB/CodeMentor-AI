@@ -544,7 +544,7 @@ Use per screen when implementing (each line ticks only when verified by tests or
 | S5b Tutor | ☑ | ☑ E5, E8, E17, E18 | ☑ | ☑ | ☑ | ☑ | ☑ |
 | S6 Lesson | ☑ | ☑ E9, E17 | ☑ | ☑ | ☑ | ☑ | ☑ |
 | S7/S7a/S7b Practice | ☑ (weak-areas quiz needs mastery, P9; best score shown instead of bands until P9) | ☑ E13, E20, E21, E24 | ☑ | ☑ | ☑ | ☑ (live e2e with P8-17) | ☑ |
-| S8 Progress | ☐ | ☐ E20–E22 | ☐ | ☐ | ☐ | ☐ | ☐ |
+| S8 Progress | ☑ (details popover links to the topic; contributing answers aren't listed individually) | ☑ E20–E22 | ☑ | ☑ | ☑ | ☑ (progress APIs, AssessmentIT) | ☑ |
 | S9/S9a Settings | ☐ | ☐ E5, E6 | ☐ | ☐ | ☐ | ☐ | ☐ |
 
 ### 2.3 Cross-cutting checks (each milestone)

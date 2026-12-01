@@ -279,6 +279,8 @@ The guard catches the cross-project case. A misattributed class from the same pr
 - **(A) gemma3:4b generates, qwen2.5:7b verifies:** independent families, 12/14 quizzes, validity 0.88.
 - **(B) qwen2.5:7b does both:** 14/14, validity 0.96, but the model checks its own questions.
 
+**Approved at G8 (2026-12-01): option A.** `QUIZ_GENERATION` defaults to gemma3:4b (`AiSettings`; migration `V067` for untouched installs), and `QUIZ_VERIFICATION` stays on qwen2.5:7b. The question review and the two-rater grading labels are deferred to before v1.0, together with the G6 and G7 ratings.
+
 ### DS-GRD: grading
 
 **Harness:** `GradingLiveAiIT` (`./mvnw verify -Plive-ai -Dit.test=GradingLiveAiIT [-Dgrd.model=…] [-Dgrd.labels=<yaml>]`).

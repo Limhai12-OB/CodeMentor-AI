@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 Task-level progress, gates, and pending decisions are tracked in **[roadmap/STATUS_TRACKER.md](roadmap/STATUS_TRACKER.md)**. This file summarises what works for users and developers.
 
@@ -8,9 +8,14 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 |---|---|
 | P0 Project preparation | ✅ All 6 tasks done (incl. development standards and setup guide) |
 | P1 Application foundation | ✅ Done |
-| P2 Ollama integration | ✅ Implemented and verified. Awaiting owner review (gates G2a and G2) |
-| P3 Project import | ✅ Implemented and verified. **Awaiting owner review (gate G3)** |
-| P4–P10 | ⬜ Not started |
+| P2 Ollama integration | ✅ Implemented and verified (no recorded G2 decision; the owner proceeded to P3) |
+| P3 Project import | ✅ Done (G3 approved) |
+| P4 Repository intelligence | ✅ Done (G4a, G4 approved) |
+| P5 Learning path | ✅ Done (G5 approved) |
+| P6 Code Deep Dive | ✅ Done (G6 approved, v0.1.0-alpha) |
+| P7 Lessons | ✅ Done (G7 approved) |
+| P8 Practice Lab | ✅ Done (G8 approved, v0.2.0-beta). Question review and two-rater grading labels before v1.0 |
+| P9–P10 | ⬜ Not started |
 
 ## Working today (Phase 3): secure project import
 
@@ -45,7 +50,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - Covered by four fixture projects with reviewed golden files.
   - Search quality, live bge-m3 hybrid recall@10: next-blog 0.933, express-todo 1.000.
 
-## Implemented in Phase 8 (awaiting gate G8): quizzes and grading
+## Working since Phase 8 (v0.2.0-beta): quizzes and grading
 - **Quizzes per topic (API):** 3–10 questions of six types (multiple choice, true/false, code reading, explanation, short answer, debugging).
   - Code is the project's own lines, inserted by the system.
   - Debugging questions are about a deterministic change, such as a removed `@Transactional` or a flipped condition. The model never invents bugs.
@@ -65,14 +70,14 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - results with feedback, the rubric, confidence, sources, disputes and pending evaluations;
   - "Take quiz" links from the lesson and the Learning Map.
 - **Evaluated live** (MODEL_EVALUATION Run #7):
-  - **Quizzes (DS-QZ, 14 topics):** qwen2.5:7b 14/14 quizzes, 0.96 of generated questions valid. gemma3:4b 12/14, 0.88. qwen3:4b, the current default, 0/14 (reasoning uses up the output budget), so routing is decided at G8.
+  - **Quizzes (DS-QZ, 14 topics):** qwen2.5:7b 14/14 quizzes, 0.96 of generated questions valid. gemma3:4b 12/14, 0.88. qwen3:4b 0/14 (reasoning uses up the output budget). Since G8, gemma3:4b writes quizzes and qwen2.5:7b checks them.
   - **Grading (DS-GRD, 50 answers):** the same score on 3 seeds for 47/47, and no injection gained marks. Agreement with the labels is provisional until two raters have scored the set. 3 of 50 gradings failed format checks and stay pending.
 - **Not yet:**
   - human review of the generated questions (`docs/qa/G8_REVIEW_SHEET.md`);
   - two-rater grading labels (`docs/qa/G8_GRADING_RATER_SHEET.md`);
   - "Practice weak areas" (needs mastery, Phase 9).
 
-## Working since Phase 7 (in progress): lessons
+## Working since Phase 7: lessons
 - **A lesson for every topic, built from your code:**
   - concept, why it exists here, how this project implements it, step-by-step walkthrough, analogy, common mistakes, summary and self-checks;
   - the code shown is the project's own, verbatim (masked secrets stay masked);

@@ -90,7 +90,7 @@ One `QUIZ_VERIFICATION` call (default qwen2.5:7b, temperature 0) answers all obj
 {"answers": [{"questionId": "q1", "choice": 2, "confidence": "high|medium|low",
               "issue": null | "AMBIGUOUS" | "NOT_ANSWERABLE_FROM_EVIDENCE" | "MULTIPLE_CORRECT"}]}
 ```
-Keep a question only if `choice == key` and `issue == null`. Free-text questions are checked for `issue` only (the verifier is asked whether the question is answerable from the evidence). This catches wrong keys and ambiguous questions cheaply, using a different model family than the generator by default (qwen2.5 vs qwen3), which reduces shared blind spots.
+Keep a question only if `choice == key` and `issue == null`. Free-text questions are checked for `issue` only (the verifier is asked whether the question is answerable from the evidence). This catches wrong keys and ambiguous questions cheaply, using a different model family than the generator by default (qwen2.5 verifies gemma3 since G8), which reduces shared blind spots.
 
 ### 4.4 Debugging questions: deterministic mutations
 The model never invents bugs in the learner's code. A **mutation operator** (applied with AST positions from the analyzers) produces the modified snippet, and the model only writes the question around a known change.

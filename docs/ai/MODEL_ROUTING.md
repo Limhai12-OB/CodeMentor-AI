@@ -75,11 +75,13 @@ The PRD FR-133 task list gains one task, **`EXPLANATION_DEEP`**, to realise the 
 | `EXPLANATION` | **gemma3:4b** (changed at G6, 2026-11-30) | qwen2.5:7b | llama3.2:3b |
 | `EXPLANATION_DEEP` | **qwen2.5:7b** | qwen3:4b | qwen3:4b |
 | `LESSON_GENERATION` | **gemma3:4b** (changed at G5, 2026-11-30) | qwen3:4b | gemma3:4b |
-| `QUIZ_GENERATION` | **qwen3:4b** | qwen2.5:7b | qwen2.5:7b |
+| `QUIZ_GENERATION` | **gemma3:4b** (changed at G8, 2026-12-01) | qwen2.5:7b | qwen2.5:7b |
 | `QUIZ_VERIFICATION` | **qwen2.5:7b** | qwen3:4b | qwen3:4b |
 | `ANSWER_EVALUATION` | **qwen2.5:7b** | qwen3:4b | qwen3:4b |
 | `QUICK_TASK` | **llama3.2:3b** | qwen3:4b | qwen3:4b |
 | `EMBEDDING` | **bge-m3:latest** | — | **none** (vectors from another model are incompatible) |
+
+**G8 decision (2026-12-01):** `QUIZ_GENERATION` defaults to gemma3:4b, and verification stays on qwen2.5:7b, a different family as ASSESSMENT_ENGINE §4.3 asks. In MODEL_EVALUATION Run #7 (prompt v2), qwen3:4b generated 0/14 quizzes. gemma3:4b generated 12/14 with 0.88 of questions valid. qwen2.5:7b generated 14/14 with 0.96, but it would then verify its own questions. Migration `V067` switches existing installs only where the route still has the old default.
 
 **G6 decision (2026-11-30):** `EXPLANATION` and `TUTOR_CHAT` default to gemma3:4b; `EXPLANATION_DEEP` stays on qwen2.5:7b. In MODEL_EVALUATION Run #5, qwen3:4b returned empty answers for 9/9 explanations and 8/8 chat answers, while gemma3:4b answered 22/22 with every displayed citation valid. Migration `V064` switches existing installs only where the route still has the old default.
 

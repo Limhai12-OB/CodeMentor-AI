@@ -112,7 +112,9 @@ class AiIT extends AbstractIntegrationTest {
     assertThat(qwen3.path("thinking").asString()).isEqualTo("ALWAYS");
     assertThat(qwen3.path("estimatedResidentBytesAtDefaultCtx").asLong())
         .isGreaterThan(2_497_293_918L);
-    assertThat(qwen3.path("assignedTo").toString()).contains("QUIZ_GENERATION");
+    // G8: quiz generation moved to gemma3:4b; qwen3:4b is now only a fallback.
+    assertThat(find(models, "name", "gemma3:4b").path("assignedTo").toString())
+        .contains("QUIZ_GENERATION");
     JsonNode bge = find(models, "name", "bge-m3:latest");
     assertThat(bge.path("embeddingDim").asInt()).isEqualTo(1024); // probed with a real /api/embed
     assertThat(find(models, "name", "llama3.2:3b").path("thinking").asString()).isEqualTo("NONE");
@@ -334,8 +336,24 @@ class AiIT extends AbstractIntegrationTest {
 
   // ----------------------------------------------------------------- health check (FR-135)
 
+  /** No default routes to qwen3:4b since G8; tests of always-thinking behaviour opt in. */
+  private void routeQuizzesToQwen3() {
+    try {
+      HttpResponse<String> r =
+          send(
+              "PUT",
+              "/api/v1/ai/routing/QUIZ_GENERATION",
+              "{\"model\":\"qwen3:4b\",\"fallbackModel\":\"qwen2.5:7b\",\"temperature\":0.5,\"numCtx\":8192,\"numPredict\":2500}",
+              Map.of());
+      assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+    } catch (Exception e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
   @Test
   void healthCheckProbesEachModelOnceAndLeavesNothingLoaded() throws Exception {
+    routeQuizzesToQwen3();
     JsonNode report = body(send("POST", "/api/v1/ai/health-check", "{}", Map.of()));
     assertThat(report.path("ollama").path("reachable").asBoolean()).isTrue();
     assertThat(report.path("tasks")).hasSize(TaskType.values().length);
@@ -373,7 +391,8 @@ class AiIT extends AbstractIntegrationTest {
 
   @Test
   void generationStreamsAndLogsMetadataOnly() {
-    // A task still routed to the always-thinking qwen3:4b (explanations moved to gemma3:4b at G6).
+    // A task routed to the always-thinking qwen3:4b (no default uses it as primary since G8).
+    routeQuizzesToQwen3();
     OLLAMA.enqueueChat(ChatScript.ok("thinking...", "Hello there"));
     var result = gateway.generate(chat(TaskType.QUIZ_GENERATION));
     assertThat(result.content()).isEqualTo("Hello there");

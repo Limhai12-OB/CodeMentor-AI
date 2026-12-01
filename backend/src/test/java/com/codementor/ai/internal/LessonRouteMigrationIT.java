@@ -10,7 +10,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
-/** V062 (G5 decision): only the untouched old LESSON_GENERATION default moves to gemma3:4b. */
+/**
+ * Route-default migrations: V062 (G5, lessons), V064 (G6, explanations/chat), V067 (G8, quizzes).
+ * Only untouched old defaults move; a user's choice is kept.
+ */
 class LessonRouteMigrationIT extends AbstractIntegrationTest {
 
   @Autowired JdbcClient jdbc;
@@ -74,6 +77,22 @@ class LessonRouteMigrationIT extends AbstractIntegrationTest {
     assertThat(AiSettings.defaultRoutes().get(com.codementor.ai.TaskType.EXPLANATION).model())
         .isEqualTo("gemma3:4b");
     assertThat(AiSettings.defaultRoutes().get(com.codementor.ai.TaskType.TUTOR_CHAT).model())
+        .isEqualTo("gemma3:4b");
+  }
+
+  @Test
+  void v067MovesTheUntouchedQuizDefaultToGemma() throws Exception {
+    String sql =
+        new ClassPathResource("db/migration/V067__quiz_route_default.sql")
+            .getContentAsString(StandardCharsets.UTF_8);
+    setTask("QUIZ_GENERATION", "qwen3:4b", "qwen2.5:7b");
+    jdbc.sql(sql).update();
+    assertThat(model("QUIZ_GENERATION")).isEqualTo("gemma3:4b");
+    setTask("QUIZ_GENERATION", "llama3.2:3b", "qwen2.5:7b"); // a user's own choice
+    jdbc.sql(sql).update();
+    assertThat(model("QUIZ_GENERATION")).isEqualTo("llama3.2:3b");
+    setTask("QUIZ_GENERATION", "gemma3:4b", "qwen2.5:7b");
+    assertThat(AiSettings.defaultRoutes().get(com.codementor.ai.TaskType.QUIZ_GENERATION).model())
         .isEqualTo("gemma3:4b");
   }
 

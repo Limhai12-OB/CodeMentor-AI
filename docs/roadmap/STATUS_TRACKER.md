@@ -20,9 +20,9 @@ Last updated: 2026-12-01 (Phase 10 in progress) · Source of task definitions: [
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
 | P8 | Practice Lab | 17 | 16 | ✅ Done (P8-16 rater labels deferred to before v1.0) | G8 (v0.2.0-beta) | ✅ 2026-12-01 (quiz generation → gemma3:4b, verifier qwen2.5:7b; reviews and rater labels before v1.0; beta tagged) |
 | P9 | Learning analytics | 11 | 10 | ✅ Done (P9-10 skipped: FR-157 declined) | G9 (v0.3.0-rc) | ✅ 2026-12-01 (FR-157 declined; partial ACs and human ratings before v1.0; rc tagged) |
-| P10 | Hardening & release | 16 | 9 | 🔵 In progress | G10 (v1.0.0) | — |
+| P10 | Hardening & release | 16 | 10 | 🔵 In progress (P10-15 skipped) | G10 (v1.0.0) | — |
 
-**Overall:** 173 / 183 tasks done (P4-33 dropped as not needed; P5-10 and P9-10 skipped, FR-157 declined).
+**Overall:** 174 / 183 tasks done (P4-33 dropped as not needed; P5-10 and P9-10 skipped, FR-157 declined).
 
 ## 2. Pending owner decisions
 
@@ -261,7 +261,7 @@ Last updated: 2026-12-01 (Phase 10 in progress) · Source of task definitions: [
 
 | ID | Task | Size | Status | Date | Commit | Notes |
 |---|---|---|---|---|---|---|
-| P10-01 | Security review (SEC checklist, egress test, injection fixtures, dependency audit, gitleaks) + fixes | M | 🔵 | 2026-12-01 | p10 commit 1 | SECURITY_TEST_REPORT §6: egress guard over the whole IT suite (AC-AI-07), secrets reach the model only masked, injection containment evidence, Ollama response bounds (QA-005 fixed), critical `cross-spawn` advisory fixed (override + shadcn → dev), REPO-1 resolved. **Open:** backend dependency scan (REL-06) and CI gitleaks result (REL-07), both blocked on CI access; CI red (issue #10) |
+| P10-01 | Security review (SEC checklist, egress test, injection fixtures, dependency audit, gitleaks) + fixes | M | ✅ | 2026-12-01 | p10 commit 1 | SECURITY_TEST_REPORT §6: egress guard over the whole IT suite (AC-AI-07), secrets reach the model only masked, injection containment evidence, Ollama response bounds (QA-005 fixed), critical `cross-spawn` advisory fixed (override + shadcn → dev), REPO-1 resolved. Backend dependency scan (REL-06) skipped by the owner (2026-12-01); CI gitleaks result (REL-07) and CI red (issue #10) left as CI is skipped for now |
 | P10-02 | Performance vs NFR-001…004, 070…073 + fixes → `PERFORMANCE.md` | M | ✅ | 2026-12-01 | p10 commit 7 | PERFORMANCE Run #2: NFR-001/002 met with no regression; NFR-003 measured live (warm first token 1.0–1.2 s, cold 9–11 s); NFR-070 ≈ 0.52 GB; NFR-071/072 met. **NFR-073 index storage 9.7× (target 3×) not met**: owner decision at G10 (restate the budget and/or `halfvec`). `LatencyLiveAiIT` added |
 | P10-03 | Resource tuning: memory modes measured, final default routing, JVM/PG settings | S | ✅ | 2026-12-01 | p10 commit 8 | JVM heap capped at 1 GB with G1 and exit on OOM, for spring-boot:run and the Docker image (verified on a real start: RSS ≈ 320 MB). PG settings kept (256 MB shared buffers). Final routing table recorded in MODEL_EVALUATION. Memory modes: behaviour covered by AiIT, sizes from MODEL_ROUTING §2 estimates (not re-measured live) |
 | P10-04 | Accessibility audit (axe all pages, keyboard flows, VoiceOver pass) + fixes | M | 🔵 | 2026-12-01 | p10 commit 2 | `docs/qa/ACCESSIBILITY_AUDIT.md`: axe on every page at 3 viewports (Practice home added), keyboard-only quiz journey, route-focus race fixed (the CI flake). **Open:** VoiceOver pass and full keyboard walkthrough (owner, manual) |
@@ -275,7 +275,7 @@ Last updated: 2026-12-01 (Phase 10 in progress) · Source of task definitions: [
 | P10-12 | Migration upgrade test from `v0.3.0-rc` schema with seed data | S | ✅ | 2026-12-01 | p10 commit 4 | `MigrationUpgradeIT`: a separate database migrated to the v0.1.0-alpha schema (V064), seeded (project, active path, topic, completed progress, the old quiz route and a user-chosen route), then upgraded to the latest. Data intact, V067 converts only the untouched default, new tables empty, nothing pending, rerun is a no-op. No migrations after V080 yet, so the v0.3.0-rc → current step is empty |
 | P10-13 | User guide (`docs/USER_GUIDE.md`) + README final (setup, models, limitations) | M | 🔵 | 2026-12-01 | p10 commit 6 | `docs/USER_GUIDE.md` written: before you start, import, explore, learn, practise, progress, settings and privacy, limitations, troubleshooting; every UI label checked against the code. Linked from the README. README final pass at release (P10-16) |
 | P10-14 | "About analysis" limitations page + Privacy page final review | S | ✅ | 2026-12-01 | p10 commit 7 | Settings → About: version, what static analysis detects and doesn't (REPOSITORY_PROCESSING §5.3), relation confidence, AI and secret limits. Privacy page completed per S9a: data size per project, cache sizes with a confirmed Clear caches (`GET /system/caches`, `POST /system/caches/clear`). AboutSettings.test, PrivacySettings.test, SearchIT, e2e axe |
-| P10-15 | UX polish from pilot feedback (bounded list approved by the owner) | M | ⬜ | | | |
+| P10-15 | UX polish from pilot feedback (bounded list approved by the owner) | M | ⏭ | 2026-12-01 | — | Skipped by the owner (2026-12-01): no pilot has run, so there is no feedback list |
 | P10-16 | Release `v1.0.0`: changelog, tag, final report → gate G10 | S | ⬜ | | | |
 
 ## 4. Issue log

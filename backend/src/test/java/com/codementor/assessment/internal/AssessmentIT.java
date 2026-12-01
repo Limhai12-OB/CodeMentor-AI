@@ -15,6 +15,8 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -26,6 +28,8 @@ import tools.jackson.databind.JsonNode;
 class AssessmentIT extends AbstractFixtureIT {
 
   static final FakeOllama OLLAMA = new FakeOllama();
+  @Autowired JdbcClient jdbc;
+
   static UUID project;
   static UUID topic; // spring.tx: anchored to PetService#addPet
   static int anchorStart;
@@ -316,6 +320,41 @@ class AssessmentIT extends AbstractFixtureIT {
     assertThat(item.path("aiEvaluated").asInt()).isEqualTo(1);
     assertThat(item.path("pending").asInt()).isZero();
     assertThat(getJson("/api/v1/quizzes/" + quiz + "/attempts")).hasSize(1);
+
+    // P9-02: the path, the attempt, the hint, the auto-completion and both dispute changes are in
+    // the learning history, in one study session; no learner text is copied into it.
+    List<String> types =
+        jdbc.sql("SELECT type FROM learning_event WHERE project_id = :p ORDER BY created_at, id")
+            .param("p", project)
+            .query(String.class)
+            .list();
+    assertThat(types)
+        .contains("PATH_GENERATED", "HINT_USED", "QUIZ_ATTEMPTED", "TOPIC_STATUS_CHANGED")
+        .filteredOn("ANSWER_DISPUTED"::equals)
+        .hasSize(2);
+    assertThat(types).filteredOn("HINT_USED"::equals).hasSize(1);
+    assertThat(
+            jdbc.sql(
+                    "SELECT payload->>'to' FROM learning_event WHERE project_id = :p AND type = 'TOPIC_STATUS_CHANGED' AND topic_id = :t")
+                .param("p", project)
+                .param("t", topic)
+                .query(String.class)
+                .list())
+        .contains("COMPLETED");
+    assertThat(
+            jdbc.sql(
+                    "SELECT count(*) FROM learning_event WHERE project_id = :p AND payload::text LIKE '%answer was fine%'")
+                .param("p", project)
+                .query(Long.class)
+                .single())
+        .isZero();
+    assertThat(
+            jdbc.sql(
+                    "SELECT count(*) FROM learning_session WHERE project_id = :p AND ended_at IS NULL")
+                .param("p", project)
+                .query(Long.class)
+                .single())
+        .isEqualTo(1);
   }
 
   @Test

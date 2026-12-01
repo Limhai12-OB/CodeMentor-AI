@@ -28,6 +28,10 @@ import tools.jackson.databind.JsonNode;
 class ExplanationIT extends AbstractFixtureIT {
 
   static final FakeOllama OLLAMA = new FakeOllama();
+
+  @org.springframework.beans.factory.annotation.Autowired
+  org.springframework.jdbc.core.simple.JdbcClient jdbc;
+
   static UUID project;
 
   @Autowired CodeFacts code;
@@ -155,6 +159,14 @@ class ExplanationIT extends AbstractFixtureIT {
     assertThat(again.getFirst().data().path("stale").asBoolean()).isFalse();
     assertThat(again.getLast().data().path("id").asString()).isEqualTo(done.path("id").asString());
     assertThat(OLLAMA.requests("/api/chat")).hasSize(chatsBefore + 1);
+    // P9-02: both requests are learning history, the generated one and the cache hit.
+    assertThat(
+            jdbc.sql(
+                    "SELECT type || ':' || (payload->>'cached') || ':' || (payload->>'targetType') FROM learning_event WHERE ref_id = :id ORDER BY created_at, id")
+                .param("id", UUID.fromString(done.path("id").asString()))
+                .query(String.class)
+                .list())
+        .containsExactly("EXPLANATION_REQUESTED:false:SYMBOL", "EXPLANATION_REQUESTED:true:SYMBOL");
 
     // Stored and readable.
     JsonNode stored =

@@ -5,12 +5,14 @@ import com.codementor.assessment.internal.AttemptRepository.AttemptRow;
 import com.codementor.assessment.internal.QuizRepository.QuestionRow;
 import com.codementor.assessment.internal.QuizRepository.QuizRow;
 import com.codementor.learning.Topics;
+import com.codementor.shared.LearningActivity;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 /** Attempt totals and topic completion (shared by submission and the grading job). */
@@ -20,8 +22,14 @@ class AttemptScoring {
   private final AttemptRepository attempts;
   private final QuizRepository quizzes;
   private final Topics topics;
+  private final ApplicationEventPublisher events;
 
-  AttemptScoring(AttemptRepository attempts, QuizRepository quizzes, Topics topics) {
+  AttemptScoring(
+      AttemptRepository attempts,
+      QuizRepository quizzes,
+      Topics topics,
+      ApplicationEventPublisher events) {
+    this.events = events;
     this.attempts = attempts;
     this.quizzes = quizzes;
     this.topics = topics;
@@ -54,6 +62,21 @@ class AttemptScoring {
     BigDecimal score = GradingRules.attemptScore(scores);
     attempts.submitted(attemptId, pending ? statusWhilePending : "GRADED", correct, total, score);
     QuizRow quiz = quizzes.quiz(a.quizId()).orElseThrow();
+    // History and mastery (FR-111, FR-114): once at submission, again when pending grading ends.
+    Map<String, Object> payload = new LinkedHashMap<>();
+    payload.put("status", pending ? statusWhilePending : "GRADED");
+    if (score != null) payload.put("score", score.doubleValue());
+    payload.put("objectiveCorrect", correct);
+    payload.put("objectiveTotal", total);
+    events.publishEvent(
+        new LearningActivity(
+            LearningActivity.Type.QUIZ_ATTEMPTED,
+            quiz.projectId(),
+            a.userId(),
+            quiz.topicId(),
+            "ATTEMPT",
+            attemptId,
+            payload));
     if (!pending && GradingRules.passes(score) && quiz.topicId() != null) {
       topics.advance(quiz.topicId(), a.userId(), "COMPLETED");
     }

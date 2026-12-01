@@ -15,6 +15,7 @@ import com.codementor.jobs.Jobs;
 import com.codementor.learning.Topics;
 import com.codementor.shared.ApiException;
 import com.codementor.shared.ErrorCode;
+import com.codementor.shared.LearningActivity;
 import com.codementor.shared.LocalUser;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
@@ -105,6 +107,7 @@ class AttemptService {
 
   record Started(AttemptView attempt, boolean created) {}
 
+  private final ApplicationEventPublisher events;
   private final AttemptRepository attempts;
   private final QuizRepository quizzes;
   private final QuizService quizService;
@@ -122,7 +125,9 @@ class AttemptService {
       Jobs jobs,
       JsonMapper json,
       TransactionTemplate tx,
-      AttemptScoring scoring) {
+      AttemptScoring scoring,
+      ApplicationEventPublisher events) {
+    this.events = events;
     this.attempts = attempts;
     this.quizzes = quizzes;
     this.quizService = quizService;
@@ -192,7 +197,8 @@ class AttemptService {
       throw new ApiException(ErrorCode.HINT_NOT_AVAILABLE, "This question has no hint.");
     }
     // Hint use is recorded only while answering; it never changes the grade (FR-102).
-    if (a.status().equals("IN_PROGRESS")) attempts.markHintUsed(attemptId, questionId);
+    if (a.status().equals("IN_PROGRESS") && attempts.markHintUsed(attemptId, questionId) > 0)
+      publish(LearningActivity.Type.HINT_USED, a, "QUESTION", questionId, Map.of());
     return q.hint();
   }
 
@@ -320,6 +326,19 @@ class AttemptService {
 
   // ------------------------------------------------------------------------------ disputes
 
+  /** History (FR-111) for an action on this attempt's quiz. */
+  private void publish(
+      LearningActivity.Type type,
+      AttemptRow a,
+      String refType,
+      UUID refId,
+      Map<String, Object> payload) {
+    QuizRepository.QuizRow quiz = quizzes.quiz(a.quizId()).orElseThrow();
+    events.publishEvent(
+        new LearningActivity(
+            type, quiz.projectId(), a.userId(), quiz.topicId(), refType, refId, payload));
+  }
+
   AnswerResult dispute(UUID attemptId, UUID questionId, boolean disputed, @Nullable String reason) {
     AttemptRow a = attempt(attemptId);
     if (a.submittedAt() == null) {
@@ -333,6 +352,14 @@ class AttemptService {
     AnswerRow r = answerRow(a, questionId);
     attempts.setDispute(
         r.id(), disputed, reason == null || reason.isBlank() ? null : reason.strip());
+    // Mastery is recomputed without disputed answers (ASSESSMENT_ENGINE §6); the reason isn't
+    // copied.
+    publish(
+        LearningActivity.Type.ANSWER_DISPUTED,
+        a,
+        "QUESTION",
+        questionId,
+        Map.of("disputed", disputed, "attemptId", attemptId.toString()));
     return result(attemptId).results().stream()
         .filter(x -> x.questionId().equals(questionId))
         .findFirst()

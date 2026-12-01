@@ -186,7 +186,7 @@ class AttemptRepository {
 
   int markHintUsed(UUID attemptId, UUID questionId) {
     return jdbc.sql(
-            "UPDATE quiz_answer SET hint_used = true, updated_at = now() WHERE attempt_id = :a AND question_id = :q")
+            "UPDATE quiz_answer SET hint_used = true, updated_at = now() WHERE attempt_id = :a AND question_id = :q AND NOT hint_used")
         .param("a", attemptId)
         .param("q", questionId)
         .update();

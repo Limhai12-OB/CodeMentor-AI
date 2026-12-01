@@ -55,6 +55,7 @@ import tools.jackson.databind.json.JsonMapper;
 @RequestMapping(ApiPaths.V1)
 class LearningController {
 
+  private final TopicProgressWriter progress;
   private final LearningRepository repository;
   private final Projects projects;
   private final Jobs jobs;
@@ -66,7 +67,9 @@ class LearningController {
       Projects projects,
       Jobs jobs,
       JsonMapper json,
-      ConceptCatalogue catalogue) {
+      ConceptCatalogue catalogue,
+      TopicProgressWriter progress) {
+    this.progress = progress;
     this.repository = repository;
     this.projects = projects;
     this.jobs = jobs;
@@ -293,7 +296,7 @@ class LearningController {
           "This learning path is archived and read-only.",
           "Open the active path instead.");
     }
-    return repository.upsertProgress(topicId, LocalUser.ID, input.status(), "MANUAL");
+    return progress.set(topicId, LocalUser.ID, input.status(), "MANUAL");
   }
 
   private ProjectSummary project(UUID projectId) {

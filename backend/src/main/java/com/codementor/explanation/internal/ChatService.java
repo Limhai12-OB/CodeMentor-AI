@@ -17,6 +17,7 @@ import com.codementor.grounding.PromptText;
 import com.codementor.shared.ApiException;
 import com.codementor.shared.CursorPage;
 import com.codementor.shared.ErrorCode;
+import com.codementor.shared.LearningActivity;
 import com.codementor.shared.LocalUser;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,6 +26,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import tools.jackson.databind.json.JsonMapper;
@@ -51,6 +53,7 @@ class ChatService {
   private final ExplanationService explanations;
   private final AiGateway ai;
   private final JsonMapper json;
+  private final ApplicationEventPublisher events;
 
   ChatService(
       ContextRecipes recipes,
@@ -58,7 +61,9 @@ class ChatService {
       GenerationStreams streams,
       ExplanationService explanations,
       AiGateway ai,
-      JsonMapper json) {
+      JsonMapper json,
+      ApplicationEventPublisher events) {
+    this.events = events;
     this.recipes = recipes;
     this.repository = repository;
     this.streams = streams;
@@ -80,6 +85,16 @@ class ChatService {
     UUID userMessage =
         repository.append(
             projectId, LocalUser.ID, "USER", question, List.of(), List.of(), false, null, null);
+    // History (FR-111): a tutor question is an explanation request; the text itself isn't copied.
+    events.publishEvent(
+        new LearningActivity(
+            LearningActivity.Type.EXPLANATION_REQUESTED,
+            projectId,
+            LocalUser.ID,
+            null,
+            "CHAT",
+            userMessage,
+            Map.of("targetType", pointedAt == null ? "CHAT" : "CHAT_" + pointedAt.type())));
 
     CitationValidator validator =
         new CitationValidator(c.evidence(), explanations.files(projectId));

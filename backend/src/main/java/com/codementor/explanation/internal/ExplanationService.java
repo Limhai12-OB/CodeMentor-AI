@@ -21,6 +21,8 @@ import com.codementor.project.ProjectStatus;
 import com.codementor.project.Projects;
 import com.codementor.shared.ApiException;
 import com.codementor.shared.ErrorCode;
+import com.codementor.shared.LearningActivity;
+import com.codementor.shared.LocalUser;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,6 +31,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -58,6 +61,7 @@ class ExplanationService {
           "overview.narrative",
               List.of("What this project is", "How it is organised", "Where to start"));
 
+  private final ApplicationEventPublisher events;
   private final ContextRecipes recipes;
   private final ExplanationRepository repository;
   private final GenerationStreams streams;
@@ -69,7 +73,9 @@ class ExplanationService {
       ExplanationRepository repository,
       GenerationStreams streams,
       AiGateway ai,
-      Projects projects) {
+      Projects projects,
+      ApplicationEventPublisher events) {
+    this.events = events;
     this.recipes = recipes;
     this.repository = repository;
     this.streams = streams;
@@ -142,6 +148,7 @@ class ExplanationService {
         Row row = cached.get();
         repository.touch(row.id());
         boolean stale = stale(row, c.contentSha256(), ai.configuredModel(c.task()), promptVersion);
+        if (kind.equals("EXPLANATION")) requested(projectId, row.id(), c, depth, true);
         return streams.replay(cachedMeta(row, c.task().name(), stale), done(row, "OK", null));
       }
     }
@@ -202,6 +209,7 @@ class ExplanationService {
                         c.limited(),
                         r.stopped(),
                         r.fallbackUsed()));
+            if (kind.equals("EXPLANATION")) requested(projectId, id, c, depth, false);
             Map<String, Object> d = new LinkedHashMap<>();
             d.put("id", id);
             d.put("markdown", markdown);
@@ -211,6 +219,19 @@ class ExplanationService {
             return d;
           }
         });
+  }
+
+  /** History (FR-111): an explanation the learner asked for, served from cache or generated. */
+  private void requested(UUID projectId, UUID id, Context c, String depth, boolean cached) {
+    events.publishEvent(
+        new LearningActivity(
+            LearningActivity.Type.EXPLANATION_REQUESTED,
+            projectId,
+            LocalUser.ID,
+            null,
+            "EXPLANATION",
+            id,
+            Map.of("targetType", c.targetType(), "depth", depth, "cached", cached)));
   }
 
   GeneratedText get(UUID projectId, UUID id) {

@@ -250,6 +250,20 @@ class LessonIT extends AbstractFixtureIT {
     // Viewing again never moves a completed topic back.
     send("POST", "/api/v1/topics/" + topic + "/lesson/viewed", "", Map.of());
     assertThat(getJson("/api/v1/topics/" + topic).path("status").asString()).isEqualTo("COMPLETED");
+    // P9-02: opening and finishing are history, pointing at the lesson; status changes only once
+    // each (the second view doesn't move a completed topic back, so it isn't a status change).
+    assertThat(
+            jdbc.sql(
+                    "SELECT type || ':' || ref_type FROM learning_event WHERE topic_id = :t ORDER BY created_at, id")
+                .param("t", topic)
+                .query(String.class)
+                .list())
+        .containsExactly(
+            "TOPIC_STATUS_CHANGED:TOPIC",
+            "LESSON_OPENED:LESSON",
+            "TOPIC_STATUS_CHANGED:TOPIC",
+            "LESSON_COMPLETED:LESSON",
+            "LESSON_OPENED:LESSON");
     JsonNode list = getJson("/api/v1/projects/" + project + "/lessons");
     assertThat(list)
         .extracting(i ->

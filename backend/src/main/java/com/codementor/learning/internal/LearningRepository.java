@@ -701,6 +701,16 @@ class LearningRepository {
 
   // ------------------------------------------------------------------ progress (FR-058)
 
+  /** The learner's current status of a topic (no row = NOT_STARTED). */
+  String currentStatus(UUID topicId, UUID userId) {
+    return jdbc.sql("SELECT status FROM topic_progress WHERE topic_id = :t AND user_id = :u")
+        .param("t", topicId)
+        .param("u", userId)
+        .query(String.class)
+        .optional()
+        .orElse("NOT_STARTED");
+  }
+
   ProgressView upsertProgress(UUID topicId, UUID userId, String status, String source) {
     return jdbc.sql(
             """

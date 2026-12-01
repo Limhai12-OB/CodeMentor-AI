@@ -494,7 +494,7 @@ Constraints: `uq (topic_id, version)`. Partial unique `(topic_id) WHERE status =
 | project_id | uuid NN FK→project (CASCADE) | |
 | started_at, last_activity_at | timestamptz NN | |
 | ended_at | timestamptz | Null = open |
-| active_seconds | integer NN D 0 | Sum of gaps ≤ 5 min between events |
+| active_seconds | integer NN D 0 | Sum of gaps ≤ 5 min between events (longer gaps add nothing; implemented in V080, see BACKEND_ARCHITECTURE §6.1) |
 | event_count | integer NN D 0 | |
 Constraint: partial unique `(user_id, project_id) WHERE ended_at IS NULL` (one open session).
 **Rule (single statement, no duplicates):** on each learning event, `UPDATE … SET last_activity_at = now(), event_count = event_count + 1, active_seconds = active_seconds + LEAST(EXTRACT(epoch FROM now() - last_activity_at), 300) WHERE user_id=? AND project_id=? AND ended_at IS NULL AND last_activity_at > now() - interval '30 minutes' RETURNING id`. If no row: close any stale open session (`ended_at = last_activity_at`) and insert a new one.

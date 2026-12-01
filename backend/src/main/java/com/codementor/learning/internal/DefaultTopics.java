@@ -17,10 +17,13 @@ class DefaultTopics implements Topics {
 
   private final LearningRepository repository;
   private final ConceptCatalogue catalogue;
+  private final TopicProgressWriter progress;
 
-  DefaultTopics(LearningRepository repository, ConceptCatalogue catalogue) {
+  DefaultTopics(
+      LearningRepository repository, ConceptCatalogue catalogue, TopicProgressWriter progress) {
     this.repository = repository;
     this.catalogue = catalogue;
+    this.progress = progress;
   }
 
   @Override
@@ -84,7 +87,7 @@ class DefaultTopics implements Topics {
     if (RANK.getOrDefault(status, 0) <= RANK.getOrDefault(current, 0)) {
       return new Progress(topicId, current, "AUTO");
     }
-    var p = repository.upsertProgress(topicId, userId, status, "AUTO");
+    var p = progress.set(topicId, userId, status, "AUTO");
     return new Progress(p.topicId(), p.status(), p.source());
   }
 

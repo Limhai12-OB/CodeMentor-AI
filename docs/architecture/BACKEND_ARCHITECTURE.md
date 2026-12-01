@@ -268,6 +268,16 @@ stateDiagram-v2
 - **Known limitation:** the pipeline executor runs one job at a time (above), so a long embedding run queues a following import behind it. Revisit with M5 measurements (a separate embedding executor is the likely change).
 - **Two job executors (Phase 5).** Pipeline jobs (`IMPORT_PIPELINE`, `REANALYZE`, `REINDEX`) run on the pipeline executor. AI generation jobs (`GENERATE_PATH`, and later quizzes, grading and prefetch) run on a separate single-thread executor, so a learning path can be generated while embeddings are still being computed. LLM concurrency stays bounded by the generation gate. Starting a path is refused only by a running import or re-analysis (facts changing) or another path generation; a running `REINDEX` doesn't block it.
 - **Topic progress lives in `learning` for now.** The module map puts `topic_progress` in `progress`, which depends on `learning`. Topic views need the status, so the minimal progress of P5-08 (status upsert, prerequisites met, recommended next) is in `learning` to keep dependencies acyclic. The `progress` module (Phase 9) adds events, mastery and history on top, through `learning`'s public API.
+- **Learning history uses one event, recorded after commit (Phase 9).**
+  - **One event type:** instead of the named events in §5.2 (`LessonViewed`, `QuizAttemptGraded`, …), every publisher sends `shared.LearningActivity(type, projectId, userId, topicId, refType, refId, payload)`. Its types match the `learning_event.type` check.
+  - **Publishers:**
+    - learning: `TOPIC_STATUS_CHANGED` from `TopicProgressWriter`, the single writer of topic status, and `PATH_GENERATED`;
+    - lesson: `LESSON_OPENED`, `LESSON_COMPLETED`;
+    - explanation: `EXPLANATION_REQUESTED`, for explanations including cache hits, and for tutor questions;
+    - assessment: `QUIZ_ATTEMPTED` at submission and again when pending grading ends, `HINT_USED` on first use only, and `ANSWER_DISPUTED`.
+  - **Recording:** `progress.ActivityRecorder` uses `@TransactionalEventListener(AFTER_COMMIT, fallbackExecution = true)` in its own transaction, the same pattern as the other listeners. There is no Event Publication Registry, so an event can be lost if the process dies between the commit and the recording. A recording failure is logged and never fails the learner's action.
+  - **Content:** payloads carry metadata only, never learner text such as answers, dispute reasons or chat messages.
+- **Session active time (§8.7 clarification).** Only gaps of at most 5 minutes count as active time. A gap of 5–30 minutes keeps the session open but counts as a break. Over 30 minutes, the session closes at its last activity and a new one starts. A concurrent first event is caught by the one-open-session index (`ON CONFLICT … DO NOTHING`, then join).
 - **Not yet implemented:** `Idempotency-Key` on `POST /analysis` (a duplicate request while a job runs gets `409 JOB_ALREADY_RUNNING`).
 
 ## 7. Web layer conventions

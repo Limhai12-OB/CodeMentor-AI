@@ -25,6 +25,7 @@ import com.codementor.learning.internal.PathPlanner.PlannedTopic;
 import com.codementor.learning.internal.PathPlanner.Profile;
 import com.codementor.shared.ApiException;
 import com.codementor.shared.ErrorCode;
+import com.codementor.shared.LearningActivity;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,6 +35,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -65,6 +67,7 @@ class PathGenerationJob implements JobHandler {
   private final AnchorValidator anchors;
   private final OverviewFacts overview;
   private final JsonMapper json;
+  private final ApplicationEventPublisher events;
 
   PathGenerationJob(
       AiGateway ai,
@@ -74,7 +77,8 @@ class PathGenerationJob implements JobHandler {
       ContextAssembler context,
       AnchorValidator anchors,
       OverviewFacts overview,
-      JsonMapper json) {
+      JsonMapper json,
+      ApplicationEventPublisher events) {
     this.ai = ai;
     this.repository = repository;
     this.candidates = candidates;
@@ -83,6 +87,7 @@ class PathGenerationJob implements JobHandler {
     this.anchors = anchors;
     this.overview = overview;
     this.json = json;
+    this.events = events;
   }
 
   @Override
@@ -200,6 +205,15 @@ class PathGenerationJob implements JobHandler {
       throw new ApiException(
           ErrorCode.PATH_NOT_FOUND, "The path was removed while it was being generated.");
     }
+    events.publishEvent(
+        new LearningActivity(
+            LearningActivity.Type.PATH_GENERATED,
+            projectId,
+            path.userId(),
+            null,
+            "PATH",
+            pathId,
+            Map.of("modules", validated.size(), "topics", topics)));
     ctx.progress(1.0);
     ctx.message("Learning path ready");
     ctx.result("LEARNING_PATH", pathId);

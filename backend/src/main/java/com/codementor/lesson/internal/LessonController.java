@@ -7,6 +7,7 @@ import com.codementor.project.Projects;
 import com.codementor.shared.ApiException;
 import com.codementor.shared.ApiPaths;
 import com.codementor.shared.ErrorCode;
+import com.codementor.shared.LearningActivity;
 import com.codementor.shared.LocalUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -16,8 +17,10 @@ import jakarta.validation.constraints.Pattern;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -96,6 +99,7 @@ class LessonController {
   @Schema(name = "LessonTopicProgress")
   record ProgressView(UUID topicId, String status) {}
 
+  private final ApplicationEventPublisher events;
   private final LessonService service;
   private final LessonRepository repository;
   private final Topics topics;
@@ -107,7 +111,9 @@ class LessonController {
       LessonRepository repository,
       Topics topics,
       Projects projects,
-      AiGateway ai) {
+      AiGateway ai,
+      ApplicationEventPublisher events) {
+    this.events = events;
     this.service = service;
     this.repository = repository;
     this.topics = topics;
@@ -193,8 +199,9 @@ class LessonController {
       operationId = "lessonViewed",
       summary = "The learner opened the lesson (topic → IN_PROGRESS if not started)")
   void viewed(@PathVariable UUID topicId) {
-    requireActive(topicId);
+    var topic = requireActive(topicId);
     topics.advance(topicId, LocalUser.ID, "IN_PROGRESS");
+    publish(LearningActivity.Type.LESSON_OPENED, topic);
   }
 
   @PostMapping("/topics/{topicId}/lesson/complete")
@@ -202,8 +209,9 @@ class LessonController {
       operationId = "lessonComplete",
       summary = "The learner finished the lesson (topic → COMPLETED)")
   ProgressView complete(@PathVariable UUID topicId) {
-    requireActive(topicId);
+    var topic = requireActive(topicId);
     var p = topics.advance(topicId, LocalUser.ID, "COMPLETED");
+    publish(LearningActivity.Type.LESSON_COMPLETED, topic);
     return new ProgressView(p.topicId(), p.status());
   }
 
@@ -237,10 +245,26 @@ class LessonController {
     return out;
   }
 
-  private void requireActive(UUID topicId) {
-    if (!service.requireTopic(topicId).pathActive()) {
+  private Topics.TopicContext requireActive(UUID topicId) {
+    Topics.TopicContext topic = service.requireTopic(topicId);
+    if (!topic.pathActive()) {
       throw new ApiException(ErrorCode.PATH_ARCHIVED, "This path is archived and read-only.");
     }
+    return topic;
+  }
+
+  /** History (FR-111): points at the current lesson, or at the topic if none is ready yet. */
+  private void publish(LearningActivity.Type type, Topics.TopicContext topic) {
+    var lesson = repository.ready(topic.topicId());
+    events.publishEvent(
+        new LearningActivity(
+            type,
+            topic.projectId(),
+            LocalUser.ID,
+            topic.topicId(),
+            lesson.isPresent() ? "LESSON" : "TOPIC",
+            lesson.map(LessonRepository.Row::id).orElse(topic.topicId()),
+            lesson.isPresent() ? Map.of("version", lesson.get().version()) : Map.of()));
   }
 
   /** Made with an older prompt version, or a topic anchor no longer matches the code. */

@@ -20,9 +20,9 @@ Last updated: 2026-12-01 (Phase 10 in progress) · Source of task definitions: [
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
 | P8 | Practice Lab | 17 | 16 | ✅ Done (P8-16 rater labels deferred to before v1.0) | G8 (v0.2.0-beta) | ✅ 2026-12-01 (quiz generation → gemma3:4b, verifier qwen2.5:7b; reviews and rater labels before v1.0; beta tagged) |
 | P9 | Learning analytics | 11 | 10 | ✅ Done (P9-10 skipped: FR-157 declined) | G9 (v0.3.0-rc) | ✅ 2026-12-01 (FR-157 declined; partial ACs and human ratings before v1.0; rc tagged) |
-| P10 | Hardening & release | 16 | 0 | 🔵 In progress | G10 (v1.0.0) | — |
+| P10 | Hardening & release | 16 | 1 | 🔵 In progress | G10 (v1.0.0) | — |
 
-**Overall:** 164 / 183 tasks done (P4-33 dropped as not needed; P5-10 and P9-10 skipped, FR-157 declined).
+**Overall:** 165 / 183 tasks done (P4-33 dropped as not needed; P5-10 and P9-10 skipped, FR-157 declined).
 
 ## 2. Pending owner decisions
 
@@ -264,8 +264,8 @@ Last updated: 2026-12-01 (Phase 10 in progress) · Source of task definitions: [
 | P10-01 | Security review (SEC checklist, egress test, injection fixtures, dependency audit, gitleaks) + fixes | M | 🔵 | 2026-12-01 | p10 commit 1 | SECURITY_TEST_REPORT §6: egress guard over the whole IT suite (AC-AI-07), secrets reach the model only masked, injection containment evidence, Ollama response bounds (QA-005 fixed), critical `cross-spawn` advisory fixed (override + shadcn → dev), REPO-1 resolved. **Open:** backend dependency scan (REL-06) and CI gitleaks result (REL-07), both blocked on CI access; CI red (issue #10) |
 | P10-02 | Performance vs NFR-001…004, 070…073 + fixes → `PERFORMANCE.md` | M | ⬜ | | | |
 | P10-03 | Resource tuning: memory modes measured, final default routing, JVM/PG settings | S | ⬜ | | | |
-| P10-04 | Accessibility audit (axe all pages, keyboard flows, VoiceOver pass) + fixes | M | ⬜ | | | |
-| P10-05 | Responsive audit 1280/1024/768 + fixes | S | ⬜ | | | |
+| P10-04 | Accessibility audit (axe all pages, keyboard flows, VoiceOver pass) + fixes | M | 🔵 | 2026-12-01 | p10 commit 2 | `docs/qa/ACCESSIBILITY_AUDIT.md`: axe on every page at 3 viewports (Practice home added), keyboard-only quiz journey, route-focus race fixed (the CI flake). **Open:** VoiceOver pass and full keyboard walkthrough (owner, manual) |
+| P10-05 | Responsive audit 1280/1024/768 + fixes | S | ✅ | 2026-12-01 | p10 commit 2 | Every axe scan also asserts no horizontal page scrolling at ≥ 768 px (UX §8); all pages pass at 1280/1024/768. No fixes needed |
 | P10-06 | Error-state audit: S10 catalogue E1–E26 each verified | M | ⬜ | | | |
 | P10-07 | Full E2E suite (13 journeys) in CI with stub Ollama | M | ⬜ | | | |
 | P10-08 | Live smoke checklist with real Ollama (journeys 1, 4, 7, 8) | S | ⬜ | | | |

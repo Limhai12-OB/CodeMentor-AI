@@ -134,4 +134,11 @@ export async function expectAccessible(page: Page) {
   expect(
     results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
   ).toEqual([]);
+  // UX_SPECIFICATION §8 (P10-05): no horizontal page scrolling at 768 px and wider.
+  const overflow = await page.evaluate(() => {
+    const doc = document.documentElement;
+    return { scroll: doc.scrollWidth, client: doc.clientWidth };
+  });
+  if ((page.viewportSize()?.width ?? 0) >= 768)
+    expect(overflow.scroll, "page scrolls horizontally").toBeLessThanOrEqual(overflow.client);
 }

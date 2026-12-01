@@ -189,3 +189,166 @@ test("a quiz is answered, reviewed and submitted, and the results are accessible
   await written.getByRole("button", { name: "Mark as disputed" }).click();
   expect((await disputed).postDataJSON()).toEqual({ reason: "My answer covers it." });
 });
+
+const topic = (id: string, title: string, position: number) => ({
+  id,
+  moduleId: "m1",
+  position,
+  title,
+  difficulty: "INTERMEDIATE",
+  estMinutes: 15,
+  optional: false,
+  generalConcept: false,
+  status: "NOT_STARTED",
+  prerequisitesMet: true,
+  recommended: position === 0,
+  prerequisiteIds: [],
+});
+
+test("the Practice home with topic quizzes, weak areas and attempts is accessible (P10-04)", async ({
+  page,
+}) => {
+  await mockBackendUp(page);
+  await page.route(`**/api/v1/projects/${ID}/learning-paths/active`, (r) =>
+    r.fulfill({
+      json: {
+        id: "p1",
+        status: "ACTIVE",
+        goal: null,
+        createdAt: "2026-11-30T10:00:00Z",
+        activatedAt: "2026-11-30T10:01:00Z",
+        archivedAt: null,
+        moduleCount: 1,
+        topicCount: 2,
+        completedTopics: 0,
+        model: "gemma3:4b",
+        estMinutesRemaining: 30,
+        recommendedTopicId: "t1",
+        modules: [
+          {
+            id: "m1",
+            pathId: "p1",
+            position: 0,
+            title: "Persistence",
+            summary: null,
+            progress: { completed: 0, total: 2 },
+            topics: [topic("t1", "Transactions", 0), topic("t2", "Repositories", 1)],
+          },
+        ],
+      },
+    }),
+  );
+  await page.route("**/api/v1/topics/t1/quizzes", (r) =>
+    r.fulfill({
+      json: [
+        {
+          id: "q1",
+          topicId: "t1",
+          kind: "TOPIC",
+          status: "READY",
+          questionCount: 5,
+          types: ["CODE_READING", "MCQ", "EXPLANATION"],
+          createdAt: "2026-11-30T10:00:00Z",
+          attempts: 1,
+          bestScore: 0.8,
+          job: null,
+        },
+      ],
+    }),
+  );
+  await page.route("**/api/v1/topics/t2/quizzes", (r) => r.fulfill({ json: [] }));
+  await page.route(`**/api/v1/projects/${ID}/attempts?*`, (r) =>
+    r.fulfill({
+      json: {
+        items: [
+          {
+            id: "at1",
+            quizId: "q1",
+            topicTitle: "Transactions",
+            submittedAt: "2026-11-30T10:10:00Z",
+            score: 0.8,
+            objective: { correct: 4, total: 5 },
+            aiEvaluated: 1,
+            pending: 0,
+          },
+        ],
+        page: 0,
+        size: 5,
+        totalItems: 1,
+        totalPages: 1,
+      },
+    }),
+  );
+  await page.route(`**/api/v1/projects/${ID}/progress/mastery`, (r) =>
+    r.fulfill({
+      json: {
+        concepts: [
+          {
+            key: "spring.tx",
+            label: "Transactions",
+            band: "NEEDS_REVIEW",
+            estimate: 0.3,
+            evidenceCount: 3,
+            aiEvaluatedCount: 1,
+            disputedExcluded: 0,
+            lastEvidenceAt: "2026-11-30T10:10:00Z",
+            topicIds: ["t1"],
+          },
+        ],
+        thresholds: { strong: 0.8, needsReview: 0.5, minEvidence: 2 },
+        disclaimer: "Estimated from your quiz answers. AI-evaluated answers can be wrong.",
+      },
+    }),
+  );
+  await page.goto(`/projects/${ID}/practice`);
+  await expect(page.getByRole("heading", { name: "Practice Lab", level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Practice weak areas (1 concept)" })).toBeVisible();
+  await expect(page.getByText(/4 of 5 correct/)).toBeVisible();
+  await expectAccessible(page);
+});
+
+test("a quiz can be answered and submitted with the keyboard alone (AC-X-03)", async ({ page }) => {
+  await mockQuiz(page);
+  await page.goto(`/projects/${ID}/practice/quizzes/q1`);
+  const option = page.getByRole("radio", { name: "It is rolled back" });
+  await expect(option).toBeVisible();
+  await option.focus();
+  await page.keyboard.press("Space");
+  await expect(option).toBeChecked();
+  // Tab forward to "Next" and activate it with Enter.
+  for (let i = 0; i < 12; i++) {
+    if (
+      await page.getByRole("button", { name: /Next/ }).evaluate((b) => b === document.activeElement)
+    )
+      break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(page.getByRole("button", { name: /Next/ })).toBeFocused();
+  await page.keyboard.press("Enter");
+  const answer = page.getByRole("textbox");
+  await answer.focus();
+  await page.keyboard.type("Both changes are in one transaction, so a failure rolls both back.");
+  for (let i = 0; i < 12; i++) {
+    if (
+      await page
+        .getByRole("button", { name: /Review answers/ })
+        .evaluate((b) => b === document.activeElement)
+    )
+      break;
+    await page.keyboard.press("Tab");
+  }
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("All 2 questions are answered.")).toBeVisible();
+  for (let i = 0; i < 12; i++) {
+    if (
+      await page
+        .getByRole("button", { name: "Submit answers" })
+        .evaluate((b) => b === document.activeElement)
+    )
+      break;
+    await page.keyboard.press("Tab");
+  }
+  await page.keyboard.press("Enter");
+  await page.waitForURL(`**/projects/${ID}/practice/attempts/at1`);
+  await expect(page.getByText("1 of 1 correct")).toBeVisible();
+});

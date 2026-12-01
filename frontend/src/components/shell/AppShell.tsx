@@ -49,14 +49,21 @@ function RouteFocus() {
   useEffect(() => {
     if (lastPathname.current === pathname) return;
     lastPathname.current = pathname;
-    // The new route may stream in a moment after the URL changes: retry for a few frames.
-    let frames = 0;
+    // The new route may stream in well after the URL changes (slow machines, a first compile in
+    // development): keep trying for up to 5 s, but stop as soon as the user moves focus themselves,
+    // so we never pull focus away from something they chose.
+    const started = performance.now();
+    const before = document.activeElement;
     let handle = 0;
     const tryFocus = () => {
-      if (!focusPageHeading() && frames++ < 30) handle = requestAnimationFrame(tryFocus);
+      const active = document.activeElement;
+      const userMoved =
+        active !== before && active !== document.body && active?.id !== "main-content";
+      if (userMoved || focusPageHeading()) return;
+      if (performance.now() - started < 5000) handle = window.setTimeout(tryFocus, 50);
     };
-    handle = requestAnimationFrame(tryFocus);
-    return () => cancelAnimationFrame(handle);
+    handle = window.setTimeout(tryFocus, 0);
+    return () => window.clearTimeout(handle);
   }, [pathname]);
   return null;
 }

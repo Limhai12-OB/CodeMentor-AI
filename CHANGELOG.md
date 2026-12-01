@@ -2,7 +2,7 @@
 
 All notable changes to CodeMentor AI. Release notes with details: [`docs/releases/`](docs/releases/).
 
-## v1.0.0 — MVP (pending gate G10)
+## v1.0.0 — MVP (2026-12-01)
 
 Hardening and release (Phase 10). See [`docs/releases/v1.0.0.md`](docs/releases/v1.0.0.md).
 
@@ -21,6 +21,7 @@ Hardening and release (Phase 10). See [`docs/releases/v1.0.0.md`](docs/releases/
 - **Critical `cross-spawn` advisory** in the frontend build tooling (pinned to ≥ 7.1.2).
 
 **Changed**
+- **NFR-073 restated** at gate G10: index storage ≤ 12× source size (was ≤ 3×; measured 9.7×).
 - **Default models are final:** gemma3:4b, qwen2.5:7b, llama3.2:3b and bge-m3; qwen3:4b only as a fallback.
 - **Backend memory:** the JVM heap is capped at 1 GB, both locally and in Docker.
 - **Tooling:** `shadcn` moved to devDependencies (build-time only).

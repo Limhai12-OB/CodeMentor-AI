@@ -420,7 +420,7 @@ Reference machine: Apple Silicon, 10 CPU cores, 16 GB RAM, SSD, Ollama running n
 | NFR-070 | The application itself (backend JVM + PostgreSQL + frontend server), excluding Ollama, uses ≤ 2.5 GB RAM under normal use. |
 | NFR-071 | By default at most one generation runs at a time, and models are unloaded after a configurable idle period (default 5 min). |
 | NFR-072 | Embedding and analysis jobs use bounded thread pools (default ≤ half the CPU cores) so the UI and other apps remain usable. |
-| NFR-073 | Disk usage per project is shown in the projects list. Index storage is ≤ 3× source size for typical projects. |
+| NFR-073 | Disk usage per project is shown in the projects list. Index storage is ≤ 12× source size for typical projects, shown per project. *(Restated at gate G10, 2026-12-01: was ≤ 3×, which 1024-dimension float vectors can't meet; measured 9.7×, PERFORMANCE Run #2.)* |
 
 ### 8.9 Accessibility
 | ID | Requirement |

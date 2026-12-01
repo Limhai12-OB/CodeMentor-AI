@@ -46,7 +46,7 @@ Measured results against PRD §8 (NFR-001…004, NFR-070…073). Each run record
 | NFR-071 one generation at a time, models unloaded after idle | default 1 / 5 min | `maxConcurrentGenerations = 1`, `keep_alive = 5m` (BALANCED); unload policy tested in AiIT | — | Met |
 | NFR-072 bounded pools | ≤ half the cores | analysers: cores / 2 (5 here); pipeline jobs: 1; generation jobs: 1 | — | Met |
 | NFR-073 disk usage shown per project | shown | My Projects and Settings → Privacy (per project) | — | Met |
-| NFR-073 index storage | ≤ 3× source | **9.7×** on spring-petshop (source 15 KB: chunk rows 43 KB, vectors 105 KB) | — | **Not met** |
+| NFR-073 index storage | ≤ 12× source (restated at G10; was ≤ 3×) | **9.7×** on spring-petshop (source 15 KB: chunk rows 43 KB, vectors 105 KB) | — | Met against the restated budget; ≤ 3× not met |
 
 **Findings:**
 - **NFR-073 can't be met with 1024-dimension float vectors.**
@@ -56,6 +56,6 @@ Measured results against PRD §8 (NFR-001…004, NFR-070…073). Each run record
     - (a) restate the target as an absolute budget (for example "index ≤ 12× source, shown per project");
     - (b) store vectors as half precision (pgvector `halfvec`), which halves the vector part, needs a migration and a re-index, and costs a small retrieval-quality check;
     - (c) both.
-  - Decision at gate G10.
+  - **Decided at gate G10 (2026-12-01): (a).** The owner restated the target as ≤ 12× source, shown per project (PRD NFR-073). `halfvec` stays a post-MVP option.
 - **An import can wait behind a running embedding job.** In a combined run, the 2 000-file import took 94.7 s because it queued behind a real embedding job (one pipeline job at a time, BACKEND_ARCHITECTURE §6.1). Alone it took 3.7 s. This is the known limitation; a separate embedding executor stays a post-MVP option.
 - **The JVM has no explicit heap cap.** By default it may grow to a quarter of RAM under heavy imports. To be settled in P10-03.

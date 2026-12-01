@@ -20,7 +20,7 @@ Last updated: 2026-12-01 (Phase 10 in progress) · Source of task definitions: [
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
 | P8 | Practice Lab | 17 | 16 | ✅ Done (P8-16 rater labels deferred to before v1.0) | G8 (v0.2.0-beta) | ✅ 2026-12-01 (quiz generation → gemma3:4b, verifier qwen2.5:7b; reviews and rater labels before v1.0; beta tagged) |
 | P9 | Learning analytics | 11 | 10 | ✅ Done (P9-10 skipped: FR-157 declined) | G9 (v0.3.0-rc) | ✅ 2026-12-01 (FR-157 declined; partial ACs and human ratings before v1.0; rc tagged) |
-| P10 | Hardening & release | 16 | 12 | 🔵 Awaiting gate G10 (P10-15 skipped; P10-04, P10-07 have manual/CI items open) | G10 (v1.0.0) | — |
+| P10 | Hardening & release | 16 | 13 | ✅ Done (P10-15 skipped; P10-04, P10-07 have manual/CI items open) | G10 (v1.0.0) | ✅ 2026-12-01: approved and tagged v1.0.0; NFR-073 restated to ≤ 12× |
 
 **Overall:** 174 / 183 tasks done (P4-33 dropped as not needed; P5-10 and P9-10 skipped, FR-157 declined).
 
@@ -37,8 +37,8 @@ Last updated: 2026-12-01 (Phase 10 in progress) · Source of task definitions: [
 | D4 | 8 GB laptop support (currently Phase 2) | P10 | Open |
 | D5 | G2a: routing changes from the model evaluation: qwen3:4b fails structured output within budget and its first answer token is 15.5 s ([MODEL_EVALUATION.md](../MODEL_EVALUATION.md) run #1 proposals 1–4, incl. NFR-003 interpretation) | Before P6 | ✅ Settled by the owner's routing approvals at G5, G6 and G8 (MODEL_EVALUATION, final defaults) |
 | D6 | G4a: Tree-sitter go / fallback | P4d | ✅ Decided 2026-11-29 (G4a: Tree-sitter go) |
-| D10 | NFR-073 index storage 9.7× source (target ≤ 3×): restate the budget, `halfvec`, or both ([PERFORMANCE Run #2](../PERFORMANCE.md)) | G10 | **Open, input ready** |
-| D11 | Gate G10: approve v1.0.0 and tag it ([release notes](../releases/v1.0.0.md)) | Release | **Open** |
+| D10 | NFR-073 index storage 9.7× source (target ≤ 3×): restate the budget, `halfvec`, or both ([PERFORMANCE Run #2](../PERFORMANCE.md)) | G10 | ✅ Decided 2026-12-01 (G10): restate the budget to ≤ 12× source, shown per project (PRD NFR-073). `halfvec` post-MVP |
+| D11 | Gate G10: approve v1.0.0 and tag it ([release notes](../releases/v1.0.0.md)) | Release | ✅ Approved 2026-12-01; tagged `v1.0.0` |
 
 ## 3. Tasks
 
@@ -278,7 +278,7 @@ Last updated: 2026-12-01 (Phase 10 in progress) · Source of task definitions: [
 | P10-13 | User guide (`docs/USER_GUIDE.md`) + README final (setup, models, limitations) | M | ✅ | 2026-12-01 | p10 commit 6 | `docs/USER_GUIDE.md` written: before you start, import, explore, learn, practise, progress, settings and privacy, limitations, troubleshooting; every UI label checked against the code. Linked from the README. README final pass done with P10-16 (2026-12-01) |
 | P10-14 | "About analysis" limitations page + Privacy page final review | S | ✅ | 2026-12-01 | p10 commit 7 | Settings → About: version, what static analysis detects and doesn't (REPOSITORY_PROCESSING §5.3), relation confidence, AI and secret limits. Privacy page completed per S9a: data size per project, cache sizes with a confirmed Clear caches (`GET /system/caches`, `POST /system/caches/clear`). AboutSettings.test, PrivacySettings.test, SearchIT, e2e axe |
 | P10-15 | UX polish from pilot feedback (bounded list approved by the owner) | M | ⏭ | 2026-12-01 | — | Skipped by the owner (2026-12-01): no pilot has run, so there is no feedback list |
-| P10-16 | Release `v1.0.0`: changelog, tag, final report → gate G10 | S | 🔵 | 2026-12-01 | p10 commit 11 | `CHANGELOG.md`, `docs/releases/v1.0.0.md`, README final status. Full checks pass: backend 309 unit + 175 IT, frontend 177 unit + 103 e2e. **Gate G10 and the tag await the owner**, plus the NFR-073 decision |
+| P10-16 | Release `v1.0.0`: changelog, tag, final report → gate G10 | S | ✅ | 2026-12-01 | p10 commit 11 | `CHANGELOG.md`, `docs/releases/v1.0.0.md`, README final status. Full checks pass: backend 309 unit + 175 IT, frontend 177 unit + 103 e2e. G10 approved 2026-12-01, tagged `v1.0.0`; NFR-073 restated to ≤ 12× (D10) |
 
 ## 4. Issue log
 

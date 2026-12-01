@@ -16,7 +16,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | P7 Lessons | ✅ Done (G7 approved) |
 | P8 Practice Lab | ✅ Done (G8 approved, v0.2.0-beta). Question review and two-rater grading labels before v1.0 |
 | P9 Learning analytics | ✅ Done (G9 approved, v0.3.0-rc). FR-157 global indexes declined |
-| P10 Hardening & release | 🔵 Done except the tag: v1.0.0 awaits gate G10 ([release notes](releases/v1.0.0.md)). Open: human quality reviews, VoiceOver/keyboard pass, blocked-network run, NFR-073 decision |
+| P10 Hardening & release | ✅ Done (G10 approved, v1.0.0, [release notes](releases/v1.0.0.md)). NFR-073 restated to ≤ 12×. Open after release: human quality reviews, VoiceOver/keyboard pass, blocked-network run |
 
 ## Working today (Phase 3): secure project import
 

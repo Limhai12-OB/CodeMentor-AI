@@ -236,4 +236,60 @@ class ProgressRepository {
           .param("u", userId)
           .update();
   }
+
+  // ------------------------------------------------------------------------------ dashboard
+
+  /** Latest event time per project for this learner. */
+  Map<UUID, Instant> lastActivityByProject(UUID userId) {
+    Map<UUID, Instant> out = new HashMap<>();
+    jdbc.sql(
+            "SELECT project_id, max(created_at) AS at FROM learning_event WHERE user_id = :u GROUP BY project_id")
+        .param("u", userId)
+        .query((rs, n) ->
+            out.put(rs.getObject("project_id", UUID.class), rs.getTimestamp("at").toInstant()))
+        .list();
+    return out;
+  }
+
+  /** Recent lesson openings across projects, newest first: (project, topic). */
+  List<UUID[]> recentLessonTopics(UUID userId, int limit) {
+    return jdbc.sql(
+            """
+            SELECT project_id, topic_id FROM learning_event
+            WHERE user_id = :u AND type = 'LESSON_OPENED' AND topic_id IS NOT NULL
+            ORDER BY created_at DESC, id DESC LIMIT :n
+            """)
+        .param("u", userId)
+        .param("n", limit)
+        .query((rs, n) ->
+            new UUID[] {
+              rs.getObject("project_id", UUID.class), rs.getObject("topic_id", UUID.class)
+            })
+        .list();
+  }
+
+  /** Latest history entries across projects (title filled later), with their project. */
+  List<Map.Entry<UUID, HistoryEntry>> recentEvents(UUID userId, int limit) {
+    return jdbc.sql(
+            """
+            SELECT id, project_id, type, ref_type, ref_id, topic_id, session_id, payload::text AS payload, created_at
+            FROM learning_event WHERE user_id = :u ORDER BY created_at DESC, id DESC LIMIT :n
+            """)
+        .param("u", userId)
+        .param("n", limit)
+        .query((rs, n) ->
+            Map.entry(
+                rs.getObject("project_id", UUID.class),
+                new HistoryEntry(
+                    rs.getObject("id", UUID.class),
+                    rs.getString("type"),
+                    "",
+                    new Ref(rs.getString("ref_type"), rs.getObject("ref_id", UUID.class)),
+                    rs.getObject("topic_id", UUID.class),
+                    rs.getObject("session_id", UUID.class),
+                    json.readValue(
+                        rs.getString("payload"), new TypeReference<Map<String, Object>>() {}),
+                    rs.getTimestamp("created_at").toInstant())))
+        .list();
+  }
 }

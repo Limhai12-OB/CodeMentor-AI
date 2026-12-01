@@ -724,6 +724,33 @@
         "required" : [ "error", "isLoopback", "latencyMs", "reachable", "version" ],
         "type" : "object"
       },
+      "ContinueLearning" : {
+        "properties" : {
+          "moduleTitle" : {
+            "type" : [ "string", "null" ]
+          },
+          "projectId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "projectName" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "enum" : [ "IN_PROGRESS", "NEXT_TOPIC", "NO_PATH" ],
+            "type" : "string"
+          },
+          "topicId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "topicTitle" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "moduleTitle", "projectId", "projectName", "reason", "topicId", "topicTitle" ],
+        "type" : "object"
+      },
       "CreateQuizInput" : {
         "properties" : {
           "questionCount" : {
@@ -815,6 +842,69 @@
           }
         },
         "required" : [ "items", "nextCursor" ],
+        "type" : "object"
+      },
+      "DashboardActivity" : {
+        "properties" : {
+          "entry" : {
+            "$ref" : "#/components/schemas/HistoryEntry"
+          },
+          "projectId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "projectName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "entry", "projectId", "projectName" ],
+        "type" : "object"
+      },
+      "DashboardRecommendation" : {
+        "properties" : {
+          "projectId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "projectName" : {
+            "type" : "string"
+          },
+          "recommendation" : {
+            "$ref" : "#/components/schemas/Recommendation"
+          }
+        },
+        "required" : [ "projectId", "projectName", "recommendation" ],
+        "type" : "object"
+      },
+      "DashboardView" : {
+        "properties" : {
+          "continueLearning" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ContinueLearning"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "progress" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProjectProgress"
+            },
+            "type" : "array"
+          },
+          "recentActivity" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DashboardActivity"
+            },
+            "type" : "array"
+          },
+          "recommendations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DashboardRecommendation"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "continueLearning", "progress", "recentActivity", "recommendations" ],
         "type" : "object"
       },
       "DiagnosticCodeCount" : {
@@ -2971,6 +3061,27 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "ProjectProgress" : {
+        "properties" : {
+          "completed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "projectId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "projectName" : {
+            "type" : "string"
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "completed", "projectId", "projectName", "total" ],
         "type" : "object"
       },
       "ProjectRoute" : {
@@ -5363,6 +5474,25 @@
         },
         "summary" : "Submit: 200 when everything was graded deterministically, 202 with gradingJob when written answers are being evaluated",
         "tags" : [ "Practice" ]
+      }
+    },
+    "/api/v1/dashboard" : {
+      "get" : {
+        "operationId" : "getDashboard",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DashboardView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Continue learning, recommendations, progress and recent activity across projects",
+        "tags" : [ "Progress" ]
       }
     },
     "/api/v1/generations/{generationId}/cancel" : {

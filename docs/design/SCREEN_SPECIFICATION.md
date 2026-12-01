@@ -534,7 +534,7 @@ Use per screen when implementing (each line ticks only when verified by tests or
 | Screen | Layout | All states (S10) | Keyboard | a11y (axe + labels) | Responsive (1280/1024/768) | Real API (no mocks) | Tests |
 |---|---|---|---|---|---|---|---|
 | S0 Shell | ☐ | ☐ E23 | ☐ | ☐ | ☐ | ☐ | ☐ |
-| S1 Dashboard | ☐ | ☐ E1, E5, E20 | ☐ | ☐ | ☐ | ☐ | ☐ |
+| S1 Dashboard | ☑ (installation facts and privacy share one card below the five regions) | ☑ E1, E5, E20 | ☑ | ☑ | ☑ | ☑ (`GET /dashboard`, AssessmentIT) | ☑ |
 | S1a My Projects | ☐ | ☐ E1, E2, E15 | ☐ | ☐ | ☐ | ☐ | ☐ |
 | S2 Import | ☐ | ☐ E2, E14, E15, E16 | ☐ | ☐ | ☐ | ☐ | ☐ |
 | S3 Overview | ☑ (learning + AI summary panels arrive with P5/P6) | ☑ E3, E16, E26 (+ E2 stepper); E5 applies to the AI summary (P6) | ☑ | ☑ | ☑ | ☑ (live e2e) | ☑ |

@@ -89,4 +89,30 @@ final class ProgressWeb {
   /** Distinct schema name: the AI settings reset already has a {@code ResetInput}. */
   @Schema(name = "ProgressResetInput")
   record ResetInput(@NotBlank String confirmName) {}
+
+  /**
+   * S1 › Continue learning. {@code reason}: IN_PROGRESS (a lesson you opened and haven't finished),
+   * NEXT_TOPIC (the next open topic of your most recent project) or NO_PATH (a ready project
+   * without a learning path yet; topic fields are null).
+   */
+  record ContinueLearning(
+      UUID projectId,
+      String projectName,
+      @Schema(allowableValues = {"IN_PROGRESS", "NEXT_TOPIC", "NO_PATH"}) String reason,
+      @Nullable UUID topicId,
+      @Nullable String topicTitle,
+      @Nullable String moduleTitle) {}
+
+  record DashboardRecommendation(
+      UUID projectId, String projectName, Recommendation recommendation) {}
+
+  record ProjectProgress(UUID projectId, String projectName, int completed, int total) {}
+
+  record DashboardActivity(UUID projectId, String projectName, HistoryEntry entry) {}
+
+  record DashboardView(
+      @Nullable ContinueLearning continueLearning,
+      List<DashboardRecommendation> recommendations,
+      List<ProjectProgress> progress,
+      List<DashboardActivity> recentActivity) {}
 }

@@ -1,5 +1,6 @@
 package com.codementor.progress.internal;
 
+import com.codementor.progress.internal.ProgressWeb.DashboardView;
 import com.codementor.progress.internal.ProgressWeb.HistoryEntry;
 import com.codementor.progress.internal.ProgressWeb.MasteryView;
 import com.codementor.progress.internal.ProgressWeb.ProgressSummary;
@@ -36,9 +37,19 @@ import org.springframework.web.bind.annotation.RestController;
 class ProgressController {
 
   private final ProgressService service;
+  private final DashboardService dashboard;
 
-  ProgressController(ProgressService service) {
+  ProgressController(ProgressService service, DashboardService dashboard) {
     this.service = service;
+    this.dashboard = dashboard;
+  }
+
+  @GetMapping("/dashboard")
+  @Operation(
+      operationId = "getDashboard",
+      summary = "Continue learning, recommendations, progress and recent activity across projects")
+  DashboardView dashboard() {
+    return dashboard.dashboard(LocalUser.ID);
   }
 
   @GetMapping("/projects/{projectId}/progress")

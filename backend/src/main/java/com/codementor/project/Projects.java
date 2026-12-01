@@ -51,6 +51,9 @@ public interface Projects {
   /** Records that analysis finished and recomputes counters. */
   void markAnalyzed(UUID projectId, String analysisVersion);
 
+  /** Most recently opened first (never-opened ones by creation), at most {@code limit}. */
+  List<ProjectSummary> recent(int limit);
+
   List<ProjectSummary> duplicatesByArchive(String archiveSha256);
 
   List<ProjectSummary> duplicatesByGithub(String sourceUrl, String commitSha);

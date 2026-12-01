@@ -539,6 +539,32 @@ class AssessmentIT extends AbstractFixtureIT {
   }
 
   @Test
+  @Order(7)
+  void theDashboardBringsProjectsTogether_P9_06() throws Exception {
+    JsonNode d = getJson("/api/v1/dashboard");
+    // Our project had the latest learning activity, so it leads the dashboard.
+    JsonNode activity = d.path("recentActivity");
+    assertThat(activity.size()).isBetween(1, 8);
+    assertThat(activity.get(0).path("projectId").asString()).isEqualTo(project.toString());
+    assertThat(activity.get(0).path("entry").path("title").asString()).isNotBlank();
+    JsonNode cont = d.path("continueLearning");
+    assertThat(cont.path("projectId").asString()).isEqualTo(project.toString());
+    assertThat(cont.path("reason").asString()).isIn("IN_PROGRESS", "NEXT_TOPIC");
+    assertThat(cont.path("topicTitle").asString()).isNotBlank();
+    JsonNode row = null;
+    for (JsonNode p : d.path("progress"))
+      if (p.path("projectId").asString().equals(project.toString())) row = p;
+    assertThat(row).isNotNull();
+    assertThat(row.path("completed").asInt()).isPositive();
+    assertThat(row.path("total").asInt()).isGreaterThanOrEqualTo(row.path("completed").asInt());
+    assertThat(d.path("recommendations").size()).isBetween(1, 3);
+    for (JsonNode r : d.path("recommendations")) {
+      assertThat(r.path("projectName").asString()).isNotBlank();
+      assertThat(r.path("recommendation").path("reasonText").asString()).isNotBlank();
+    }
+  }
+
+  @Test
   @Order(99)
   void resetClearsProgressButKeepsThePathAndProject_AC_PR_04() throws Exception {
     String name = getJson("/api/v1/projects/" + project).path("name").asString();

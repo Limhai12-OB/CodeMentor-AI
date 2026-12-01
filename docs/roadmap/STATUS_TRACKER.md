@@ -19,10 +19,10 @@ Last updated: 2026-12-01 (Phase 9 in progress) · Source of task definitions: [T
 | P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
 | P8 | Practice Lab | 17 | 16 | ✅ Done (P8-16 rater labels deferred to before v1.0) | G8 (v0.2.0-beta) | ✅ 2026-12-01 (quiz generation → gemma3:4b, verifier qwen2.5:7b; reviews and rater labels before v1.0; beta tagged) |
-| P9 | Learning analytics | 11 | 5 | 🔵 In progress | G9 (v0.3.0-rc) | — |
+| P9 | Learning analytics | 11 | 6 | 🔵 In progress | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 159 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 160 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
 
 ## 2. Pending owner decisions
 
@@ -250,7 +250,7 @@ Last updated: 2026-12-01 (Phase 9 in progress) · Source of task definitions: [T
 | P9-03 | Mastery calculator (weights, bands) + recompute on grading/dispute | M | ✅ | 2026-12-01 | p9 commit 2 | `assessment.GradedAnswers` (graded answers with concepts, confidence, grader, dispute, time). `MasteryCalculator` (pure: 0.5^(age/14) × confidence × not-disputed; bands per AE §6). `MasteryUpdater` recomputes after QUIZ_ATTEMPTED / ANSWER_DISPUTED (own tx). MasteryCalculatorTest; AssessmentIT: dispute drops the answer from mastery and withdrawing restores it (AC-QZ-06). Also fixed a session race (a concurrent first event closed a fresh session) |
 | P9-04 | Recommendation engine (scoring, reason codes, templates) | M | ✅ | 2026-12-01 | p9 commit 3 | `RecommendationEngine` (pure): AE §7.1 formula, candidates = open topics + stale completed ones, top 3 with at most one per kind, reason codes with facts (WEAK_CONCEPT, NEXT_IN_PATH, PREREQS_DONE, STALE), template text. A NEXT_TOPIC candidate with no reason is not recommended. `Topics.activePath` (learning API: status, difficulty, concepts, prerequisites, completion, anchor fan-in, learner level). RecommendationEngineTest (formula components, bands, staleness rules, kinds) |
 | P9-05 | Progress APIs: summary, mastery, history, sessions, recommendations, reset | M | ✅ | 2026-12-01 | p9 commit 4 | `ProgressController` (API §9): summary (countable = non-optional active-path topics, rolling 7-day study time), mastery (fresh from evidence, bands, disputedExcluded, labels, topicIds), history (cursor, type filter, titles from metadata), sessions (cursor), recommendations (engine), reset (typed name, one transaction across learning/assessment/progress). New APIs: `Topics.conceptLabels/titles/resetProgress`, `assessment.AttemptHistory`. AssessmentIT (P9-05 + AC-PR-04), HistoryTitlesTest. OpenAPI + schema.d.ts regenerated. AC-PR-03 (restart) to be shown in P9-11 |
-| P9-06 | Dashboard API + Dashboard UI (S1) | M | ⬜ | | | |
+| P9-06 | Dashboard API + Dashboard UI (S1) | M | ✅ | 2026-12-01 | p9 commit 5 | `GET /dashboard` (DashboardService): continue learning (last unfinished lesson → next open topic → NO_PATH suggestion), ≤ 3 recommendations round-robin across projects, countable topic progress per project, last 8 activities; projects ordered by learning activity. `Projects.recent`. UI: Continue learning, Recommended next (reasons), AI status, Learning progress (labelled bars), Recent projects, Recent activity, installation + privacy in one card. Dashboard.test (data, E20), e2e/dashboard.spec (axe ×3), AssessmentIT |
 | P9-07 | Progress UI (S8): topic progress, knowledge-estimate bands, history, assessments, rec… | L | ⬜ | | | |
 | P9-08 | Weak-areas quiz (S) | S | ⬜ | | | |
 | P9-09 | Optional coach note (S, off by default) | S | ⬜ | | | |

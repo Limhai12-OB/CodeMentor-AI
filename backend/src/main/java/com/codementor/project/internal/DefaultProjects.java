@@ -119,6 +119,15 @@ class DefaultProjects implements Projects {
   }
 
   @Override
+  public List<ProjectSummary> recent(int limit) {
+    return repository
+        .list(null, "last_opened_at DESC NULLS LAST, created_at DESC", limit, 0)
+        .stream()
+        .map(repository::summary)
+        .toList();
+  }
+
+  @Override
   public List<ProjectSummary> duplicatesByArchive(String archiveSha256) {
     return repository.byArchive(archiveSha256).stream().map(repository::summary).toList();
   }

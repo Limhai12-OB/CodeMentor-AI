@@ -331,6 +331,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Continue learning, recommendations, progress and recent activity across projects */
+        get: operations["getDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/generations/{generationId}/cancel": {
         parameters: {
             query?: never;
@@ -1759,6 +1776,17 @@ export interface components {
             reachable: boolean;
             version: string | null;
         };
+        ContinueLearning: {
+            moduleTitle: string | null;
+            /** Format: uuid */
+            projectId: string;
+            projectName: string;
+            /** @enum {string} */
+            reason: "IN_PROGRESS" | "NEXT_TOPIC" | "NO_PATH";
+            /** Format: uuid */
+            topicId: string | null;
+            topicTitle: string | null;
+        };
         CreateQuizInput: {
             /** Format: int32 */
             questionCount?: number;
@@ -1785,6 +1813,24 @@ export interface components {
         CursorPageSessionView: {
             items: components["schemas"]["SessionView"][];
             nextCursor: string | null;
+        };
+        DashboardActivity: {
+            entry: components["schemas"]["HistoryEntry"];
+            /** Format: uuid */
+            projectId: string;
+            projectName: string;
+        };
+        DashboardRecommendation: {
+            /** Format: uuid */
+            projectId: string;
+            projectName: string;
+            recommendation: components["schemas"]["Recommendation"];
+        };
+        DashboardView: {
+            continueLearning: components["schemas"]["ContinueLearning"] | null;
+            progress: components["schemas"]["ProjectProgress"][];
+            recentActivity: components["schemas"]["DashboardActivity"][];
+            recommendations: components["schemas"]["DashboardRecommendation"][];
         };
         DiagnosticCodeCount: {
             code: string;
@@ -2583,6 +2629,15 @@ export interface components {
         ProjectPatchInput: {
             focusPaths?: string[];
             name?: string;
+        };
+        ProjectProgress: {
+            /** Format: int32 */
+            completed: number;
+            /** Format: uuid */
+            projectId: string;
+            projectName: string;
+            /** Format: int32 */
+            total: number;
         };
         ProjectRoute: {
             /** Format: uuid */
@@ -3720,6 +3775,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AttemptResult"];
+                };
+            };
+        };
+    };
+    getDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DashboardView"];
                 };
             };
         };

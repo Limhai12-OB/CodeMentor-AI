@@ -1,6 +1,6 @@
 "use client";
 
-import { Cpu, Database, FolderLock, Globe, Plus, ShieldCheck, Tag } from "lucide-react";
+import { ArrowRight, Cpu, Database, FolderLock, Globe, Plus, ShieldCheck, Tag } from "lucide-react";
 import Link from "next/link";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -13,6 +13,7 @@ import { AiStatusDetails } from "@/features/ai/AiStatusPill";
 import { useAiAvailability } from "@/features/ai/useAiAvailability";
 import { NoProjects, STATUS } from "@/features/projects/ProjectsPage";
 import { useProjects } from "@/features/projects/api";
+import { formatWhen, topicHref, useDashboard, type DashboardView } from "@/features/progress/api";
 import { useSystemInfo, type SystemInfo } from "@/features/system/useSystemInfo";
 
 /** Time-aware greeting. The server renders "Welcome"; the client renders the local-time greeting. */
@@ -30,19 +31,19 @@ function useGreeting(): string {
 const subscribeNever = () => () => {};
 
 /**
- * Dashboard foundation (SCREEN_SPECIFICATION.md S1). Phase 1 shows real installation facts from
- * the backend; learning widgets (continue learning, recommendations, recent projects) are added by
- * the phases that produce their data, never with placeholder content.
+ * Dashboard (SCREEN_SPECIFICATION.md S1): continue learning and what to do next, AI status and
+ * topic progress, recent projects, recent activity. Installation facts and privacy share one card.
  */
 export function Dashboard() {
   const greeting = useGreeting();
   const systemInfo = useSystemInfo();
+  const dashboard = useDashboard();
 
   return (
     <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-6 sm:px-6">
       <PageHeader
         title={greeting}
-        description="CodeMentor turns your own projects into lessons and explanations, entirely on this computer."
+        description="Pick up where you left off. CodeMentor turns your own projects into lessons, entirely on this computer."
         actions={
           <Button asChild>
             <Link href="/import">
@@ -53,45 +54,239 @@ export function Dashboard() {
         }
       />
 
-      <RecentProjects />
-
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>This installation</CardTitle>
-            <CardDescription>Live facts reported by the CodeMentor backend.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <QueryState
-              query={systemInfo}
-              errorTitle="Couldn't load installation details"
-              loading={<FactsSkeleton />}
-            >
-              {(info) => <InstallationFacts info={info} />}
-            </QueryState>
-          </CardContent>
-        </Card>
+        <div className="space-y-4 lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Continue learning</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <QueryState
+                query={dashboard}
+                loading={<FactsSkeleton rows={2} />}
+                errorTitle="Couldn't load your learning"
+              >
+                {(d) => <ContinueLearningItem item={d.continueLearning} />}
+              </QueryState>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Recommended next</CardTitle>
+              <CardDescription>Chosen from your path and your quiz answers.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <QueryState
+                query={dashboard}
+                loading={<FactsSkeleton rows={3} />}
+                errorTitle="Couldn't load recommendations"
+              >
+                {(d) => <Recommendations items={d.recommendations} />}
+              </QueryState>
+            </CardContent>
+          </Card>
+        </div>
 
         <div className="space-y-4">
           <AiStatusCard />
           <Card>
             <CardHeader>
-              <CardTitle>Privacy</CardTitle>
-              <CardDescription>Where your data goes.</CardDescription>
+              <CardTitle>Learning progress</CardTitle>
+              <CardDescription>Topics completed per project.</CardDescription>
             </CardHeader>
             <CardContent>
               <QueryState
-                query={systemInfo}
-                loading={<FactsSkeleton rows={3} />}
-                errorTitle="Privacy facts unavailable"
+                query={dashboard}
+                loading={<FactsSkeleton rows={2} />}
+                errorTitle="Couldn't load progress"
               >
-                {(info) => <PrivacyFacts info={info} />}
+                {(d) => <ProjectProgressList rows={d.progress} />}
               </QueryState>
             </CardContent>
           </Card>
         </div>
       </div>
+
+      <RecentProjects />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent activity</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <QueryState
+            query={dashboard}
+            loading={<FactsSkeleton rows={3} />}
+            errorTitle="Couldn't load recent activity"
+          >
+            {(d) => <RecentActivity items={d.recentActivity} />}
+          </QueryState>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>This installation</CardTitle>
+          <CardDescription>
+            Live facts reported by the CodeMentor backend, and where your data goes.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-6 md:grid-cols-2">
+          <QueryState
+            query={systemInfo}
+            errorTitle="Couldn't load installation details"
+            loading={<FactsSkeleton />}
+          >
+            {(info) => (
+              <>
+                <InstallationFacts info={info} />
+                <PrivacyFacts info={info} />
+              </>
+            )}
+          </QueryState>
+        </CardContent>
+      </Card>
     </div>
+  );
+}
+
+/** S1 › Continue learning: one item, never a carousel. */
+function ContinueLearningItem({ item }: { item: DashboardView["continueLearning"] }) {
+  if (!item) {
+    return (
+      <p className="text-sm text-foreground-secondary">
+        Import a project and generate a learning path to start learning.
+      </p>
+    );
+  }
+  if (item.reason === "NO_PATH" || !item.topicId) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <p>
+          No learning path yet for <span className="font-medium">{item.projectName}</span>.
+        </p>
+        <Button asChild>
+          <Link href={`/projects/${item.projectId}/learn`}>
+            Generate a learning path for {item.projectName}
+          </Link>
+        </Button>
+      </div>
+    );
+  }
+  const verb = item.reason === "IN_PROGRESS" ? "Continue" : "Start";
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+      <div className="min-w-0">
+        <p className="text-foreground-secondary">
+          {item.projectName}
+          {item.moduleTitle ? ` · ${item.moduleTitle}` : ""}
+        </p>
+        <p className="font-medium text-foreground">{item.topicTitle}</p>
+        <p className="text-foreground-secondary">
+          {item.reason === "IN_PROGRESS" ? "In progress" : "Next in your path"}
+        </p>
+      </div>
+      <Button asChild>
+        <Link
+          href={topicHref(item.projectId, item.topicId)}
+          aria-label={`${verb}: ${item.topicTitle}`}
+        >
+          {verb}
+          <ArrowRight aria-hidden="true" />
+        </Link>
+      </Button>
+    </div>
+  );
+}
+
+/** S1 › Recommended next: up to 3 items across projects, each with its reason. */
+function Recommendations({ items }: { items: DashboardView["recommendations"] }) {
+  if (items.length === 0) {
+    return (
+      <p className="text-sm text-foreground-secondary">
+        Recommendations appear once you have a learning path.
+      </p>
+    );
+  }
+  return (
+    <ul className="space-y-3">
+      {items.map(({ projectId, projectName, recommendation: r }) => (
+        <li key={`${projectId}-${r.topicId}`} className="text-sm">
+          <Link href={topicHref(projectId, r.topicId)} className="font-medium hover:underline">
+            {r.title}
+          </Link>{" "}
+          <span className="text-foreground-secondary">({projectName})</span>
+          <p className="text-foreground-secondary">{r.reasonText}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** S1 › Learning progress: countable topics only, never knowledge percentages. */
+function ProjectProgressList({ rows }: { rows: DashboardView["progress"] }) {
+  if (rows.length === 0) {
+    return <p className="text-sm text-foreground-secondary">No learning paths yet.</p>;
+  }
+  return (
+    <ul className="space-y-3 text-sm">
+      {rows.map((p) => {
+        const label = `${p.projectName}: ${p.completed} of ${p.total} topics completed`;
+        return (
+          <li key={p.projectId}>
+            <div className="flex justify-between gap-2">
+              <Link href={`/projects/${p.projectId}/learn`} className="font-medium hover:underline">
+                {p.projectName}
+              </Link>
+              <span className="text-foreground-secondary">
+                {p.completed}/{p.total}
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label={label}
+              aria-valuemin={0}
+              aria-valuemax={p.total}
+              aria-valuenow={p.completed}
+              className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted"
+            >
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{ width: `${p.total === 0 ? 0 : (100 * p.completed) / p.total}%` }}
+              />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** S1 › Recent activity: the last 8 history entries across projects. */
+function RecentActivity({ items }: { items: DashboardView["recentActivity"] }) {
+  if (items.length === 0) {
+    return <p className="text-sm text-foreground-secondary">No learning activity yet.</p>;
+  }
+  return (
+    <ul className="divide-y divide-border text-sm">
+      {items.map(({ projectId, projectName, entry }) => (
+        <li key={entry.id} className="flex flex-wrap gap-x-3 py-2 first:pt-0 last:pb-0">
+          <time dateTime={entry.createdAt} className="w-14 shrink-0 text-foreground-secondary">
+            {formatWhen(entry.createdAt)}
+          </time>
+          <span className="min-w-0 flex-1">
+            {entry.topicId ? (
+              <Link href={topicHref(projectId, entry.topicId)} className="hover:underline">
+                {entry.title}
+              </Link>
+            ) : (
+              entry.title
+            )}
+          </span>
+          <span className="text-foreground-secondary">{projectName}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

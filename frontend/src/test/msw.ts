@@ -157,6 +157,14 @@ export const handlers = [
   http.get(apiUrl("/api/v1/projects"), () =>
     HttpResponse.json({ items: [], page: 0, size: 100, totalItems: 0, totalPages: 0 }),
   ),
+  http.get(apiUrl("/api/v1/dashboard"), () =>
+    HttpResponse.json({
+      continueLearning: null,
+      recommendations: [],
+      progress: [],
+      recentActivity: [],
+    }),
+  ),
 ];
 
 /** A Problem Details response as the backend sends it. */

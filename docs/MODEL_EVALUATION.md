@@ -302,3 +302,31 @@ The guard catches the cross-project case. A misattributed class from the same pr
   - a short correct answer graded 0.5 (A29);
   - a verbose wrong answer graded 0.5 (A39).
 - The grader tends to be stricter on partial answers. The raters will decide which side is right.
+
+## Final defaults for v1.0 (P10-03, 2026-12-01)
+
+**Routing**, the result of gates G5, G6 and G8 (MODEL_ROUTING §4):
+
+| Task | Model | Fallback | Evidence |
+|---|---|---|---|
+| Learning paths, lessons | gemma3:4b | qwen3:4b | Run #4 (qwen3:4b 0/3 paths), Run #6 (14/14 lessons) |
+| Explanations, tutor chat | gemma3:4b | llama3.2:3b | Run #5 (qwen3:4b empty answers; gemma3:4b 22/22) |
+| Deep explanations | qwen2.5:7b | qwen3:4b | Run #5 |
+| Quiz generation | gemma3:4b | qwen2.5:7b | Run #7 (qwen3:4b 0/14; gemma3:4b 12/14, verifier from another family) |
+| Quiz verification, answer grading | qwen2.5:7b | qwen3:4b | Run #7 (re-grade consistency 1.00) |
+| Quick tasks, coach note | llama3.2:3b | qwen3:4b | — |
+| Embeddings | bge-m3 | — | Run #2/#3 (hybrid recall@10 ≥ 0.93) |
+
+qwen3:4b remains only as a fallback. Its always-on reasoning used up the output budget in every primary role measured on this machine.
+
+**Memory modes:**
+- **Behaviour**, tested in AiIT (`balancedModeUnloadsThePreviousGenerationModel`, `modelsLoadedByOtherToolsAreNeverUnloaded`):
+  - BALANCED keeps one generation model resident (keep-alive 5 min);
+  - LOW_MEMORY keeps it 1 min and unloads embeddings immediately;
+  - PERFORMANCE keeps models 10 min and unloads nothing.
+- **Resident sizes:** taken from the measured estimates in MODEL_ROUTING §2. The modes were not re-measured live in this task.
+
+**Application memory:**
+- **JVM:** heap capped at 1 GB (`-Xms128m -Xmx1g -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError`) for `spring-boot:run` and the Docker image. The measured heap after GC stays under 60 MB, even for a 2 000-file import; RSS is about 320 MB.
+- **PostgreSQL:** `shared_buffers = 256MB`, `max_connections = 50` (docker-compose).
+- **Total:** about 0.52 GB in normal use (PERFORMANCE Run #2), well within NFR-070's 2.5 GB.

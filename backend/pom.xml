@@ -209,6 +209,10 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <!-- P10-03 / NFR-070: bounded heap (measured heap after GC < 60 MB, RSS ~320 MB). -->
+          <jvmArguments>-Xms128m -Xmx1g -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError</jvmArguments>
+        </configuration>
         <executions>
           <execution>
             <goals>

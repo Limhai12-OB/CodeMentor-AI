@@ -26,4 +26,5 @@ COPY --from=build /app.jar /app/codementor.jar
 COPY --from=build /native /app/native
 USER codementor
 EXPOSE 8080
-ENTRYPOINT ["java", "-Dtree-sitter-lib=/app/native", "-jar", "/app/codementor.jar"]
+# P10-03 / NFR-070: bounded heap, same settings as `./mvnw spring-boot:run`.
+ENTRYPOINT ["java", "-Xms128m", "-Xmx1g", "-XX:+UseG1GC", "-XX:+ExitOnOutOfMemoryError", "-Dtree-sitter-lib=/app/native", "-jar", "/app/codementor.jar"]

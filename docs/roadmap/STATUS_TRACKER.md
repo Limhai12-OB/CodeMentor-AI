@@ -1,6 +1,6 @@
 # CodeMentor AI — Development Status Tracker
 
-Last updated: 2026-12-01 (G9 approved, v0.3.0-rc) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
+Last updated: 2026-12-01 (Phase 10 in progress) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
 
 **Update rule:** every task commit updates its row here (status, date, commit, notes). Gates are recorded only with the owner's explicit approval.
 
@@ -20,7 +20,7 @@ Last updated: 2026-12-01 (G9 approved, v0.3.0-rc) · Source of task definitions:
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
 | P8 | Practice Lab | 17 | 16 | ✅ Done (P8-16 rater labels deferred to before v1.0) | G8 (v0.2.0-beta) | ✅ 2026-12-01 (quiz generation → gemma3:4b, verifier qwen2.5:7b; reviews and rater labels before v1.0; beta tagged) |
 | P9 | Learning analytics | 11 | 10 | ✅ Done (P9-10 skipped: FR-157 declined) | G9 (v0.3.0-rc) | ✅ 2026-12-01 (FR-157 declined; partial ACs and human ratings before v1.0; rc tagged) |
-| P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
+| P10 | Hardening & release | 16 | 0 | 🔵 In progress | G10 (v1.0.0) | — |
 
 **Overall:** 164 / 183 tasks done (P4-33 dropped as not needed; P5-10 and P9-10 skipped, FR-157 declined).
 
@@ -261,7 +261,7 @@ Last updated: 2026-12-01 (G9 approved, v0.3.0-rc) · Source of task definitions:
 
 | ID | Task | Size | Status | Date | Commit | Notes |
 |---|---|---|---|---|---|---|
-| P10-01 | Security review (SEC checklist, egress test, injection fixtures, dependency audit, gi… | M | ⬜ | | | |
+| P10-01 | Security review (SEC checklist, egress test, injection fixtures, dependency audit, gitleaks) + fixes | M | 🔵 | 2026-12-01 | p10 commit 1 | SECURITY_TEST_REPORT §6: egress guard over the whole IT suite (AC-AI-07), secrets reach the model only masked, injection containment evidence, Ollama response bounds (QA-005 fixed), critical `cross-spawn` advisory fixed (override + shadcn → dev), REPO-1 resolved. **Open:** backend dependency scan (REL-06) and CI gitleaks result (REL-07), both blocked on CI access; CI red (issue #10) |
 | P10-02 | Performance vs NFR-001…004, 070…073 + fixes → `PERFORMANCE.md` | M | ⬜ | | | |
 | P10-03 | Resource tuning: memory modes measured, final default routing, JVM/PG settings | S | ⬜ | | | |
 | P10-04 | Accessibility audit (axe all pages, keyboard flows, VoiceOver pass) + fixes | M | ⬜ | | | |
@@ -284,14 +284,15 @@ Known defects and follow-ups discovered during implementation (severity: high / 
 
 | # | Date | Phase/Task | Severity | Description | Status |
 |---|---|---|---|---|---|
-| 1 | 2026-11-29 | Repo | high | GitHub `origin/main` was force-pushed by a third party (commit 8844970: hidden auto-run `.vscode/tasks.json` executing an obfuscated "font" file, `.env` rule removed from `.gitignore`). Never checked out or executed locally. Local work is committed but **not pushed** until the owner secures the account and approves restoring `main` | Open (owner action) |
+| 1 | 2026-11-29 | Repo | high | GitHub `origin/main` was force-pushed by a third party (commit 8844970: hidden auto-run `.vscode/tasks.json` executing an obfuscated "font" file, `.env` rule removed from `.gitignore`). Never checked out or executed locally. Local work is committed but **not pushed** until the owner secures the account and approves restoring `main` | Resolved 2026-12-01: 8844970 not in origin/main history, no .vscode/, `.env` ignored (P10-01 REL-08) |
 | 2 | 2026-11-29 | P1-17 | low | On first page load React StrictMode's double effect moved focus to the page heading, so the first Tab skipped the skip link. Fixed in P2 (compare previous pathname) | Fixed |
 | 3 | 2026-11-29 | P2-09 | low | "Embedding yields to interactive generation" (MODEL_ROUTING §8) has no producer yet; implemented with the indexing pipeline (P4) | Deferred to P4 |
 | 5 | 2026-11-29 | QA | medium | QA-001: connection test reports a non-Ollama server as `MODEL_NOT_INSTALLED` (docs/qa/QA_REPORT.md) | Open |
 | 6 | 2026-11-29 | QA | medium | QA-002: per-task routing PUT clears omitted options (removes `num_predict` cap) | Open |
 | 7 | 2026-11-29 | QA | low | QA-003: health check reports OK when qwen3:4b produced no answer token | Open |
-| 8 | 2026-11-29 | QA | low | QA-004: Tomcat-level 400s are HTML, not Problem Details | Open |
-| 9 | 2026-11-29 | QA | low | QA-005: Ollama response sizes not bounded | Open |
+| 8 | 2026-11-29 | QA | low | QA-004: Tomcat-level 400s are HTML, not Problem Details | Accepted (P10-01): early rejection is safer; no information leak |
+| 9 | 2026-11-29 | QA | low | QA-005: Ollama response sizes not bounded | Fixed 2026-12-01 (P10-01): 32 MB JSON, 1 MB lines, 8 M chars of answer |
+| 10 | 2026-12-01 | CI | high | GitHub Actions red since 2026-11-30 (last green 0583d77): critical `cross-spawn` audit (fixed in P10-01), an intermittent e2e focus test at 1024 px, intermittent backend verify failures on the runner only | Open (needs CI logs) |
 | 4 | 2026-11-29 | P2-16 | low | Privacy page items "clear caches" and "per-project data size" need projects/caches (P3/P4); not shown as placeholders | Deferred to P3/P4 |
 
 ## 5. Gate log

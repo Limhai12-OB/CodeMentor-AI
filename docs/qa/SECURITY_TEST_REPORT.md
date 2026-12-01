@@ -1,6 +1,6 @@
 # Security Test Report
 
-**Date:** 2026-11-29 · **Build:** Phases 0–3 (updated after Phase 3) · **Tester:** QA pass by the implementation agent (not independent; see QA_REPORT §1)
+**Date:** 2026-11-29, release review 2026-12-01 (§6) · **Build:** Phases 0–3, then v0.3.0-rc + P10-01 fixes · **Tester:** QA pass by the implementation agent (not independent; see QA_REPORT §1)
 **Environment:** macOS 26.6.2, Apple M4, 16 GB · backend on 127.0.0.1:8080 · PostgreSQL 17.12 + pgvector 0.8.7 (Docker) · Ollama 0.40.11 on the host
 
 ## 1. Scope and an important limitation
@@ -78,3 +78,28 @@ Remaining before release:
 - RS-09 (prompt injection, P6).
 - The AI-side leg of AC-IMP-09 (no secrets in chunks or LLM requests, P4/P6).
 - An independent review: these tests were written by the implementer.
+
+## 6. Release review (P10-01, executed 2026-12-01)
+
+*Scope: the full MVP (v0.3.0-rc) against SECURITY_ARCHITECTURE and TESTING_STRATEGY §10. Same limitation as §1: the implementer ran these tests, so this is not an independent review.*
+
+| ID | Test | Result | Evidence |
+|---|---|---|---|
+| REL-01 | **Egress (AC-AI-07):** no flow resolves a non-local host | ✅ PASS (automated) | `EgressGuard`, a test-JVM name resolver registered through `META-INF/services`, refuses every non-local host name. The full integration suite passes under it: import, analysis, indexing, search, explanations, chat, paths, lessons, quizzes, grading and progress. `EgressIT` checks the guard is active and nothing was refused. IP-literal connections bypass the resolver; tests only configure loopback ones. A real blocked-network run is still the manual leg (AC-AI-07 partial) |
+| REL-02 | **Secrets never reach the model (AC-IMP-09, AI leg; was RS-06 note)** | ✅ PASS | `ExplanationIT.secretsInOrdinaryFilesReachTheModelOnlyMasked_AC_IMP_09`: a file explanation sends `«masked:AWS_ACCESS_KEY»`, never the key, and neither secret appears in any embedding request. `SearchIT.sensitiveFilesAndSecretsNeverReachTheIndex`. `ExplanationIT` / `ChatIT` / `ContextRecipesIT`: sensitive files are refused before any model call |
+| REL-03 | **Prompt injection containment (was RS-09, blocked)** | ✅ PASS (containment) | Evidence is wrapped in `<evidence>` blocks with escaped attributes, and facts are escaped JSON (`GroundingTest`). Every template carries the untrusted-data notice, and the learner's answer is delimited (`AssessmentTemplatesTest`, `ExplanationTemplatesTest`). Citations are validated against the index, and invented files are removed (`CitationValidatorTest`). Rendered AI Markdown is sanitised (`AiMarkdown.test`). Grading scores are computed by code, so an answer can't set its own score; injected answers gained 0/5 in the live DS-GRD run. Live DS-CIT injection items: no answer cited outside the project (MODEL_EVALUATION Run #5). Model obedience itself isn't deterministic; containment is what is tested |
+| REL-04 | **Ollama response bounds (QA-005)** | ✅ FIXED | `OllamaClient`: JSON bodies are capped at 32 MB, stream lines at 1 MB and accumulated content at 8 M characters. Going over is a protocol error. `OllamaBoundsTest` |
+| REL-05 | **Frontend dependency audit** | ✅ FIXED → clean | `pnpm audit` reported **1 critical**: `cross-spawn` < 7.1.0 (GHSA-ghv9-86vm-4v8m), through the `shadcn` CLI's `execa`. A pnpm override now pins `cross-spawn` to ≥ 7.1.2, and `shadcn` moved to devDependencies (it is a build-time CSS import and code generator). `pnpm audit` and `pnpm audit --prod`: no known vulnerabilities. `pnpm build` passes |
+| REL-06 | **Backend dependency audit** | ⚠ Not run locally | No offline scanner is installed, and none is configured in Maven. Sending the dependency list to an external scanning service needs the owner's OK. Open item before G10 |
+| REL-07 | **Secrets in the repository (gitleaks)** | ⚠ CI only | Gitleaks runs in CI on every push. Its job result is in the security job, which failed only on REL-05. Test fixtures use AWS's documented example key and obviously fake tokens |
+| REL-08 | **REPO-1 (hostile force-push)** | ✅ Resolved | Commit 8844970 is not in `origin/main`'s history. There is no `.vscode/`, and `.env` is ignored again |
+| REL-09 | **No code execution** | ✅ PASS | `NoCodeExecutionTest` (no `ProcessBuilder`/`Runtime.exec`/`javax.script` in production code), `ImportIT.repositoryScriptsAreNeverExecuted` |
+
+**Findings still open:** QA-004 (Low, accepted: Tomcat's own HTML 400 for encoded slashes; rejecting early is the safer behaviour, and nothing leaks) and QA-006 (Info, no change). REL-06 and REL-07 need a run with access the implementer doesn't have locally.
+
+**CI status found during this review:** GitHub Actions has been red since 2026-11-30 (last green: `0583d77`). The causes:
+- the critical audit above, now fixed;
+- an intermittent e2e focus test at 1024 px;
+- intermittent backend `verify` failures that only show up on the CI runner.
+
+Fixing CI is tracked as an issue (log #10).

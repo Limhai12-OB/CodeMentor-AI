@@ -49,6 +49,16 @@ import tools.jackson.databind.node.ObjectNode;
 @Component
 class OllamaClient implements DisposableBean {
 
+  /**
+   * Response bounds (QA-005): Ollama could be any server the user confirmed, so nothing it sends is
+   * read without a limit. JSON bodies allow large embedding batches; a stream line is one small
+   * chunk; the accumulated answer is far above any configured output budget.
+   */
+  static final int MAX_JSON_BYTES = 32 * 1024 * 1024;
+
+  static final int MAX_LINE_CHARS = 1024 * 1024;
+  static final int MAX_ANSWER_CHARS = 8 * 1024 * 1024;
+
   /** Cancels a running stream by closing its connection. */
   static final class CancelToken {
     private final AtomicBoolean cancelled = new AtomicBoolean();
@@ -278,7 +288,7 @@ class OllamaClient implements DisposableBean {
     try (BufferedReader reader =
         new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
       String line;
-      while ((line = reader.readLine()) != null) {
+      while ((line = readLine(reader, MAX_LINE_CHARS)) != null) {
         lastActivity.set(System.nanoTime());
         if (line.isBlank()) {
           continue;
@@ -295,12 +305,14 @@ class OllamaClient implements DisposableBean {
         if (!t.isEmpty()) {
           if (firstToken == null) firstToken = elapsedMs;
           thinking.append(t);
+          if (thinking.length() + content.length() > MAX_ANSWER_CHARS) tooLarge();
           sink.thinking(t);
         }
         if (!c.isEmpty()) {
           if (firstToken == null) firstToken = elapsedMs;
           if (firstContent == null) firstContent = elapsedMs;
           content.append(c);
+          if (thinking.length() + content.length() > MAX_ANSWER_CHARS) tooLarge();
           sink.content(c);
         }
         if (chunk.path("done").asBoolean(false)) {
@@ -358,7 +370,7 @@ class OllamaClient implements DisposableBean {
 
   private JsonNode getJson(String base, String path, Duration timeout) {
     HttpRequest request = HttpRequest.newBuilder(uri(base, path)).timeout(timeout).GET().build();
-    return readJson(send(request, HttpResponse.BodyHandlers.ofString()));
+    return readJson(send(request, HttpResponse.BodyHandlers.ofInputStream()));
   }
 
   private JsonNode postJson(String path, JsonNode body, Duration timeout) {
@@ -368,18 +380,52 @@ class OllamaClient implements DisposableBean {
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)))
             .build();
-    return readJson(send(request, HttpResponse.BodyHandlers.ofString()));
+    return readJson(send(request, HttpResponse.BodyHandlers.ofInputStream()));
   }
 
-  private JsonNode readJson(HttpResponse<String> response) {
+  private JsonNode readJson(HttpResponse<InputStream> response) {
     if (response.statusCode() / 100 != 2) {
-      throw httpError(response.statusCode(), response.body());
+      throw httpError(response.statusCode(), readQuietly(response.body()));
+    }
+    String body;
+    try (InputStream in = response.body()) {
+      body = readBounded(in, MAX_JSON_BYTES);
+    } catch (IOException e) {
+      throw new OllamaCallException(Kind.UNREACHABLE, 0, "Connection to Ollama lost", e);
     }
     try {
-      return json.readTree(response.body());
+      return json.readTree(body);
     } catch (RuntimeException e) {
       throw new OllamaCallException(Kind.PROTOCOL, 0, "Unexpected response from Ollama", e);
     }
+  }
+
+  /** Reads at most {@code max} bytes; a longer body is a protocol error, not a memory problem. */
+  static String readBounded(InputStream in, int max) throws IOException {
+    byte[] bytes = in.readNBytes(max + 1);
+    if (bytes.length > max) {
+      throw new OllamaCallException(
+          Kind.PROTOCOL,
+          0,
+          "Ollama's response is larger than " + (max / (1024 * 1024)) + " MB",
+          null);
+    }
+    return new String(bytes, StandardCharsets.UTF_8);
+  }
+
+  /** One line of at most {@code max} characters, or null at the end of the stream. */
+  static String readLine(BufferedReader reader, int max) throws IOException {
+    StringBuilder line = new StringBuilder();
+    int c;
+    while ((c = reader.read()) != -1) {
+      if (c == '\n') return line.toString();
+      if (c != '\r') line.append((char) c);
+      if (line.length() > max) {
+        throw new OllamaCallException(
+            Kind.PROTOCOL, 0, "A streamed line from Ollama is longer than allowed", null);
+      }
+    }
+    return line.isEmpty() ? null : line.toString();
   }
 
   private <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> handler) {
@@ -452,6 +498,11 @@ class OllamaClient implements DisposableBean {
 
   private static String snippet(String s) {
     return s == null ? "" : s.length() <= 300 ? s : s.substring(0, 300);
+  }
+
+  private static void tooLarge() {
+    throw new OllamaCallException(
+        Kind.PROTOCOL, 0, "Ollama's answer is larger than any configured output budget", null);
   }
 
   private static String readQuietly(InputStream in) {

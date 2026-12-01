@@ -16,7 +16,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | P7 Lessons | ✅ Done (G7 approved) |
 | P8 Practice Lab | ✅ Done (G8 approved, v0.2.0-beta). Question review and two-rater grading labels before v1.0 |
 | P9 Learning analytics | ✅ Done (G9 approved, v0.3.0-rc). FR-157 global indexes declined |
-| P10 Hardening & release | ⬜ Not started |
+| P10 Hardening & release | 🔵 In progress (security review under way) |
 
 ## Working today (Phase 3): secure project import
 

@@ -65,7 +65,14 @@ class ExplanationIT extends AbstractFixtureIT {
     assertThat(put.statusCode()).as(put.body()).isEqualTo(200);
     project =
         importAndAwait(
-            zipFixture("spring-petshop", Map.of(".env", "DB_PASSWORD=not-a-real-secret-0042\n")));
+            zipFixture(
+                "spring-petshop",
+                Map.of(
+                    ".env",
+                    "DB_PASSWORD=not-a-real-secret-0042\n",
+                    // AWS's documented example key: masked everywhere (AC-IMP-09, AI leg).
+                    "src/main/java/com/acme/petshop/config/ApiKeys.java",
+                    "package com.acme.petshop.config;\n\npublic class ApiKeys {\n  static final String KEY = \"AKIAIOSFODNN7EXAMPLE\";\n}\n")));
   }
 
   UUID symbol(String contains) {
@@ -275,6 +282,30 @@ class ExplanationIT extends AbstractFixtureIT {
     assertThat(events.getLast().name()).isEqualTo("error");
     assertThat(events.getLast().data().path("code").asString()).isEqualTo("INVALID_OUTPUT");
     assertThat(events.getLast().data().path("hint").asString()).contains("non-reasoning model");
+  }
+
+  @Test
+  void secretsInOrdinaryFilesReachTheModelOnlyMasked_AC_IMP_09() throws Exception {
+    OLLAMA.enqueueChat(ChatScript.ok(null, SECTIONS.formatted(UUID.randomUUID())));
+    int before = OLLAMA.requests("/api/chat").size();
+    stream(
+        body(
+            "{\"type\":\"FILE\",\"path\":\"spring-petshop/src/main/java/com/acme/petshop/config/ApiKeys.java\"}",
+            "BEGINNER",
+            true));
+    String prompt =
+        OLLAMA
+            .requests("/api/chat")
+            .subList(before, OLLAMA.requests("/api/chat").size())
+            .toString();
+    assertThat(prompt).contains("ApiKeys").contains("«masked:AWS_ACCESS_KEY»");
+    assertThat(prompt)
+        .doesNotContain("AKIAIOSFODNN7EXAMPLE")
+        .doesNotContain("not-a-real-secret-0042");
+    // Nothing sent to the embedding endpoint carries the secrets either.
+    assertThat(OLLAMA.requests("/api/embed").toString())
+        .doesNotContain("AKIAIOSFODNN7EXAMPLE")
+        .doesNotContain("not-a-real-secret-0042");
   }
 
   @Test

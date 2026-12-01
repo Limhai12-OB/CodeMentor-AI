@@ -10,7 +10,7 @@ CodeMentor AI is a local-first learning platform. You import a software project 
 
 ## Quick start
 
-Prerequisites: Java 21, Node 24 with pnpm (`corepack enable`), Docker, and [Ollama](https://ollama.com) running on the host with the default models (`ollama pull qwen3:4b qwen2.5:7b gemma3:4b llama3.2:3b bge-m3`; check them in Settings › AI & models). Full guide: [`docs/SETUP.md`](docs/SETUP.md).
+Prerequisites: Java 21, Node 24 with pnpm (`corepack enable`), Docker, and [Ollama](https://ollama.com) running on the host with the default models (`ollama pull gemma3:4b qwen2.5:7b llama3.2:3b bge-m3`, plus `qwen3:4b` as a fallback; check them in Settings › AI & models). Full guide: [`docs/SETUP.md`](docs/SETUP.md).
 
 ```sh
 ./scripts/setup-env.sh                       # .env with random local DB passwords (git-ignored)
@@ -32,13 +32,25 @@ Checks: `cd backend && ./mvnw verify` (needs Docker; `-Plive-ai` adds tests agai
 - **AI:** Ollama 0.40.x REST API (JDK HttpClient, NDJSON streaming), JMustache prompt templates, networknt JSON Schema validator
 - **Tests:** JUnit 5, Testcontainers, Vitest 5, Testing Library, MSW 3, Playwright 1.65, axe-core
 
-## Planned stack (later phases)
+## What you can do
 
-- **Frontend:** Next.js, TypeScript, Tailwind CSS, shadcn/ui, Monaco Editor, React Flow
-- **Backend:** Java 21, Spring Boot (modular monolith, Spring Modulith), Spring Data JPA, Flyway
-- **Data:** PostgreSQL + pgvector
-- **AI:** Ollama (qwen3:4b, qwen2.5:7b, gemma3:4b, llama3.2:3b, bge-m3 embeddings), configurable per-task model routing
-- **Code intelligence:** JavaParser (Java), Tree-sitter (JavaScript/TypeScript)
+- **Import** a Java, JavaScript or TypeScript project from a ZIP or a public GitHub URL. Nothing in it is executed, and secrets are hidden and masked.
+- **Explore:** an overview with evidence, a code workspace with grounded explanations (every citation is checked), a project tutor, and hybrid search.
+- **Learn:** a learning path generated from your code, and lessons that quote your project's own code.
+- **Practise:** quizzes written from each topic's code and checked by a second model, graded by code or rubric, with disputes.
+- **Track progress:** a dashboard, knowledge estimates shown as bands (never "mastered"), recommendations with their reasons, and history.
+
+See the [**user guide**](docs/USER_GUIDE.md) for how it works and its limitations.
+
+**Default models:**
+- gemma3:4b: paths, lessons, explanations, tutor, quiz writing;
+- qwen2.5:7b: deep explanations, quiz checking, grading;
+- llama3.2:3b: quick tasks;
+- bge-m3: search embeddings.
+
+All of them can be changed in Settings → AI.
+
+**Code intelligence:** JavaParser for Java, Tree-sitter for JavaScript and TypeScript. **UI:** Monaco editor and React Flow.
 
 ## Documentation
 

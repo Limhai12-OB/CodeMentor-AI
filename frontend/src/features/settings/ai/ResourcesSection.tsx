@@ -78,6 +78,8 @@ function ResourcesForm({
   const [mode, setMode] = useState(runtime.memoryMode);
   const [keepAlive, setKeepAlive] = useState(runtime.keepAlive);
   const [concurrency, setConcurrency] = useState(runtime.maxConcurrentGenerations);
+  const [coachNotes, setCoachNotes] = useState(runtime.coachNotesEnabled);
+  const coachId = useId();
   const keepAliveOptions = KEEP_ALIVE.some((k) => k.value === runtime.keepAlive)
     ? KEEP_ALIVE
     : [{ value: runtime.keepAlive, label: runtime.keepAlive }, ...KEEP_ALIVE];
@@ -98,7 +100,7 @@ function ResourcesForm({
             warmOnOpen: runtime.warmOnOpen,
             prefetchNextLesson: runtime.prefetchNextLesson,
             showThinking: runtime.showThinking,
-            coachNotesEnabled: runtime.coachNotesEnabled,
+            coachNotesEnabled: coachNotes,
           },
         });
       }}
@@ -169,6 +171,23 @@ function ResourcesForm({
             </p>
           ) : null}
         </div>
+      </div>
+
+      <div className="flex items-start gap-2">
+        <input
+          id={coachId}
+          type="checkbox"
+          checked={coachNotes}
+          onChange={(e) => setCoachNotes(e.target.checked)}
+          className="mt-0.5 size-4 accent-primary"
+        />
+        <Label htmlFor={coachId} className="flex flex-col items-start gap-0.5">
+          <span>Coach notes on recommendations</span>
+          <span className="text-xs font-normal text-foreground-secondary">
+            A one-sentence study tip written by the quick-task model from your recommendations. Off
+            by default: it adds a model call and can be wrong.
+          </span>
+        </Label>
       </div>
 
       <div className="flex items-center gap-3">

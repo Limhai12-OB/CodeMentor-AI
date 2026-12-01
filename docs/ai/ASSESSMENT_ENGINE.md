@@ -208,6 +208,13 @@ Top 3 by score, at most one per reason kind. Each carries **reason codes** with 
 ### 7.2 Optional coach note (QUICK_TASK, Should, off by default)
 A one-sentence study tip generated **only from the recommendation facts** (`{"note": string ≤ 240 chars}`). Validation rejects notes that mention topic titles not in the recommendation set, or that contain mastery claims ("mastered", "expert", "perfect"). Off by default, to avoid unsupported claims about the learner.
 
+> **Implemented (P9-09):**
+> - **Generation:** prompt `coach.note` v1 with schema `coach-note` (note at most 240 characters), on `QUICK_TASK`. The setting is Settings → AI → Resources → "Coach notes on recommendations".
+> - **Placement:** the note is attached to the first project recommendation. The dashboard never generates one.
+> - **Caching:** per project and set of recommendation facts.
+> - **Validation:** rejects mastery claims (master*, expert*, perfect*) and titles of active-path topics outside the recommendation set.
+> - **Failure:** any failure means no note.
+
 ## 8. Schemas (summary)
 | Schema file | Used by |
 |---|---|

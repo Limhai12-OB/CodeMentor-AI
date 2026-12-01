@@ -51,6 +51,9 @@ public interface AiGateway {
    */
   boolean prefetchNextLesson();
 
+  /** The "Coach notes" setting (ASSESSMENT_ENGINE.md §7.2): off by default. */
+  boolean coachNotesEnabled();
+
   /** The active version of a prompt template (a cache-key part, PROMPT_DESIGN.md §9). */
   int promptVersion(String templateId);
 

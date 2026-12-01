@@ -277,6 +277,7 @@ stateDiagram-v2
     - assessment: `QUIZ_ATTEMPTED` at submission and again when pending grading ends, `HINT_USED` on first use only, and `ANSWER_DISPUTED`.
   - **Recording:** `progress.ActivityRecorder` uses `@TransactionalEventListener(AFTER_COMMIT, fallbackExecution = true)` in its own transaction, the same pattern as the other listeners. There is no Event Publication Registry, so an event can be lost if the process dies between the commit and the recording. A recording failure is logged and never fails the learner's action.
   - **Content:** payloads carry metadata only, never learner text such as answers, dispute reasons or chat messages.
+- **`progress` also depends on `project` and `ai` (Phase 9).** It needs `project` for the dashboard's project list and the reset confirmation, and `ai` only for the optional coach note (AE §7.2). The weak-areas quiz reads weak concepts through `assessment.WeakConcepts`, which `progress` implements, so `assessment` never depends on `progress`.
 - **Session active time (§8.7 clarification).** Only gaps of at most 5 minutes count as active time. A gap of 5–30 minutes keeps the session open but counts as a break. Over 30 minutes, the session closes at its last activity and a new one starts. A concurrent first event is caught by the one-open-session index (`ON CONFLICT … DO NOTHING`, then join).
 - **Not yet implemented:** `Idempotency-Key` on `POST /analysis` (a duplicate request while a job runs gets `409 JOB_ALREADY_RUNNING`).
 

@@ -15,7 +15,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | P6 Code Deep Dive | ✅ Done (G6 approved, v0.1.0-alpha) |
 | P7 Lessons | ✅ Done (G7 approved) |
 | P8 Practice Lab | ✅ Done (G8 approved, v0.2.0-beta). Question review and two-rater grading labels before v1.0 |
-| P9 Learning analytics | 🔵 In progress (8/11: history, sessions, mastery, recommendations, progress APIs, Dashboard, Progress screen, weak-areas quiz) |
+| P9 Learning analytics | 🔵 In progress (9/11: history, sessions, mastery, recommendations, progress APIs, Dashboard, Progress screen, weak-areas quiz, coach note) |
 | P10 Hardening & release | ⬜ Not started |
 
 ## Working today (Phase 3): secure project import
@@ -77,7 +77,8 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - **Learning history:** by day, with a filter and Load more.
   - **Reset progress:** you type the project name to confirm.
 - **Practice weak areas:** when a concept needs review or is developing, the Practice tab offers one quiz across the topics that cover it. It uses the same quality checks as topic quizzes.
-- **Next:** the optional coach note (off by default), then the AC coverage report for gate G9.
+- **Coach note (optional, off by default):** a one-sentence study tip from the quick-task model, written only from your recommendations and labelled AI-generated. Notes that claim mastery or mention other topics are dropped. Turn it on in Settings → AI → Resources.
+- **Next:** the AC coverage report for gate G9 (the global `/practice` and `/progress` indexes are conditional on FR-157).
 
 ## Working since Phase 8 (v0.2.0-beta): quizzes and grading
 - **Quizzes per topic (API):** 3–10 questions of six types (multiple choice, true/false, code reading, explanation, short answer, debugging).

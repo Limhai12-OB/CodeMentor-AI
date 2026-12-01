@@ -6,7 +6,15 @@
  */
 @ApplicationModule(
     displayName = "Progress",
-    allowedDependencies = {"shared", "project", "learning", "lesson", "assessment", "explanation"})
+    allowedDependencies = {
+      "shared",
+      "project",
+      "ai",
+      "learning",
+      "lesson",
+      "assessment",
+      "explanation"
+    })
 package com.codementor.progress;
 
 import org.springframework.modulith.ApplicationModule;

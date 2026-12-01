@@ -43,6 +43,10 @@ class ModelRouter {
     return settings.runtime().prefetchNextLesson();
   }
 
+  boolean coachNotesEnabled() {
+    return settings.runtime().coachNotesEnabled();
+  }
+
   /** The model assigned in settings, without availability checks. */
   String configured(TaskType task) {
     return settings.route(task).model();

@@ -115,7 +115,7 @@ class DashboardService {
     List<List<DashboardRecommendation>> perProject = new ArrayList<>();
     for (UUID id : paths.keySet()) {
       List<DashboardRecommendation> recs = new ArrayList<>();
-      for (Recommendation r : progress.recommendations(id, userId))
+      for (Recommendation r : progress.baseRecommendations(id, userId))
         recs.add(new DashboardRecommendation(id, byId.get(id).name(), r));
       if (!recs.isEmpty()) perProject.add(recs);
     }

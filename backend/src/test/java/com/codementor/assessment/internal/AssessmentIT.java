@@ -535,7 +535,40 @@ class AssessmentIT extends AbstractFixtureIT {
     assertThat(next.path("reasons").toString()).contains("NEXT_IN_PATH");
     assertThat(next.path("reasonText").asString())
         .isEqualTo("Continue with “" + firstOpen + "”: it's next in your path.");
-    assertThat(next.path("coachNote").isNull()).isTrue();
+    assertThat(next.path("coachNote").isNull()).isTrue(); // off by default
+
+    // P9-09: with coach notes on, the first recommendation gets one sentence from the facts.
+    setCoachNotes(true);
+    try {
+      int before = OLLAMA.requests("/api/chat").size();
+      OLLAMA.enqueueChat(
+          ChatScript.ok(
+              null,
+              "{\"note\": \"Start with "
+                  + firstOpen
+                  + " next; it builds on what you finished.\"}"));
+      JsonNode withNote = getJson("/api/v1/projects/" + project + "/recommendations");
+      assertThat(withNote.get(0).path("coachNote").asString())
+          .isEqualTo("Start with " + firstOpen + " next; it builds on what you finished.");
+      String prompt = OLLAMA.requests("/api/chat").get(before).toString();
+      assertThat(prompt).contains("study tip").contains(firstOpen);
+      // Same recommendations: served from the cache, no second model call.
+      getJson("/api/v1/projects/" + project + "/recommendations");
+      assertThat(OLLAMA.requests("/api/chat")).hasSize(before + 1);
+      // The dashboard never generates notes.
+      for (JsonNode r : getJson("/api/v1/dashboard").path("recommendations"))
+        assertThat(r.path("recommendation").path("coachNote").isNull()).isTrue();
+    } finally {
+      setCoachNotes(false);
+    }
+  }
+
+  private void setCoachNotes(boolean on) throws Exception {
+    var runtime = (tools.jackson.databind.node.ObjectNode) getJson("/api/v1/ai/runtime");
+    runtime.remove("version");
+    runtime.put("coachNotesEnabled", on);
+    HttpResponse<String> r = send("PUT", "/api/v1/ai/runtime", runtime.toString(), Map.of());
+    assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
   }
 
   @Test

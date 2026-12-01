@@ -1,6 +1,14 @@
 "use client";
 
-import { ClipboardCheck, Gauge, Info, MoreHorizontal, Route, RotateCcw } from "lucide-react";
+import {
+  ClipboardCheck,
+  Gauge,
+  Info,
+  MoreHorizontal,
+  Route,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
@@ -317,7 +325,18 @@ function RecommendedCard({ projectId }: { projectId: string }) {
               <ul className="space-y-3 text-sm">
                 {items.map((r) => (
                   <li key={r.topicId} className="flex items-start justify-between gap-3">
-                    <p>{r.reasonText}</p>
+                    <div className="space-y-1">
+                      <p>{r.reasonText}</p>
+                      {r.coachNote && (
+                        <p className="text-foreground-secondary">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-ai">
+                            <Sparkles className="size-3.5" aria-hidden="true" />
+                            Coach note · AI-generated:
+                          </span>{" "}
+                          {r.coachNote}
+                        </p>
+                      )}
+                    </div>
                     <Button asChild size="sm" variant="outline">
                       <Link href={topicHref(projectId, r.topicId)} aria-label={`Go: ${r.title}`}>
                         Go

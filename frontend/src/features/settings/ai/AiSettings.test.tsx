@@ -256,7 +256,9 @@ describe("AiSettings", () => {
   });
 
   it("saves resource settings and shows the backend's warnings", async () => {
-    let body: { maxConcurrentGenerations?: number; memoryMode?: string } | undefined;
+    let body:
+      | { maxConcurrentGenerations?: number; memoryMode?: string; coachNotesEnabled?: boolean }
+      | undefined;
     server.use(
       http.put(apiUrl("/api/v1/ai/runtime"), async ({ request }) => {
         body = (await request.json()) as typeof body;
@@ -281,12 +283,20 @@ describe("AiSettings", () => {
     const section = await screen.findByRole("region", { name: "Resources" });
     await userEvent.click(await within(section).findByRole("radio", { name: /Low memory/ }));
     await userEvent.selectOptions(within(section).getByLabelText("Concurrent generations"), "2");
+    // Coach notes are off by default (ASSESSMENT_ENGINE §7.2) and can be turned on here.
+    const coach = within(section).getByRole("checkbox", { name: /Coach notes on recommendations/ });
+    expect(coach).not.toBeChecked();
+    await userEvent.click(coach);
     expect(
       within(section).getByText(/can exceed the memory of a 16 GB computer/),
     ).toBeInTheDocument();
     await userEvent.click(within(section).getByRole("button", { name: "Save" }));
     expect(await screen.findByText(/can exceed the memory of a 16 GB machine/)).toBeInTheDocument();
-    expect(body).toMatchObject({ memoryMode: "LOW_MEMORY", maxConcurrentGenerations: 2 });
+    expect(body).toMatchObject({
+      memoryMode: "LOW_MEMORY",
+      maxConcurrentGenerations: 2,
+      coachNotesEnabled: true,
+    });
   });
 
   it("reports a settings conflict from another tab", async () => {

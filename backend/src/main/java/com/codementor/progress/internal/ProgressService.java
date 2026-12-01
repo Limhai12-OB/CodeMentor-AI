@@ -52,6 +52,7 @@ class ProgressService {
   private final AttemptHistory attempts;
   private final Projects projects;
   private final Clock clock;
+  private final CoachNotes coach;
 
   ProgressService(
       ProgressRepository repository,
@@ -59,7 +60,9 @@ class ProgressService {
       GradedAnswers answers,
       AttemptHistory attempts,
       Projects projects,
-      Clock clock) {
+      Clock clock,
+      CoachNotes coach) {
+    this.coach = coach;
     this.repository = repository;
     this.topics = topics;
     this.answers = answers;
@@ -255,7 +258,33 @@ class ProgressService {
 
   // ------------------------------------------------------------------------------ recommendations
 
+  /** Project recommendations, with the optional coach note on the first one (AE §7.2). */
   List<Recommendation> recommendations(UUID projectId, UUID userId) {
+    List<Recommendation> recs = baseRecommendations(projectId, userId);
+    if (recs.isEmpty()) return recs;
+    var path = topics.activePath(projectId, userId);
+    String note =
+        coach.note(
+            projectId,
+            recs,
+            path.map(p -> p.topics().stream().map(PathTopic::title).toList()).orElse(List.of()));
+    if (note == null) return recs;
+    List<Recommendation> out = new ArrayList<>(recs);
+    Recommendation first = out.getFirst();
+    out.set(
+        0,
+        new Recommendation(
+            first.kind(),
+            first.topicId(),
+            first.title(),
+            first.reasons(),
+            first.reasonText(),
+            note));
+    return out;
+  }
+
+  /** Recommendations without a coach note (the dashboard never generates one). */
+  List<Recommendation> baseRecommendations(UUID projectId, UUID userId) {
     project(projectId);
     var path = topics.activePath(projectId, userId);
     if (path.isEmpty()) return List.of();

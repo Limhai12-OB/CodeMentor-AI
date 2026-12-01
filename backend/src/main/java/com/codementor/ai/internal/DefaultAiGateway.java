@@ -223,6 +223,11 @@ class DefaultAiGateway implements AiGateway {
   }
 
   @Override
+  public boolean coachNotesEnabled() {
+    return router.coachNotesEnabled();
+  }
+
+  @Override
   public int promptVersion(String templateId) {
     return templates.latest(templateId).version();
   }

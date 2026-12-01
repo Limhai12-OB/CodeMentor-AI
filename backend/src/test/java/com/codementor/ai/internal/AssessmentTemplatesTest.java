@@ -87,6 +87,24 @@ class AssessmentTemplatesTest {
   }
 
   @Test
+  void coachNoteTemplateUsesOnlyTheFactsAndItsSchemaCapsTheLength() {
+    var t =
+        registry.render(
+            "coach.note",
+            Map.of("facts_json", "[{\"topic\":\"Repositories\"}]", "schema_summary", "{}"));
+    assertThat(t.output()).isEqualTo("json:coach-note");
+    assertThat(t.system()).isNull();
+    assertThat(t.user())
+        .contains("using only the recommendations in <facts>")
+        .contains("Mention only topics named in <facts>")
+        .contains("Never claim the learner has mastered");
+    assertThat(structured.check("coach-note", "{\"note\":\"Review Repositories next.\"}").valid())
+        .isTrue();
+    assertThat(structured.check("coach-note", "{\"note\":\"" + "x".repeat(241) + "\"}").valid())
+        .isFalse();
+  }
+
+  @Test
   void schemasAcceptValidOutputAndRejectBrokenOutput() {
     String q =
         "{\"questions\":[{\"type\":\"MCQ\",\"difficulty\":\"intermediate\",\"prompt\":\"What happens?\",\"options\":[\"a\",\"b\",\"c\",\"d\"],"

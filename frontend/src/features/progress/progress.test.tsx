@@ -97,7 +97,7 @@ function mockProgress(overrides: Partial<Record<string, unknown>> = {}) {
             title: "Transactions",
             reasons: [{ code: "WEAK_CONCEPT", facts: { answers: 3 } }],
             reasonText: "Review “Transactions”: your last 3 answers on it were mostly incorrect.",
-            coachNote: null,
+            coachNote: "Go back over Transactions before starting a new topic.",
           },
         ],
       ),
@@ -192,6 +192,11 @@ describe("ProgressPage", () => {
 
     expect(
       screen.getByText("Review “Transactions”: your last 3 answers on it were mostly incorrect."),
+    ).toBeInTheDocument();
+    // The optional coach note is labelled as AI-generated (AE §7.2).
+    expect(screen.getByText("Coach note · AI-generated:")).toBeInTheDocument();
+    expect(
+      screen.getByText("Go back over Transactions before starting a new topic."),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Go: Transactions" })).toHaveAttribute(
       "href",

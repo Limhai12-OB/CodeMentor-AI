@@ -668,6 +668,65 @@ class AssessmentIT extends AbstractFixtureIT {
   }
 
   @Test
+  @Order(9)
+  void progressHistoryAndAttemptsSurviveARestart_AC_PR_03_AC_AI_03() throws Exception {
+    List<String> paths =
+        List.of(
+            "/api/v1/projects/" + project + "/progress",
+            "/api/v1/projects/" + project + "/progress/mastery",
+            "/api/v1/projects/" + project + "/progress/history?limit=200",
+            "/api/v1/projects/" + project + "/progress/sessions?limit=100",
+            "/api/v1/projects/" + project + "/attempts",
+            "/api/v1/topics/" + topic,
+            // AC-AI-03: model assignments persist too.
+            "/api/v1/ai/routing");
+    Map<String, JsonNode> before = new java.util.LinkedHashMap<>();
+    for (String p : paths) before.put(p, withoutVolatile(getJson(p)));
+
+    // A second application instance starts from nothing but the database and data directory.
+    // Command-line arguments outrank application.yml (default properties would lose to the
+    // configured local database), and the instance must be on the test database before any use.
+    String dbUrl = environment.getProperty("spring.datasource.url");
+    assertThat(dbUrl).doesNotContain("localhost:5432");
+    try (var restarted =
+        new org.springframework.boot.builder.SpringApplicationBuilder(
+                com.codementor.CodeMentorApplication.class)
+            .run(
+                "--server.port=0",
+                "--spring.datasource.url=" + dbUrl,
+                "--spring.datasource.username="
+                    + environment.getProperty("spring.datasource.username"),
+                "--spring.datasource.password="
+                    + environment.getProperty("spring.datasource.password"),
+                "--codementor.data-dir=" + environment.getProperty("codementor.data-dir"),
+                "--codementor.ai.default-ollama-url=" + OLLAMA.url())) {
+      assertThat(restarted.getEnvironment().getProperty("spring.datasource.url")).isEqualTo(dbUrl);
+      String port = restarted.getEnvironment().getProperty("local.server.port");
+      for (String p : paths) {
+        HttpResponse<String> r =
+            http.send(
+                java.net.http.HttpRequest.newBuilder(
+                        java.net.URI.create("http://127.0.0.1:" + port + p))
+                    .GET()
+                    .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(r.statusCode()).as(p + " " + r.body()).isEqualTo(200);
+        assertThat(withoutVolatile(json.readTree(r.body()))).as(p).isEqualTo(before.get(p));
+      }
+    }
+  }
+
+  /**
+   * Mastery estimates decay with time, so their exact values may differ by a hair between reads.
+   */
+  private JsonNode withoutVolatile(JsonNode node) {
+    JsonNode copy = node.deepCopy();
+    for (JsonNode c : copy.path("concepts"))
+      if (c instanceof tools.jackson.databind.node.ObjectNode o) o.remove("estimate");
+    return copy;
+  }
+
+  @Test
   @Order(99)
   void resetClearsProgressButKeepsThePathAndProject_AC_PR_04() throws Exception {
     String name = getJson("/api/v1/projects/" + project).path("name").asString();

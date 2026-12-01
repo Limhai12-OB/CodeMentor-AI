@@ -1,6 +1,6 @@
 # CodeMentor AI — Development Status Tracker
 
-Last updated: 2026-12-01 (Phase 9 in progress) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
+Last updated: 2026-12-01 (Phase 9 awaiting G9) · Source of task definitions: [TASK_BACKLOG.md](TASK_BACKLOG.md) · Rules: [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md)
 
 **Update rule:** every task commit updates its row here (status, date, commit, notes). Gates are recorded only with the owner's explicit approval.
 
@@ -19,10 +19,10 @@ Last updated: 2026-12-01 (Phase 9 in progress) · Source of task definitions: [T
 | P6 | Code Deep Dive | 18 | 18 | ✅ Done | G6 (v0.1.0-alpha) | ✅ 2026-11-30 (explanation/chat → gemma3:4b; ratings before v1.0; alpha tagged) |
 | P7 | Lessons | 11 | 11 | ✅ Done | G7 | ✅ 2026-11-30 (expert checklist deferred to before v1.0) |
 | P8 | Practice Lab | 17 | 16 | ✅ Done (P8-16 rater labels deferred to before v1.0) | G8 (v0.2.0-beta) | ✅ 2026-12-01 (quiz generation → gemma3:4b, verifier qwen2.5:7b; reviews and rater labels before v1.0; beta tagged) |
-| P9 | Learning analytics | 11 | 9 | 🔵 In progress | G9 (v0.3.0-rc) | — |
+| P9 | Learning analytics | 11 | 10 | 🔵 Implemented, awaiting G9 (P9-10 conditional, not built) | G9 (v0.3.0-rc) | — |
 | P10 | Hardening & release | 16 | 0 | ⬜ Not started | G10 (v1.0.0) | — |
 
-**Overall:** 163 / 183 tasks done (P4-33 dropped as not needed; P5-10 conditional, not built).
+**Overall:** 164 / 183 tasks done (P4-33 dropped as not needed; P5-10 and P9-10 conditional on FR-157, not built).
 
 ## 2. Pending owner decisions
 
@@ -254,8 +254,8 @@ Last updated: 2026-12-01 (Phase 9 in progress) · Source of task definitions: [T
 | P9-07 | Progress UI (S8): topic progress, knowledge-estimate bands, history, assessments, recommendations, reset | L | ✅ | 2026-12-01 | p9 commit 6 | `/projects/[id]/progress` + Progress tab and breadcrumb. Topic progress (labelled bar, modules, quizzes, study time), knowledge estimate grouped by band with evidence counts and an ⓘ disclaimer, details popover (estimate labelled approximate, latest answer, disputed excluded, topic link), recommendations with Go, assessment history (objective + AI-evaluated), learning history by day with type filter and Load more, reset via menu → typed confirmation. No percentages for knowledge, no streaks/points/badges. progress.test (4: data, E20, E21/E22, reset), e2e/progress.spec (axe ×3, popover after its animation) |
 | P9-08 | Weak-areas quiz (S) | S | ✅ | 2026-12-01 | p9 commit 7 | `POST /projects/{id}/quizzes/weak-areas` (409 NOT_ENOUGH_MASTERY_DATA). `assessment.WeakConcepts` SPI implemented by progress (bands NEEDS_REVIEW/DEVELOPING, weakest first); up to 3 active-path topics covering them; quiz kind WEAK_AREAS, no topic (never completes one). Job merges the topics' contexts (anchors interleaved), same validation, verification and repeat check. Practice page: Weak areas section + "Practice weak areas (N concepts)". AssessmentIT (generation, concepts tagged, 409 after reset), WeakAreasContextTest, practice.test |
 | P9-09 | Optional coach note (S, off by default) | S | ✅ | 2026-12-01 | p9 commit 8 | `coach.note` v1 + `coach-note` schema on QUICK_TASK; `CoachNotes` (facts-only prompt, validation: no mastery claims, no topics outside the recommendations, ≤ 240 chars; cache per facts; failure = no note). First project recommendation only, never on the dashboard. `AiGateway.coachNotesEnabled`; toggle in Settings → AI → Resources; Progress page labels the note "Coach note · AI-generated". CoachNotesTest, AssessmentTemplatesTest, AssessmentIT (on/off, cache, dashboard), AiSettings.test, progress.test |
-| P9-10 | Conditional (FR-157): global `/practice`, `/progress` indexes | S | ⬜ | | | |
-| P9-11 | AC coverage report (all MVP ACs → passing tests) → gate G9, release `v0.3.0-rc` | S | ⬜ | | | |
+| P9-10 | Conditional (FR-157): global `/practice`, `/progress` indexes | S | ➖ | — | — | Conditional (FR-157 still pending owner approval, D2): not built, like P5-10. Project-scoped Practice and Progress tabs exist |
+| P9-11 | AC coverage report (all MVP ACs → passing tests) → gate G9, release `v0.3.0-rc` | S | ✅ | 2026-12-01 | p9 commit 9 | `docs/qa/AC_COVERAGE.md`: 58 ACs, 55 covered, 3 partial (AC-QZ-07 rater labels, AC-AI-07 blocked-network run, AC-X-03 manual keyboard pass), 0 without tests. New tests for gaps: SearchIT stale-but-searchable (AC-AI-05), AssessmentIT second app instance on the same DB (AC-PR-03, AC-AI-03). Gate G9 and the tag await the owner |
 
 ### Phase 10 — Hardening & release
 

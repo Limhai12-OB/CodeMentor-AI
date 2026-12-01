@@ -31,6 +31,7 @@ class SearchIT extends AbstractFixtureIT {
   static UUID project;
 
   @Autowired JdbcClient jdbc;
+  @Autowired org.springframework.context.ApplicationEventPublisher events;
   @Autowired org.springframework.transaction.support.TransactionTemplate tx;
 
   @AfterAll
@@ -414,6 +415,27 @@ class SearchIT extends AbstractFixtureIT {
 
   @Test
   @Order(11)
+  void aNewEmbeddingModelMarksIndexesStaleButTheyStaySearchable_AC_AI_05() throws Exception {
+    List<UUID> ready =
+        jdbc.sql("SELECT id FROM index_version WHERE status = 'READY'").query(UUID.class).list();
+    try {
+      events.publishEvent(
+          new com.codementor.ai.EmbeddingModelChanged("bge-m3:latest", "other-embed:latest", 768));
+      assertThat(status(project).path("index").path("state").asString()).isEqualTo("STALE");
+      // Until it is re-indexed, the stale index still answers searches.
+      assertThat(paths(search("{\"query\":\"pets of\",\"mode\":\"KEYWORD\"}")))
+          .anyMatch(path -> path.endsWith("PetService.java"));
+    } finally {
+      // Other test classes share this database: restore exactly what was READY.
+      for (UUID id : ready)
+        jdbc.sql("UPDATE index_version SET status = 'READY' WHERE id = :id")
+            .param("id", id)
+            .update();
+    }
+  }
+
+  @Test
+  @Order(12)
   void deletingTheProjectPurgesItsCachedEmbeddings() throws Exception {
     assertThat(delete(project).statusCode()).isEqualTo(204);
     long chunks =

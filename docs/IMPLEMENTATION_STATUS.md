@@ -15,7 +15,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
 | P6 Code Deep Dive | ✅ Done (G6 approved, v0.1.0-alpha) |
 | P7 Lessons | ✅ Done (G7 approved) |
 | P8 Practice Lab | ✅ Done (G8 approved, v0.2.0-beta). Question review and two-rater grading labels before v1.0 |
-| P9 Learning analytics | 🔵 In progress (9/11: history, sessions, mastery, recommendations, progress APIs, Dashboard, Progress screen, weak-areas quiz, coach note) |
+| P9 Learning analytics | ✅ Implemented, awaiting gate G9 (v0.3.0-rc). Global `/practice` and `/progress` indexes wait for FR-157 |
 | P10 Hardening & release | ⬜ Not started |
 
 ## Working today (Phase 3): secure project import
@@ -51,7 +51,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - Covered by four fixture projects with reviewed golden files.
   - Search quality, live bge-m3 hybrid recall@10: next-blog 0.933, express-todo 1.000.
 
-## In progress (Phase 9): learning analytics
+## Implemented in Phase 9 (awaiting gate G9): learning analytics
 - **Learning history (recorded, not shown yet):**
   - opening and finishing lessons, topic status changes, new learning paths, explanations and tutor questions, quiz attempts, first hint use, and disputes are recorded per project;
   - only metadata is stored (type, what it refers to, small values such as a score), never your answers or messages.
@@ -78,7 +78,7 @@ Task-level progress, gates, and pending decisions are tracked in **[roadmap/STAT
   - **Reset progress:** you type the project name to confirm.
 - **Practice weak areas:** when a concept needs review or is developing, the Practice tab offers one quiz across the topics that cover it. It uses the same quality checks as topic quizzes.
 - **Coach note (optional, off by default):** a one-sentence study tip from the quick-task model, written only from your recommendations and labelled AI-generated. Notes that claim mastery or mention other topics are dropped. Turn it on in Settings → AI → Resources.
-- **Next:** the AC coverage report for gate G9 (the global `/practice` and `/progress` indexes are conditional on FR-157).
+- **Acceptance criteria:** all 58 MVP criteria have passing automated tests (`docs/qa/AC_COVERAGE.md`). Three are partial and need a manual or human step: two-rater grading labels, a run with outbound network blocked, and a keyboard walkthrough.
 
 ## Working since Phase 8 (v0.2.0-beta): quizzes and grading
 - **Quizzes per topic (API):** 3–10 questions of six types (multiple choice, true/false, code reading, explanation, short answer, debugging).
